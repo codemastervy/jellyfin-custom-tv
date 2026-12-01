@@ -17,6 +17,8 @@ android {
 		applicationId = "org.bhullar.tv"
 		versionName = project.getVersionName()
 		versionCode = getBhullarVersionCode(versionName!!)
+
+		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 	}
 
 	buildFeatures {
@@ -194,4 +196,6 @@ dependencies {
 	testImplementation(libs.kotest.runner.junit5)
 	testImplementation(libs.kotest.assertions)
 	testImplementation(libs.mockk)
+	androidTestImplementation(libs.androidx.test.runner)
+	androidTestImplementation(libs.androidx.test.junit)
 }
