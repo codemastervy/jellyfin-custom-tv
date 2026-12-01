@@ -79,7 +79,8 @@ class BhullarLiveTv(private val fragment: Fragment) : KoinComponent {
 	}
 
 	/** Called whenever upstream (re)builds its rows adapter. */
-	fun attachRows(adapter: MutableObjectAdapter<Row>) = rows.attach(adapter) { 0 }
+	fun attachRows(adapter: MutableObjectAdapter<Row>, selectFirstRow: Runnable) =
+		rows.attach(adapter, insertAt = { 0 }, onFirstRows = { selectFirstRow.run() })
 
 	fun onItemClicked(item: Any?): Boolean = rows.onItemClicked(item)
 

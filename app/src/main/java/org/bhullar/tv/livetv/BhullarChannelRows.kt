@@ -100,7 +100,12 @@ class BhullarChannelRows(
 		}
 	}
 
-	fun attach(rowsAdapter: MutableObjectAdapter<Row>, insertAt: () -> Int = { rowsAdapter.size() }) {
+	fun attach(
+		rowsAdapter: MutableObjectAdapter<Row>,
+		insertAt: () -> Int = { rowsAdapter.size() },
+		onFirstRows: (() -> Unit)? = null,
+	) {
+		var first = true
 		job?.cancel()
 		job = combine(channelRepository.channels, recentStore.channels, layoutRepository.layout) { channels, _, _ -> channels }
 			.onEach { channels ->
@@ -114,7 +119,12 @@ class BhullarChannelRows(
 					recentTitle = context.getString(R.string.bhullar_recent_channels),
 					favouritesTitle = context.getString(R.string.bhullar_favourite_channels),
 				)
-				apply(rowsAdapter, planned.filter { include(it.key) }, insertAt())
+				val mine = planned.filter { include(it.key) }
+				apply(rowsAdapter, mine, insertAt())
+				if (first && mine.isNotEmpty()) {
+					first = false
+					onFirstRows?.invoke()
+				}
 			}
 			.launchIn(scope)
 		refresh()

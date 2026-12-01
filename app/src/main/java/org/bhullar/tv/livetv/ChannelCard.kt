@@ -19,7 +19,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ComposeView
@@ -48,8 +53,8 @@ sealed interface ChannelRowItem {
 	data class SeeAll(val title: String, val count: Int) : ChannelRowItem
 }
 
-const val CHANNEL_CARD_WIDTH_DP = 240
-const val CHANNEL_CARD_HEIGHT_DP = 135
+const val CHANNEL_CARD_WIDTH_DP = 176
+const val CHANNEL_CARD_HEIGHT_DP = 99
 
 /** 16:9 card: logo (or name), number badge, now playing, progress. Focus: scale + 2dp white ring + glow. */
 @Composable
@@ -66,7 +71,7 @@ fun ChannelCardContent(item: ChannelRowItem?, focused: Boolean) {
 				.width(CHANNEL_CARD_WIDTH_DP.dp)
 				.height(CHANNEL_CARD_HEIGHT_DP.dp)
 				.scale(scale)
-				.then(if (focused) Modifier.shadow(14.dp, shape, ambientColor = Color.White, spotColor = Color.White) else Modifier)
+				.then(if (focused) Modifier.focusGlow(radius) else Modifier)
 				.clip(shape)
 				.background(BhullarTheme.c(tokens.color("cardBackground")))
 				.border(if (focused) 2.dp else 1.dp, if (focused) Color.White else Color.White.copy(alpha = 0.12f), shape),
@@ -115,7 +120,7 @@ private fun androidx.compose.foundation.layout.BoxScope.ChannelCardBody(channel:
 			model = logo,
 			contentDescription = channel.name,
 			contentScale = ContentScale.Fit,
-			modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 22.dp),
+			modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 18.dp),
 		)
 	} else {
 		Text(
@@ -158,6 +163,21 @@ private fun androidx.compose.foundation.layout.BoxScope.ChannelCardBody(channel:
 					.background(BhullarTheme.c(BhullarTheme.current.color("progress"))),
 			)
 		}
+	}
+}
+
+/** Soft glow without blur: a few widening, fading rounded outlines around the card. */
+fun Modifier.focusGlow(radius: Dp, color: Color = Color.White): Modifier = drawBehind {
+	val steps = 5
+	for (i in 1..steps) {
+		val spread = (i * 2).dp.toPx()
+		drawRoundRect(
+			color = color.copy(alpha = 0.16f * (1f - (i - 1f) / steps)),
+			topLeft = Offset(-spread, -spread),
+			size = Size(size.width + spread * 2, size.height + spread * 2),
+			cornerRadius = CornerRadius(radius.toPx() + spread),
+			style = Stroke(width = 2.dp.toPx()),
+		)
 	}
 }
 

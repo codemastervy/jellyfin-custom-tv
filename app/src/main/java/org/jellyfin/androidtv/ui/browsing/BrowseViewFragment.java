@@ -232,7 +232,7 @@ public class BrowseViewFragment extends EnhancedBrowseFragment {
             }
 
             mRowsAdapter.add(new ListRow(gridHeader, gridRowAdapter));
-            if (bhullarLiveTv != null) bhullarLiveTv.attachRows(rowAdapter);
+            if (bhullarLiveTv != null) bhullarLiveTv.attachRows(rowAdapter, () -> { if (mRowsFragment != null && mRowsFragment.getView() != null) mRowsFragment.getView().post(() -> { if (mRowsFragment != null) mRowsFragment.setSelectedPosition(0, false); }); });
 
         } else {
             super.addAdditionalRows(rowAdapter);

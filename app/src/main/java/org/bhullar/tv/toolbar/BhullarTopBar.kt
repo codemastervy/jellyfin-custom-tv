@@ -158,7 +158,7 @@ fun Wordmark(modifier: Modifier = Modifier) {
 	val logoModel: Any? = remember(tokens.logo) {
 		when (val logo = tokens.logo) {
 			is CssImage.Svg -> runCatching {
-				File(context.cacheDir, "bhullar-logo-${logo.svg.hashCode()}.svg").apply { if (!exists()) writeText(logo.svg) }
+				File(context.cacheDir, "bhullar-logo-${logo.svg.hashCode()}.svg").apply { if (!exists()) writeText(svgForAndroid(logo.svg)) }
 			}.getOrNull()
 
 			is CssImage.Url -> logo.url
@@ -177,3 +177,6 @@ fun Wordmark(modifier: Modifier = Modifier) {
 		)
 	}
 }
+
+/** AndroidSVG drops whitespace at the start of a <tspan>; keep it as a non-breaking space. */
+fun svgForAndroid(svg: String): String = svg.replace(Regex("(<tspan[^>]*>)\\s+"), "$1&#160;")
