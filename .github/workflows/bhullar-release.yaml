@@ -1,0 +1,119 @@
+name: Bhullar / Release
+
+# Push a tag like v0.20.1-bhullar.3 to publish:
+#  - the signed app APK on a GitHub release (the TVs update from it)
+#  - the companion plugin zip on the same release
+#  - manifest.json on GitHub Pages (Jellyfin plugin repository)
+
+on:
+  push:
+    tags:
+      - 'v*-bhullar.*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  app:
+    name: App
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: .tools-versions
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Decode keystore
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::error::The KEYSTORE secret is missing. See README.md > Releases."
+            exit 1
+          fi
+          echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/keystore.jks"
+      - name: Test and build signed APK
+        env:
+          JELLYFIN_VERSION: ${{ github.ref_name }}
+          KEYSTORE_FILE: ${{ runner.temp }}/keystore.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew :app:testDebugUnitTest :app:assembleRelease
+      - name: Remove keystore
+        if: ${{ always() }}
+        run: rm -f "$RUNNER_TEMP/keystore.jks"
+      - name: Check the APK is signed
+        run: |
+          apk=$(ls app/build/outputs/apk/release/*-release.apk)
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$apk" | head -3
+          sha256sum "$apk" > "$apk.sha256"
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "Bhullar TV ${TAG#v}" --generate-notes
+          gh release upload "$TAG" app/build/outputs/apk/release/*-release.apk app/build/outputs/apk/release/*.sha256 --clobber
+
+  plugin:
+    name: Plugin
+    needs: app
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test
+        run: dotnet test server-plugin/BhullarTv.slnx
+      - name: Build plugin zip
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(python3 tools/release/plugin_version.py "$TAG")
+          echo "PLUGIN_VERSION=$version" >> "$GITHUB_ENV"
+          dotnet publish server-plugin/Jellyfin.Plugin.BhullarTv -c Release -p:Version="$version" -o "$RUNNER_TEMP/plugin"
+          mkdir -p dist
+          (cd "$RUNNER_TEMP/plugin" && zip -X "$GITHUB_WORKSPACE/dist/bhullar-tv-companion_$version.zip" Jellyfin.Plugin.BhullarTv.dll)
+      - name: Upload plugin zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release upload "$TAG" dist/*.zip --clobber
+      - name: Update the plugin repository manifest (gh-pages)
+        env:
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          zip="dist/bhullar-tv-companion_$PLUGIN_VERSION.zip"
+          url="https://github.com/$REPO/releases/download/$TAG/$(basename "$zip")"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth 1 origin gh-pages; then
+            git worktree add "$RUNNER_TEMP/pages" FETCH_HEAD
+            git -C "$RUNNER_TEMP/pages" switch -c gh-pages
+          else
+            git worktree add --detach "$RUNNER_TEMP/pages"
+            git -C "$RUNNER_TEMP/pages" switch --orphan gh-pages
+          fi
+          python3 tools/release/update_manifest.py "$RUNNER_TEMP/pages/manifest.json" server-plugin/build.yaml \
+            --version "$PLUGIN_VERSION" --zip "$zip" --url "$url"
+          touch "$RUNNER_TEMP/pages/.nojekyll"
+          git -C "$RUNNER_TEMP/pages" add manifest.json .nojekyll
+          git -C "$RUNNER_TEMP/pages" commit -m "Plugin $PLUGIN_VERSION"
+          git -C "$RUNNER_TEMP/pages" push origin gh-pages

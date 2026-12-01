@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: nuget
+    directory: /server-plugin
+    schedule:
+      interval: weekly
+    ignore:
+      # must match the Jellyfin server version the plugin targets
+      - dependency-name: 'Jellyfin.*'
