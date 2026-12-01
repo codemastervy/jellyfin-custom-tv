@@ -1,0 +1,26 @@
+# Bhullar TV – project rules
+
+Fork of jellyfin-androidtv (GPL-2.0) plus the "Bhullar TV Companion" server plugin in /server-plugin.
+Unofficial, not affiliated with the Jellyfin project.
+
+## Rules
+- Keep upstream diffs minimal. New app code goes in app/src/main/java/org/bhullar/tv/**.
+  Every change to an upstream file must be listed in CUSTOMIZATIONS.md with the reason.
+- Run all tests before every commit:
+    ./gradlew :app:testDebugUnitTest
+    ~/.dotnet/dotnet test server-plugin
+- Write tests before code for parsers, mappers, caches and grouping logic.
+- Small commits. Commit as the repo owner only (no co-author trailers).
+- No features outside the brief. The approved design (with the agreed deviations) is docs/DESIGN.md.
+- Never add network calls beyond these:
+  App: the Jellyfin server API; /Branding/Css and its theme @imports; the countries JSON URL;
+       the GitHub Releases API and release APK download; channel stream URLs (direct play / preload).
+  Plugin: theme @import CSS; the GitHub Releases API; channel stream URLs (fast-start checks).
+- Per-channel #EXTVLCOPT headers are only ever sent to that channel's stream host and its redirect targets.
+- No analytics, tracking or ads. ACRA crash reporting stays disabled.
+- No blur effects and no animated gradients (TVs are slow).
+- The plugin never writes Jellyfin's own config or cache files.
+
+## Toolchain
+- JDK 21 (JAVA_HOME=~/.jdks/jdk-21*/Contents/Home), Android SDK in ~/Library/Android/sdk.
+- .NET 10 SDK in ~/.dotnet (plugin targets net10.0, Jellyfin.Controller 12.4.0).

@@ -13,10 +13,10 @@ android {
 		minSdk = libs.versions.android.minSdk.get().toInt()
 		targetSdk = libs.versions.android.targetSdk.get().toInt()
 
-		// Release version
-		applicationId = namespace
+		// Release version (Bhullar TV: own applicationId so it installs next to the official app)
+		applicationId = "org.bhullar.tv"
 		versionName = project.getVersionName()
-		versionCode = getVersionCode(versionName!!)
+		versionCode = getBhullarVersionCode(versionName!!)
 	}
 
 	buildFeatures {
@@ -58,9 +58,10 @@ android {
 			proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
 
 			// Set package names used in various XML files
-			resValue("string", "app_id", namespace!!)
-			resValue("string", "app_search_suggest_authority", "${namespace}.content")
-			resValue("string", "app_search_suggest_intent_data", "content://${namespace}.content/intent")
+			val appId = defaultConfig.applicationId!!
+			resValue("string", "app_id", appId)
+			resValue("string", "app_search_suggest_authority", "${appId}.content")
+			resValue("string", "app_search_suggest_intent_data", "content://${appId}.content/intent")
 
 			// Set flavored application name
 			resValue("string", "app_name", "@string/app_name_release")
@@ -75,9 +76,10 @@ android {
 			applicationIdSuffix = ".debug"
 
 			// Set package names used in various XML files
-			resValue("string", "app_id", namespace + applicationIdSuffix)
-			resValue("string", "app_search_suggest_authority", "${namespace + applicationIdSuffix}.content")
-			resValue("string", "app_search_suggest_intent_data", "content://${namespace + applicationIdSuffix}.content/intent")
+			val appId = defaultConfig.applicationId!! + applicationIdSuffix
+			resValue("string", "app_id", appId)
+			resValue("string", "app_search_suggest_authority", "${appId}.content")
+			resValue("string", "app_search_suggest_intent_data", "content://${appId}.content/intent")
 
 			// Set flavored application name
 			resValue("string", "app_name", "@string/app_name_debug")
@@ -94,10 +96,15 @@ android {
 
 	testOptions.unitTests.all {
 		it.useJUnitPlatform()
+		// Bhullar TV: shared spec + fixtures live at the repo root
+		it.systemProperty("bhullar.specDir", rootDir.resolve("spec").absolutePath)
 	}
+
+	// Bhullar TV: shared theme mapping spec (also used by the server plugin)
+	sourceSets["main"].assets.srcDir(rootDir.resolve("spec/shared"))
 }
 
-base.archivesName.set("jellyfin-androidtv-v${project.getVersionName()}")
+base.archivesName.set("bhullar-tv-v${project.getVersionName()}")
 
 tasks.register("versionTxt") {
 	val path = layout.buildDirectory.asFile.get().resolve("version.txt")

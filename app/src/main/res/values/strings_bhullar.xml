@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Bhullar TV strings (English only; not part of upstream translations) -->
+    <string name="bhullar_unofficial_notice" translatable="false">Unofficial, not affiliated with the Jellyfin project.</string>
+    <string name="bhullar_license_notice" translatable="false">Free software under the GNU GPL v2. No analytics, tracking or ads.</string>
+    <string name="bhullar_based_on" translatable="false">Based on Jellyfin for Android TV</string>
+    <string name="bhullar_source_url" translatable="false">https://github.com/codemastervy/jellyfin-custom-tv</string>
+    <string name="bhullar_default_server" translatable="false">http://192.168.68.51:8096</string>
+</resources>
