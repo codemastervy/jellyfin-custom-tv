@@ -1,0 +1,92 @@
+/* Bhullar Glass (Nebula + white + liquid glass) 26 Nov 2026 */
+@import url("https://cdn.jsdelivr.net/gh/kingchenc/JellyThemes@master/Themes/Nebula/Nebula.css");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap");
+:root{--jt-accent:#fff;--jt-accent-rgb:255,255,255;--jt-accent-ch:255 255 255;--jt-accent-2:#f2f2f2;--jt-accent-2-rgb:242,242,242;--jt-accent-2-ch:242 242 242;--jt-accent-3:#fff;--jt-accent-3-rgb:255,255,255;--jt-accent-3-ch:255 255 255;
+--g1:rgba(255,255,255,.06);--g2:rgba(255,255,255,.10);--gl:rgba(255,255,255,.12);--gm:rgba(255,255,255,.62);--gb:blur(18px) saturate(160%);--ge:cubic-bezier(.2,.8,.2,1);--gr:14px}
+html,body,button,input,select,textarea,h1,h2,h3,.cardText,.sectionTitle{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important}
+::selection{background:rgba(255,255,255,.25)}
+.backgroundContainer::after{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:0;opacity:.55;filter:blur(40px);animation:gDrift 38s ease-in-out infinite alternate;
+background:radial-gradient(40% 35% at 15% 10%,rgba(120,140,255,.16),transparent 70%),radial-gradient(35% 30% at 85% 15%,rgba(255,255,255,.08),transparent 70%),radial-gradient(45% 40% at 60% 95%,rgba(90,200,255,.10),transparent 70%)}
+@keyframes gDrift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-4%,3%,0) scale(1.08)}}
+.skinHeader{background:rgba(10,10,14,.45)!important;-webkit-backdrop-filter:var(--gb);backdrop-filter:var(--gb);border-bottom:1px solid var(--gl)}
+.mainDrawer{background:rgba(14,14,20,.72)!important;-webkit-backdrop-filter:var(--gb);backdrop-filter:var(--gb);border-right:1px solid var(--gl)}
+.navMenuOption{border-radius:12px;margin:2px 10px!important;transition:background .2s var(--ge)}
+.navMenuOption:hover{background:var(--g1)!important}
+.navMenuOption-selected{background:var(--g2)!important;color:#fff!important;box-shadow:inset 0 0 0 1px var(--gl)}
+.emby-tab-button{border-radius:999px!important;padding:.55em 1.1em!important;font-weight:600;transition:background .2s var(--ge)}
+.emby-tab-button:hover{background:var(--g1)!important}
+.emby-tab-button-active,.emby-tab-button.emby-button-foreground{background:#fff!important;color:#000!important}
+.sectionTitle,.sectionTitle-cards{font-weight:800!important;letter-spacing:-.02em;font-size:1.35em!important}
+h1,h2,h3{font-weight:800!important;letter-spacing:-.02em}
+.cardBox,.cardScalable,.cardImageContainer,.cardOverlayContainer,.cardContent-button{border-radius:var(--gr)!important}
+.cardImageContainer{overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.layout-desktop .cardBox{transition:transform .35s var(--ge)}
+.layout-desktop .cardImageContainer{transition:box-shadow .35s var(--ge)}
+.layout-desktop .card:hover .cardBox{transform:translateY(-6px) scale(1.035)}
+.layout-desktop .card:hover .cardImageContainer{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 18px 40px rgba(0,0,0,.6),0 0 32px rgba(255,255,255,.18)}
+.cardText{text-align:center!important}
+.cardText-first{font-weight:600}
+.cardText-secondary{color:var(--gm)!important}
+.itemProgressBarForeground{background:#fff!important}
+.itemProgressBar{background:rgba(255,255,255,.18)!important;border-radius:999px;overflow:hidden}
+.playedIndicator,.countIndicator{background:#fff!important;color:#000!important;font-weight:700}
+.detailPagePrimaryContainer .itemName,.itemName.infoText{font-weight:800!important;letter-spacing:-.03em}
+.detailButton{border-radius:999px!important;background:var(--g2)!important;-webkit-backdrop-filter:var(--gb);backdrop-filter:var(--gb);border:1px solid var(--gl)!important;transition:transform .2s var(--ge),background .2s}
+.detailButton:hover{transform:scale(1.06);background:rgba(255,255,255,.18)!important}
+.btnPlay.detailButton{background:#fff!important;border-color:#fff!important}
+.btnPlay.detailButton,.btnPlay.detailButton .material-icons,.btnPlay.detailButton span{color:#000!important}
+.button-submit,.emby-button.raised.button-submit{background:#fff!important;color:#000!important;border-radius:999px!important;font-weight:700}
+.emby-button.raised:not(.button-submit){background:var(--g2)!important;border-radius:999px!important}
+.emby-input,.emby-textarea,.emby-select-withcolor{background:var(--g1)!important;border:1px solid var(--gl)!important;border-radius:12px!important}
+.emby-input:focus,.emby-textarea:focus,.emby-select-withcolor:focus{border-color:#fff!important;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.listItem{border-radius:12px;transition:background .2s var(--ge)}
+.layout-desktop .listItem:hover{background:var(--g1)!important}
+.formDialog,.dialog,.actionSheet{background:rgba(18,18,26,.72)!important;-webkit-backdrop-filter:var(--gb);backdrop-filter:var(--gb);border:1px solid var(--gl);border-radius:20px!important;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.manualLoginForm,.visualLoginForm{background:rgba(18,18,26,.55);border:1px solid var(--gl);border-radius:24px;padding:2.2em!important;-webkit-backdrop-filter:var(--gb);backdrop-filter:var(--gb);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:10px}
+.layout-tv *,.layout-tv *::before,.layout-tv *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.layout-tv .backgroundContainer::after{display:none}
+.layout-tv .card .cardBox{transform:none!important}
+@media (prefers-reduced-motion:reduce){.backgroundContainer::after{animation:none}.cardBox,.detailButton{transition:none!important}}
+/* bhullar-brand:start */
+:root{--jt-footer:none;--jt-logo-height:1.9em;--jt-server-name:0;
+--jt-logo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 60'%3E%3Ctext x='2' y='44' font-family='-apple-system,Segoe UI,Helvetica,Arial,sans-serif' font-size='40' fill='white'%3E%3Ctspan font-weight='800'%3EBhullar Family%3C/tspan%3E%3Ctspan font-weight='500' fill-opacity='0.65'%3E Media Server%3C/tspan%3E%3C/text%3E%3C/svg%3E")}
+.mainAnimatedPage{padding-bottom:0!important}
+/* bhullar-brand:end */
+/* bhullar-hidebar:start  (empty Media Bar hidden until movies/shows are added - delete this block then) */
+#slides-container,#slideshow-page-backdrop{display:none!important}
+.homeSectionsContainer{margin-top:0!important}
+/* bhullar-hidebar:end */
+/* bhullar-v2:start */
+:root{--jt-title:#fff;--jt-title-rgb:255,255,255;--jt-title-ch:255 255 255;--jt-mascot-bg:0;--jt-mascot-empty:0;--jt-mascot-menu:0;--jt-mascot-login:0;--jt-mascot-footer:0}
+.sectionTitle,.sectionTitle-cards,.sectionTitleTextButton,.sectionTitleTextButton>h2{color:#fff!important;font-weight:800!important;font-size:1.55em!important;letter-spacing:-.025em}
+.cardImageContainer.defaultCardBackground,.defaultCardBackground1,.defaultCardBackground2,.defaultCardBackground3,.defaultCardBackground4,.defaultCardBackground5,.cardBox:not(.visualCardBox) .cardPadder{
+background-color:#0c121c!important;background-image:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.14),transparent 55%),linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.01))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.cardImageIcon,.cardPadder .cardImageIcon{background:none!important;color:rgba(255,255,255,.9)!important;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))!important;transform:none!important;opacity:1!important}
+.section0 .card:nth-child(1) .cardImageContainer{background:linear-gradient(135deg,#ff3d77 0%,#7b2ff7 100%)!important}
+.section0 .card:nth-child(2) .cardImageContainer{background:linear-gradient(135deg,#ff9a3d 0%,#ff3d5a 100%)!important}
+.section0 .card:nth-child(3) .cardImageContainer{background:linear-gradient(135deg,#21d4fd 0%,#2152ff 100%)!important}
+.section0 .card:nth-child(4) .cardImageContainer{background:linear-gradient(135deg,#2af598 0%,#009efd 100%)!important}
+.section0 .cardImageContainer{box-shadow:0 14px 40px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.18)!important}
+.section0 .cardImageContainer::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 70% at 20% 0%,rgba(255,255,255,.28),transparent 60%);pointer-events:none}
+.section0 .cardText{font-weight:700!important;font-size:1.05em}
+.cardText-first{color:#fff!important;font-weight:650}
+.cardText-secondary{color:rgba(255,255,255,.55)!important}
+.MuiToolbar-root .MuiButton-root{transition:background .2s,color .2s,transform .2s!important}
+.MuiToolbar-root .MuiButton-root:hover{background:#fff!important;color:#000!important;transform:translateY(-1px)}
+.MuiToolbar-root .MuiButton-root:hover svg{color:#000!important}
+/* bhullar-v2:end */
+/* bhullar-rows:start */
+#bhullar-country-rows .bcr-row{display:flex;gap:1em;overflow-x:auto;padding:.4em 3.3% 1.4em;scroll-snap-type:x proximity;scrollbar-width:thin}
+.bcr-card{flex:0 0 15em;scroll-snap-align:start;color:#fff!important;text-decoration:none!important}
+.bcr-img{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.16),transparent 55%),#0c121c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 8px 24px rgba(0,0,0,.4);transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.bcr-img img{max-width:70%;max-height:65%;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.bcr-img span{font-weight:800;font-size:1.1em;padding:0 .8em;text-align:center}
+.bcr-img em{position:absolute;top:.5em;left:.6em;font-style:normal;font-size:.75em;padding:.1em .55em;border-radius:999px;background:rgba(0,0,0,.5)}
+.bcr-card:hover .bcr-img{transform:translateY(-4px) scale(1.03);box-shadow:0 0 0 2px #fff,0 16px 36px rgba(0,0,0,.55)}
+.bcr-card b{display:block;margin-top:.55em;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.bcr-card small{display:block;color:rgba(255,255,255,.55);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcr-count{font-size:.5em;font-weight:600;opacity:.45;margin-left:.5em;vertical-align:middle}
+/* bhullar-rows:end */
