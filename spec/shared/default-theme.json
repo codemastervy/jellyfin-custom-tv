@@ -1,0 +1,165 @@
+{
+    "version": 1,
+    "colors": {
+        "accent": "#FFFFFFFF",
+        "accent2": "#FFF2F2F2",
+        "accent3": "#FFFFFFFF",
+        "bg1": "#FF050A0F",
+        "bg2": "#FF0A141A",
+        "bg3": "#FF001A2E",
+        "title": "#FFFFFFFF",
+        "text": "#FFF5F5F4",
+        "text2": "#B8F5F5F4",
+        "text3": "#80F5F5F4",
+        "cardTextSecondary": "#8CFFFFFF",
+        "pillBackground": "#0FFFFFFF",
+        "pillBorder": "#1FFFFFFF",
+        "pillFocusedBackground": "#FFFFFFFF",
+        "pillFocusedText": "#FF000000",
+        "pillSelectedBackground": "#1AFFFFFF",
+        "buttonBackground": "#1AFFFFFF",
+        "buttonBorder": "#1FFFFFFF",
+        "playButtonBackground": "#FFFFFFFF",
+        "playButtonContent": "#FF000000",
+        "progress": "#FFFFFFFF",
+        "progressTrack": "#2EFFFFFF",
+        "badgeBackground": "#FFFFFFFF",
+        "badgeText": "#FF000000",
+        "headerBackground": "#730A0A0E",
+        "cardBackground": "#FF0C121C"
+    },
+    "lengths": {
+        "radius": 10.4,
+        "cardRadius": 14.0
+    },
+    "numbers": {
+        "pageOverlayOpacity": 0.55,
+        "cardFocusScale": 1.035
+    },
+    "fontFamily": "Inter",
+    "logo": {
+        "type": "svg",
+        "value": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 60'><text x='2' y='44' font-family='-apple-system,Segoe UI,Helvetica,Arial,sans-serif' font-size='40' fill='white'><tspan font-weight='800'>Bhullar Family</tspan><tspan font-weight='500' fill-opacity='0.65'> Media Server</tspan></text></svg>"
+    },
+    "backgrounds": {
+        "pageBackground": [
+            {
+                "type": "radial",
+                "cx": 0.12,
+                "cy": 0.0,
+                "rx": 0.7,
+                "ry": 0.55,
+                "stops": [
+                    {
+                        "color": "#29FFFFFF",
+                        "pos": null
+                    },
+                    {
+                        "color": "#00FFFFFF",
+                        "pos": null
+                    }
+                ]
+            },
+            {
+                "type": "radial",
+                "cx": 0.92,
+                "cy": 0.0,
+                "rx": 0.55,
+                "ry": 0.45,
+                "stops": [
+                    {
+                        "color": "#14F2F2F2",
+                        "pos": null
+                    },
+                    {
+                        "color": "#00F2F2F2",
+                        "pos": null
+                    }
+                ]
+            },
+            {
+                "type": "linear",
+                "angle": 180.0,
+                "stops": [
+                    {
+                        "color": "#FF001A2E",
+                        "pos": 0.0
+                    },
+                    {
+                        "color": "#FF0A141A",
+                        "pos": 0.4
+                    },
+                    {
+                        "color": "#FF050A0F",
+                        "pos": 1.0
+                    }
+                ]
+            }
+        ],
+        "pageOverlay": [
+            {
+                "type": "radial",
+                "cx": 0.15,
+                "cy": 0.1,
+                "rx": 0.4,
+                "ry": 0.35,
+                "stops": [
+                    {
+                        "color": "#29788CFF",
+                        "pos": null
+                    },
+                    {
+                        "color": "#00000000",
+                        "pos": 0.7
+                    }
+                ]
+            },
+            {
+                "type": "radial",
+                "cx": 0.85,
+                "cy": 0.15,
+                "rx": 0.35,
+                "ry": 0.3,
+                "stops": [
+                    {
+                        "color": "#14FFFFFF",
+                        "pos": null
+                    },
+                    {
+                        "color": "#00000000",
+                        "pos": 0.7
+                    }
+                ]
+            },
+            {
+                "type": "radial",
+                "cx": 0.6,
+                "cy": 0.95,
+                "rx": 0.45,
+                "ry": 0.4,
+                "stops": [
+                    {
+                        "color": "#1A5AC8FF",
+                        "pos": null
+                    },
+                    {
+                        "color": "#00000000",
+                        "pos": 0.7
+                    }
+                ]
+            }
+        ]
+    },
+    "rings": {
+        "focusRing": {
+            "color": "#E6FFFFFF",
+            "width": 2.0
+        }
+    },
+    "glows": {
+        "focusGlow": {
+            "color": "#2EFFFFFF",
+            "radius": 32.0
+        }
+    }
+}

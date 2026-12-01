@@ -6,4 +6,5 @@
     <string name="bhullar_based_on" translatable="false">Based on Jellyfin for Android TV</string>
     <string name="bhullar_source_url" translatable="false">https://github.com/codemastervy/jellyfin-custom-tv</string>
     <string name="bhullar_default_server" translatable="false">http://192.168.68.51:8096</string>
+    <string name="pref_theme_bhullar" translatable="false">Bhullar (follows the web theme)</string>
 </resources>

@@ -1,0 +1,82 @@
+package org.bhullar.tv.theme
+
+import android.content.Context
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import org.bhullar.tv.core.BhullarHttp
+import org.bhullar.tv.core.BhullarPreferences
+import org.bhullar.tv.plugin.PluginClient
+import org.bhullar.tv.plugin.ThemeSettings
+import org.jellyfin.sdk.api.client.ApiClient
+import timber.log.Timber
+import java.io.File
+
+/**
+ * Loads theme tokens at startup (cache, else the built-in default that matches the current
+ * Bhullar Glass theme) and refreshes them from the server at most once an hour. New tokens are
+ * applied on the next app start (THEME.md).
+ */
+class ThemeRepository(
+	private val context: Context,
+	private val prefs: BhullarPreferences,
+	private val http: BhullarHttp,
+	private val api: ApiClient,
+	private val plugin: PluginClient,
+) {
+	private val cacheFile get() = File(context.filesDir, "bhullar/theme.json")
+
+	val spec: ThemeSpec by lazy { ThemeSpec.parse(readAsset("theme-mapping.json")) }
+
+	/** Synchronous load used before the first frame. Never throws. */
+	fun loadInitial(): ThemeTokens {
+		val cached = runCatching { cacheFile.takeIf { it.exists() }?.readText()?.let(ThemeTokens::parse) }.getOrNull()
+		if (cached != null) return cached
+		return runCatching { ThemeTokens.parse(readAsset("default-theme.json")) }
+			.getOrElse { ThemeTokens.fromJson(JsonObject(emptyMap())) }
+	}
+
+	/** Refresh from the server if the last fetch is older than an hour (or [force]). */
+	suspend fun refresh(force: Boolean = false): Boolean {
+		val now = System.currentTimeMillis()
+		if (!force && now - prefs[BhullarPreferences.themeFetchedAt] < HOUR_MS) return false
+		val base = api.baseUrl ?: return false
+		val fetcher = ThemeFetcher(spec, { url -> http.get(url).takeIf { it.ok }?.body })
+		val resolved = (if (plugin.isPresent) fetcher.fromPlugin { plugin.getRaw("Theme").takeIf { it.ok }?.body } else null)
+			?: fetcher.fromServerCss(base)
+		if (resolved == null) {
+			Timber.i("Theme refresh failed; keeping cached theme")
+			return false
+		}
+		return runCatching {
+			cacheFile.parentFile?.mkdirs()
+			cacheFile.writeText(Json.encodeToString(JsonElement.serializer(), resolved))
+			prefs[BhullarPreferences.themeFetchedAt] = now
+			true
+		}.getOrDefault(false)
+	}
+
+	private fun readAsset(name: String) = context.assets.open(name).bufferedReader().use { it.readText() }
+
+	companion object {
+		const val HOUR_MS = 60 * 60 * 1000L
+
+		/** Apply the admin's manual theme overrides (plugin "TV app" page) on top of web tokens. */
+		fun applyOverrides(tokens: ThemeTokens, settings: ThemeSettings?): ThemeTokens {
+			if (settings == null || settings.mode != "manual") return tokens
+			val colors = tokens.colors.toMutableMap()
+			settings.accent?.let(::parseUserColor)?.let { accent ->
+				for (k in listOf("accent", "progress", "badgeBackground", "playButtonBackground", "pillFocusedBackground")) colors[k] = accent
+			}
+			var page = tokens.pageBackground
+			settings.background?.let(::parseUserColor)?.let { bg ->
+				colors["bg1"] = bg; colors["bg2"] = bg; colors["bg3"] = bg
+				page = emptyList()
+			}
+			val logo = settings.logoUrl?.takeIf { it.startsWith("http") }?.let { org.bhullar.tv.theme.css.CssImage.Url(it) } ?: tokens.logo
+			return tokens.copy(colors = colors, pageBackground = page, logo = logo)
+		}
+
+		private fun parseUserColor(s: String): Long? = org.bhullar.tv.theme.css.CssValues.parseColor(s)?.value
+	}
+}

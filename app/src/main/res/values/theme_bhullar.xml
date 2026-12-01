@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Bhullar TV static theme for Leanback/XML screens that cannot follow the web theme at
+        runtime (see THEME.md). Mirrors the "Bhullar Glass" web theme: white accent, dark navy
+        backgrounds, glass buttons, rounded cards.
+    -->
+    <color name="bhullar_accent">#FFFFFF</color>
+    <color name="bhullar_bg1">#050A0F</color>
+    <color name="bhullar_bg2">#0A141A</color>
+    <color name="bhullar_card">#0C121C</color>
+    <color name="bhullar_glass">#1AFFFFFF</color>
+    <color name="bhullar_glass_focused">#FFFFFFFF</color>
+    <color name="bhullar_popup">#F212121A</color>
+    <color name="bhullar_progress_track">#2EFFFFFF</color>
+
+    <style name="Theme.Bhullar" parent="Theme.Jellyfin">
+        <item name="android:colorPrimary">@color/bhullar_bg2</item>
+        <item name="android:colorPrimaryDark">@color/bhullar_bg1</item>
+        <item name="android:colorAccent">@color/bhullar_accent</item>
+        <item name="defaultBackground">@drawable/bhullar_page_background</item>
+        <item name="cardImageBackground">@color/bhullar_card</item>
+        <item name="defaultSearchColor">@color/bhullar_accent</item>
+        <item name="android:colorButtonNormal">@color/bhullar_glass</item>
+        <item name="buttonDefaultNormalBackground">@color/bhullar_glass</item>
+        <item name="buttonDefaultHighlightBackground">@color/bhullar_glass_focused</item>
+        <item name="inputDefaultStrokeColor">@color/bhullar_progress_track</item>
+        <item name="inputDefaultHighlightBackground">@color/bhullar_glass</item>
+        <item name="popupMenuBackground">@color/bhullar_popup</item>
+        <item name="headerTextColor">@color/white</item>
+        <item name="progressBackground">@color/bhullar_progress_track</item>
+        <item name="progressPrimary">@color/bhullar_accent</item>
+        <item name="progressSecondary">@color/bhullar_progress_track</item>
+        <item name="cardRounding">14dp</item>
+        <item name="buttonRounding">999dp</item>
+        <item name="inputRounding">12dp</item>
+        <item name="popupMenuRounding">20dp</item>
+        <item name="controlIconBackground">@color/bhullar_glass</item>
+        <item name="controlIconForegroundActive">@color/bhullar_accent</item>
+        <item name="controlIconForegroundInactive">#B3FFFFFF</item>
+
+        <item name="tile_port_person_bg">@color/bhullar_card</item>
+        <item name="tile_port_video_bg">@color/bhullar_card</item>
+        <item name="tile_land_folder_bg">@color/bhullar_card</item>
+        <item name="tile_chapter_bg">@color/bhullar_card</item>
+        <item name="tile_land_tv_bg">@color/bhullar_card</item>
+        <item name="tile_port_tv_bg">@color/bhullar_card</item>
+        <item name="tile_actors_bg">@color/bhullar_card</item>
+        <item name="tile_land_photo_bg">@color/bhullar_card</item>
+        <item name="tile_port_folder_bg">@color/bhullar_card</item>
+        <item name="tile_land_series_timer_bg">@color/bhullar_card</item>
+        <item name="tile_audio_bg">@color/bhullar_card</item>
+        <item name="tile_artists_bg">@color/bhullar_card</item>
+        <item name="tile_genres_bg">@color/bhullar_card</item>
+        <item name="tile_search_bg">@color/bhullar_card</item>
+        <item name="tile_suggestions_bg">@color/bhullar_card</item>
+        <item name="tile_port_grid_bg">@color/bhullar_card</item>
+        <item name="tile_letters_bg">@color/bhullar_card</item>
+        <item name="tile_port_guide_bg">@color/bhullar_card</item>
+        <item name="tile_port_series_timer_bg">@color/bhullar_card</item>
+        <item name="tile_port_time_bg">@color/bhullar_card</item>
+    </style>
+</resources>
