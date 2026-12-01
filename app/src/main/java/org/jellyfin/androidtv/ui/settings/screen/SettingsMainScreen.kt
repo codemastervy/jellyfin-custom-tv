@@ -66,10 +66,12 @@ fun SettingsMainScreen() {
 
 		item {
 			ListButton(
-				leadingContent = { Icon(painterResource(R.drawable.ic_error), contentDescription = null) },
-				headingContent = { Text(stringResource(R.string.pref_telemetry_category)) },
-				onClick = { router.push(Routes.TELEMETRY) },
-				modifier = Modifier.focusKey(Routes.TELEMETRY),
+				// Bhullar TV: crash reporting is disabled in this fork, so this entry opens the Bhullar TV settings
+				leadingContent = { Icon(painterResource(R.drawable.ic_settings), contentDescription = null) },
+				headingContent = { Text("Bhullar TV") },
+				captionContent = { Text("Start screen, channels, fast start, updates") },
+				onClick = { router.push(Routes.BHULLAR) },
+				modifier = Modifier.focusKey(Routes.BHULLAR),
 			)
 
 		}

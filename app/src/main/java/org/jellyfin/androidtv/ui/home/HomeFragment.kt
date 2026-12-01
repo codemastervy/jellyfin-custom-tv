@@ -48,6 +48,8 @@ class HomeFragment : Fragment() {
 
 		Column {
 			MainToolbar(MainToolbarActiveButton.Home)
+			// Bhullar TV: featured slideshow (adds nothing when empty or turned off)
+			if (org.bhullar.tv.theme.BhullarTheme.active != null) org.bhullar.tv.home.FeaturedSlideshow()
 
 			// The leanback code has its own awful focus handling that doesn't work properly with Compose view inteop to workaround this
 			// issue we add custom behavior that only allows focus exit when the current selected row is the first one. Additionally when

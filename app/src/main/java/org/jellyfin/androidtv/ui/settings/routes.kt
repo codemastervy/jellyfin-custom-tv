@@ -116,6 +116,7 @@ object Routes {
 	const val PLAYBACK_AVC_LEVEL = "/playback/codec/avc-level"
 	const val PLAYBACK_HEVC_LEVEL = "/playback/codec/hevc-level"
 	const val TELEMETRY = "/telemetry"
+	const val BHULLAR = "/bhullar" // Bhullar TV settings
 	const val DEVELOPER = "/developer"
 	const val ABOUT = "/about"
 	const val LICENSES = "/licenses"
@@ -295,6 +296,9 @@ val routes = mapOf<String, RouteComposable>(
 	},
 	Routes.PLAYBACK_HEVC_LEVEL to {
 		SettingsPlaybackHEVCLevelScreen()
+	},
+	Routes.BHULLAR to {
+		org.bhullar.tv.settings.BhullarSettingsScreen()
 	},
 	Routes.TELEMETRY to {
 		SettingsTelemetryScreen()
