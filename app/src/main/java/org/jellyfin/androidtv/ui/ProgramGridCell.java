@@ -56,6 +56,7 @@ public class ProgramGridCell extends RelativeLayout implements RecordingIndicato
         mRecIndicator = findViewById(R.id.recIndicator);
 
         setCellBackground();
+        org.bhullar.tv.theme.GuideStyler.styleProgramCell(this, mBackgroundColor, program.getStartDate(), program.getEndDate()); // Bhullar TV
 
         if (program.getStartDate() != null && program.getEndDate() != null) {
             LocalDateTime localStart = program.getStartDate();
@@ -142,6 +143,12 @@ public class ProgramGridCell extends RelativeLayout implements RecordingIndicato
     @Override
     protected void onFocusChanged(boolean gainFocus, int direction, Rect previouslyFocusedRect) {
         super.onFocusChanged(gainFocus, direction, previouslyFocusedRect);
+
+        // Bhullar TV: themed guide cell (no-op for upstream themes)
+        if (org.bhullar.tv.theme.GuideStyler.onFocusChanged(this, gainFocus, mBackgroundColor)) {
+            if (gainFocus) mActivity.setSelectedProgram(this);
+            return;
+        }
 
         if (gainFocus) {
             setBackgroundColor(Utils.getThemeColor(getContext(), android.R.attr.colorAccent));

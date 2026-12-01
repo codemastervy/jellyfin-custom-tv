@@ -7,6 +7,11 @@ enum class AppTheme(
 	override val nameRes: Int,
 ) : PreferenceEnum {
 	/**
+	 * Bhullar TV: follows the server's web theme (Custom CSS) - see org.bhullar.tv.theme
+	 */
+	BHULLAR(R.string.pref_theme_bhullar),
+
+	/**
 	 * The default dark theme
 	 */
 	DARK(R.string.pref_theme_dark),

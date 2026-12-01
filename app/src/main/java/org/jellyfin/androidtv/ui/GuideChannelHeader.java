@@ -51,6 +51,7 @@ public class GuideChannelHeader extends RelativeLayout {
 
         if (mChannel.getUserData() != null && mChannel.getUserData().isFavorite())
             mFavImage.setVisibility(View.VISIBLE);
+        org.bhullar.tv.theme.GuideStyler.styleCell(this, 0); // Bhullar TV
     }
 
     public void loadImage() {
@@ -77,6 +78,12 @@ public class GuideChannelHeader extends RelativeLayout {
     @Override
     protected void onFocusChanged(boolean gainFocus, int direction, Rect previouslyFocusedRect) {
         super.onFocusChanged(gainFocus, direction, previouslyFocusedRect);
+
+        // Bhullar TV: themed channel header (no-op for upstream themes)
+        if (org.bhullar.tv.theme.GuideStyler.onFocusChanged(this, gainFocus, 0)) {
+            if (gainFocus) mTvGuide.setSelectedProgram(this);
+            return;
+        }
 
         if (gainFocus) {
             setBackgroundColor(Utils.getThemeColor(mContext, android.R.attr.colorAccent));

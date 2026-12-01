@@ -9,4 +9,9 @@ class JellyfinApplication : Application() {
 		// Bhullar TV: crash reporting (ACRA) disabled - no analytics or tracking.
 		// TelemetryService.init(this)
 	}
+
+	override fun onCreate() {
+		super.onCreate()
+		org.bhullar.tv.BhullarRuntime.onCreate(this)
+	}
 }
