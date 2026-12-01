@@ -387,6 +387,16 @@ public class VideoManager {
     }
 
     public void setMediaStreamInfo(ApiClient api, StreamInfo streamInfo) {
+        // Bhullar TV: direct play of a Live TV channel uses a ready Media3 source with scoped headers
+        if (streamInfo instanceof org.bhullar.tv.faststart.DirectStreamInfo) {
+            try {
+                mExoPlayer.setMediaSource(((org.bhullar.tv.faststart.DirectStreamInfo) streamInfo).getExoSource());
+                mExoPlayer.prepare();
+            } catch (IllegalStateException e) {
+                Timber.e(e, "Unable to set direct source");
+            }
+            return;
+        }
         String path = streamInfo.getMediaUrl();
         if (path == null) {
             Timber.w("Video path is null cannot continue");

@@ -254,6 +254,9 @@ public class PlaybackController implements PlaybackControllerNotifiable {
     }
 
     public void playerErrorEncountered() {
+        // Bhullar TV: a failed direct-play start falls back to the server path instead of retrying
+        if (org.bhullar.tv.faststart.BhullarLiveStart.onPlayerError()) return;
+
         // reset the retry count if it's been more than 30s since previous error
         if (playbackRetries > 0 && Instant.now().toEpochMilli() - lastPlaybackError > 30000) {
             Timber.i("playback stabilized - retry count reset to 0 from %s", playbackRetries);
@@ -557,7 +560,8 @@ public class PlaybackController implements PlaybackControllerNotifiable {
             TvManager.setLastLiveTvChannel(item.getId());
             //internal/exo player
             Timber.i("Using internal player for Live TV");
-            playbackManager.getValue().getVideoStreamInfo(mFragment, internalOptions, position * 10000, new Response<StreamInfo>(mFragment.getLifecycle()) {
+            // Bhullar TV: try direct play from the channel's stream URL first (falls back to this upstream path)
+            Runnable upstreamLiveStart = () -> playbackManager.getValue().getVideoStreamInfo(mFragment, internalOptions, position * 10000, new Response<StreamInfo>(mFragment.getLifecycle()) {
                 @Override
                 public void onResponse(StreamInfo response) {
                     if (!isActive()) return;
@@ -573,6 +577,11 @@ public class PlaybackController implements PlaybackControllerNotifiable {
                     handlePlaybackInfoError(exception);
                 }
             });
+            org.bhullar.tv.faststart.BhullarLiveStart.start(mFragment, item, directInfo -> {
+                if (mVideoManager == null || mFragment == null) return;
+                mCurrentOptions = internalOptions;
+                startItem(item, position, directInfo);
+            }, upstreamLiveStart);
         } else {
             playbackManager.getValue().getVideoStreamInfo(mFragment, internalOptions, position * 10000, new Response<StreamInfo>(mFragment.getLifecycle()) {
                 @Override
@@ -876,6 +885,7 @@ public class PlaybackController implements PlaybackControllerNotifiable {
     }
 
     public void stop() {
+        org.bhullar.tv.faststart.BhullarLiveStart.stop();
         refreshCurrentPosition();
         Timber.i("stop called at %s", mCurrentPosition);
         stopReportLoop();
