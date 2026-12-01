@@ -64,6 +64,11 @@ class ServerAddFragment : Fragment() {
 			binding.address.isEnabled = false
 			submitAddress()
 		} else {
+			// Bhullar TV: pre-fill the family server address (still editable)
+			if (savedInstanceState == null && binding.address.text.isNullOrBlank()) {
+				binding.address.setText(getString(R.string.bhullar_default_server))
+				binding.address.setSelection(binding.address.text.length)
+			}
 			binding.address.requestFocus()
 		}
 

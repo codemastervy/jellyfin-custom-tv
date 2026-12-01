@@ -83,6 +83,10 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 	private var currentRow: ListRow? = null
 	private var justLoaded = true
 
+	// Bhullar TV: recent/favourite channel rows at the top, country rows at the bottom
+	private val bhullarTopRows by lazy { org.bhullar.tv.livetv.BhullarChannelRows(requireContext(), lifecycleScope, org.bhullar.tv.livetv.ChannelRowsMode.Home) { !org.bhullar.tv.livetv.ChannelRowPlanner.isCountryKey(it) } }
+	private val bhullarCountryRows by lazy { org.bhullar.tv.livetv.BhullarChannelRows(requireContext(), lifecycleScope, org.bhullar.tv.livetv.ChannelRowsMode.Home, org.bhullar.tv.livetv.ChannelRowPlanner::isCountryKey) }
+
 	// Special rows
 	private val notificationsRow by lazy { NotificationsHomeFragmentRow(lifecycleScope, notificationsRepository) }
 	private val nowPlaying by lazy { HomeFragmentNowPlayingRow(lifecycleScope, playbackManager, mediaManager) }
@@ -132,6 +136,12 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 				notificationsRow.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
 				nowPlaying.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
 				for (row in rows) row.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
+				if (currentUser.policy?.enableLiveTvAccess == true) {
+					@Suppress("UNCHECKED_CAST")
+					val bhullarAdapter = adapter as MutableObjectAdapter<Row>
+					bhullarTopRows.attach(bhullarAdapter) { org.bhullar.tv.home.BhullarHomeRows.topInsertIndex(bhullarAdapter) }
+					bhullarCountryRows.attach(bhullarAdapter)
+				}
 
 				// Wire up Live TV sibling rows so the On Now row removes the buttons row when empty
 				@Suppress("UNCHECKED_CAST")
@@ -150,6 +160,7 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 		onItemViewClickedListener = CompositeClickedListener().apply {
 			registerListener(ItemViewClickedListener())
 			registerListener(notificationsRow::onItemClicked)
+			registerListener { _, item, _, _ -> bhullarTopRows.onItemClicked(item) }
 		}
 
 		onItemViewSelectedListener = CompositeSelectedListener().apply {
@@ -200,6 +211,7 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 			//Re-retrieve anything that needs it but delay slightly so we don't take away gui landing
 			refreshCurrentItem()
 			refreshRows()
+			bhullarTopRows.refresh()
 		} else {
 			justLoaded = false
 		}

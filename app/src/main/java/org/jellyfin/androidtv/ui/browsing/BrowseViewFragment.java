@@ -1,5 +1,8 @@
 package org.jellyfin.androidtv.ui.browsing;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.HeaderItem;
 import androidx.leanback.widget.ListRow;
@@ -32,6 +35,8 @@ import timber.log.Timber;
 
 public class BrowseViewFragment extends EnhancedBrowseFragment {
     private boolean isLiveTvLibrary;
+    // Bhullar TV: pill row + channel rows on the Live TV screen
+    private org.bhullar.tv.livetv.BhullarLiveTv bhullarLiveTv;
 
     @Override
     protected void setupQueries(final RowLoader rowLoader) {
@@ -97,11 +102,14 @@ public class BrowseViewFragment extends EnhancedBrowseFragment {
                 //Upcoming
                 mRows.add(new BrowseRowDef(getString(R.string.lbl_coming_up), BrowsingUtils.createLiveTVUpcomingRequest()));
 
+                bhullarLiveTv = new org.bhullar.tv.livetv.BhullarLiveTv(this);
+                if (!bhullarLiveTv.replacesUpstreamChannelRows()) {
                 //Fav Channels
                 mRows.add(new BrowseRowDef(getString(R.string.lbl_favorite_channels), BrowsingUtils.createLiveTVChannelsRequest(true)));
 
                 //Other Channels
                 mRows.add(new BrowseRowDef(getString(R.string.lbl_other_channels), BrowsingUtils.createLiveTVChannelsRequest(false)));
+                }
 
                 //Latest Recordings
                 BrowseViewFragmentHelperKt.getLiveTvRecordingsAndTimers(this, (recordings, timers) -> {
@@ -187,6 +195,28 @@ public class BrowseViewFragment extends EnhancedBrowseFragment {
     }
 
     @Override
+    public void onViewCreated(@NonNull android.view.View view, @Nullable android.os.Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        if (bhullarLiveTv == null) return;
+        bhullarLiveTv.installPills(view, () -> {
+            for (int i = 0; i < mRowsAdapter.size(); i++) {
+                if (!(mRowsAdapter.get(i) instanceof org.bhullar.tv.livetv.BhullarListRow)) {
+                    mRowsFragment.setSelectedPosition(i, true);
+                    mRowsFragment.getView().requestFocus();
+                    break;
+                }
+            }
+        });
+        mClickedListener.registerListener((itemViewHolder, item, rowViewHolder, row) -> bhullarLiveTv.onItemClicked(item));
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (bhullarLiveTv != null) bhullarLiveTv.refresh();
+    }
+
+    @Override
     protected void addAdditionalRows(MutableObjectAdapter<Row> rowAdapter) {
         if (isLiveTvLibrary) {
             //Views row
@@ -202,6 +232,7 @@ public class BrowseViewFragment extends EnhancedBrowseFragment {
             }
 
             mRowsAdapter.add(new ListRow(gridHeader, gridRowAdapter));
+            if (bhullarLiveTv != null) bhullarLiveTv.attachRows(rowAdapter);
 
         } else {
             super.addAdditionalRows(rowAdapter);
