@@ -15,7 +15,8 @@ Unofficial, not affiliated with the Jellyfin project.
 - Never add network calls beyond these:
   App: the Jellyfin server API; /Branding/Css and its theme @imports; the countries JSON URL;
        the GitHub Releases API and release APK download; channel stream URLs (direct play / preload).
-  Plugin: theme @import CSS; the GitHub Releases API; channel stream URLs (fast-start checks).
+  Plugin: theme @import CSS; the GitHub Releases API; the M3U tuner playlist URL configured in Jellyfin
+          (read-only, for countries and #EXTVLCOPT headers); channel stream URLs (fast-start checks).
 - Per-channel #EXTVLCOPT headers are only ever sent to that channel's stream host and its redirect targets.
 - No analytics, tracking or ads. ACRA crash reporting stays disabled.
 - No blur effects and no animated gradients (TVs are slow).
