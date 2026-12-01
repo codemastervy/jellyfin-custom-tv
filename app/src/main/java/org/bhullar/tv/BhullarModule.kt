@@ -30,6 +30,7 @@ val bhullarModule = module {
 	single { RecentChannelsStore(FileRecentStorage(File(androidContext().filesDir, "bhullar/recent.json"))) }
 	single { ChannelActions(get(), get(), get(), get(), get(), get()) }
 	single { FastStartRepository(androidContext(), get(), get()) }
+	single { org.bhullar.tv.update.UpdateManager(androidContext(), get(), get(), get()) }
 	single { WarmManager(androidContext(), get(), get(), get(), get()) }
 	single { org.bhullar.tv.core.BhullarActivityWatcher(get()) }
 	single {
@@ -39,5 +40,5 @@ val bhullarModule = module {
 			org.bhullar.tv.faststart.Cancellable { job.cancel() }
 		}
 	}
-	single { org.bhullar.tv.core.BhullarBackground(androidContext(), get(), get(), get(), get()) }
+	single { org.bhullar.tv.core.BhullarBackground(androidContext(), get(), get(), get(), get(), get()) }
 }

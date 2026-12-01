@@ -27,6 +27,7 @@ class BhullarBackground(
 	private val plugin: PluginClient,
 	private val recent: RecentChannelsStore,
 	private val warm: WarmManager,
+	private val updates: org.bhullar.tv.update.UpdateManager,
 ) {
 	private var heartbeat: Job? = null
 	private var push: Job? = null
@@ -36,6 +37,7 @@ class BhullarBackground(
 	}
 
 	private suspend fun onReady() {
+		checkForUpdate()
 		if (!plugin.isPresent) return
 		plugin.get("Recent", RecentList.serializer())?.let { recent.merge(it.channels) }
 		push?.cancel()
@@ -58,6 +60,18 @@ class BhullarBackground(
 				}
 				delay(HEARTBEAT_MS)
 			}
+		}
+	}
+
+	/** Daily automatic update check; a short notice points to Settings › Bhullar TV. */
+	private suspend fun checkForUpdate() {
+		val offer = runCatching { updates.check(manual = false) }.getOrNull() ?: return
+		kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+			android.widget.Toast.makeText(
+				context,
+				"Bhullar TV ${offer.version} is available – Settings › Bhullar TV › Check for updates",
+				android.widget.Toast.LENGTH_LONG,
+			).show()
 		}
 	}
 

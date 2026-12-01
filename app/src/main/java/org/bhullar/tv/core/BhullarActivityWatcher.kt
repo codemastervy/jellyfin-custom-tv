@@ -9,6 +9,8 @@ import android.view.Window
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import org.bhullar.tv.faststart.WarmManager
 
 /**
@@ -40,7 +42,11 @@ class BhullarActivityWatcher(private val warm: WarmManager) : Application.Activi
 	}
 
 	override fun onActivityStarted(activity: Activity) = Unit
-	override fun onActivityResumed(activity: Activity) = Unit
+	override fun onActivityResumed(activity: Activity) {
+		if (activity is org.jellyfin.androidtv.ui.browsing.MainActivity && activity is androidx.lifecycle.LifecycleOwner) {
+			activity.lifecycleScope.launch { StartRoute.onMainResumed(activity) }
+		}
+	}
 	override fun onActivityPaused(activity: Activity) = Unit
 	override fun onActivityStopped(activity: Activity) = Unit
 	override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
