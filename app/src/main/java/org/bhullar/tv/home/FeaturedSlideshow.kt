@@ -114,7 +114,7 @@ fun FeaturedSlideshow(modifier: Modifier = Modifier) {
 		modifier = modifier
 			.fillMaxWidth()
 			.height(250.dp)
-			.padding(start = 48.dp, end = 48.dp, top = 6.dp, bottom = 26.dp)
+			.padding(start = 48.dp, end = 48.dp, top = 6.dp, bottom = 8.dp)
 			.clip(shape)
 			.background(BhullarTheme.c(t.color("bg2")))
 			.onFocusChanged { focused = it.hasFocus },

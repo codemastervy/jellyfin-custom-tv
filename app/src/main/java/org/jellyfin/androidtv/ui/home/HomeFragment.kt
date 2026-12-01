@@ -8,6 +8,7 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,8 +49,9 @@ class HomeFragment : Fragment() {
 
 		Column {
 			MainToolbar(MainToolbarActiveButton.Home)
-			// Bhullar TV: featured slideshow (adds nothing when empty or turned off)
-			if (org.bhullar.tv.theme.BhullarTheme.active != null) org.bhullar.tv.home.FeaturedSlideshow()
+			// Bhullar TV: featured slideshow above the first row (adds nothing when empty or turned off)
+			val bhullarRow by org.bhullar.tv.home.BhullarHomeRows.selectedRow.collectAsState()
+			if (org.bhullar.tv.theme.BhullarTheme.active != null && bhullarRow <= 0) org.bhullar.tv.home.FeaturedSlideshow()
 
 			// The leanback code has its own awful focus handling that doesn't work properly with Compose view inteop to workaround this
 			// issue we add custom behavior that only allows focus exit when the current selected row is the first one. Additionally when

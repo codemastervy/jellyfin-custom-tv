@@ -35,7 +35,12 @@ class FavoritesFragment : EnhancedBrowseFragment() {
 	}
 
 	override fun addAdditionalRows(rowAdapter: MutableObjectAdapter<Row>) {
-		channelRows.attach(rowAdapter) { 0 }
+		channelRows.attach(
+			rowAdapter,
+			// the channel row goes above the selected row; keep the selection on the first row
+			onFirstRows = { mRowsFragment?.view?.post { mRowsFragment?.setSelectedPosition(0, false) } },
+			insertAt = { 0 },
+		)
 	}
 
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

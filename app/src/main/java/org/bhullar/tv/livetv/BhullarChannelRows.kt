@@ -102,8 +102,9 @@ class BhullarChannelRows(
 
 	fun attach(
 		rowsAdapter: MutableObjectAdapter<Row>,
-		insertAt: () -> Int = { rowsAdapter.size() },
 		onFirstRows: (() -> Unit)? = null,
+		// last, so a trailing lambda is the insert position
+		insertAt: () -> Int = { rowsAdapter.size() },
 	) {
 		var first = true
 		job?.cancel()

@@ -91,6 +91,12 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 	private val notificationsRow by lazy { NotificationsHomeFragmentRow(lifecycleScope, notificationsRepository) }
 	private val nowPlaying by lazy { HomeFragmentNowPlayingRow(lifecycleScope, playbackManager, mediaManager) }
 
+	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+		super.onViewCreated(view, savedInstanceState)
+		// Bhullar TV: room for the first row title below the featured slideshow, and row tracking for it
+		org.bhullar.tv.home.BhullarHomeRows.setUp(verticalGridView)
+	}
+
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 
@@ -139,7 +145,12 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 				if (currentUser.policy?.enableLiveTvAccess == true) {
 					@Suppress("UNCHECKED_CAST")
 					val bhullarAdapter = adapter as MutableObjectAdapter<Row>
-					bhullarTopRows.attach(bhullarAdapter) { org.bhullar.tv.home.BhullarHomeRows.topInsertIndex(bhullarAdapter) }
+					bhullarTopRows.attach(
+						bhullarAdapter,
+						// rows inserted above the selection would move it down a row
+						onFirstRows = { verticalGridView?.post { if (selectedPosition <= 1) setSelectedPosition(0, false) } },
+						insertAt = { org.bhullar.tv.home.BhullarHomeRows.topInsertIndex(bhullarAdapter) },
+					)
 					bhullarCountryRows.attach(bhullarAdapter)
 				}
 

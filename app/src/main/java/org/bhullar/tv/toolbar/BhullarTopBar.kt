@@ -158,7 +158,8 @@ fun Wordmark(modifier: Modifier = Modifier) {
 	val logoModel: Any? = remember(tokens.logo) {
 		when (val logo = tokens.logo) {
 			is CssImage.Svg -> runCatching {
-				File(context.cacheDir, "bhullar-logo-${logo.svg.hashCode()}.svg").apply { if (!exists()) writeText(svgForAndroid(logo.svg)) }
+				val svg = svgForAndroid(logo.svg)
+				File(context.cacheDir, "bhullar-logo-${svg.hashCode()}.svg").apply { if (!exists()) writeText(svg) }
 			}.getOrNull()
 
 			is CssImage.Url -> logo.url
@@ -178,5 +179,11 @@ fun Wordmark(modifier: Modifier = Modifier) {
 	}
 }
 
-/** AndroidSVG drops whitespace at the start of a <tspan>; keep it as a non-breaking space. */
-fun svgForAndroid(svg: String): String = svg.replace(Regex("(<tspan[^>]*>)\\s+"), "$1&#160;")
+/**
+ * AndroidSVG trims whitespace at the start of every <tspan> (it ignores xml:space, and Android's regex \s
+ * also matches a non-breaking space), which turns "Bhullar Family" + " Media Server" into
+ * "Bhullar FamilyMedia Server". The leading space is moved in front of the <tspan>, which renders the same
+ * in browsers and is kept by AndroidSVG.
+ */
+fun svgForAndroid(svg: String): String =
+	svg.replace(Regex("<tspan(\\s[^>]*)?>\\s+")) { m -> " <tspan${m.groupValues[1]}>" }
