@@ -57,6 +57,11 @@ enum class MainToolbarActiveButton {
 fun MainToolbar(
 	activeButton: MainToolbarActiveButton = MainToolbarActiveButton.None,
 ) {
+	// Bhullar TV: web-style top bar while the Bhullar theme is active
+	if (org.bhullar.tv.theme.BhullarTheme.active != null) return org.bhullar.tv.toolbar.BhullarTopBar(
+		if (activeButton == MainToolbarActiveButton.Search) org.bhullar.tv.toolbar.TopBarSection.SEARCH else org.bhullar.tv.toolbar.TopBarSection.HOME,
+	)
+
 	val userRepository = koinInject<UserRepository>()
 	val api = koinInject<ApiClient>()
 
