@@ -235,24 +235,27 @@ class LiveTvPlayerHelper(
 	}
 
 	/** Show "Starting channel…" until the player is actually playing. */
+	private var startedAt = 0L
+
 	fun onChannelStarting(id: UUID?) {
-		if (!layoutRepository.effective.layout.showStartingScreen) return
+		startedAt = SystemClock.uptimeMillis()
 		val channel = id?.let { channelRepository.byId(it.toString()) }
-		state.starting = StartingState(channel, SystemClock.uptimeMillis())
+		state.starting = if (layoutRepository.effective.layout.showStartingScreen) StartingState(channel, startedAt) else null
 		handler.removeCallbacks(startingTick)
-		handler.postDelayed(startingTick, 250)
+		handler.postDelayed(startingTick, 100)
 	}
 
+	/** Polls until the player is really playing: hides the starting screen and marks the first frame. */
 	private val startingTick = object : Runnable {
 		override fun run() {
-			val s = state.starting ?: return
 			if (isPlaying()) {
 				state.starting = null
+				org.bhullar.tv.faststart.BhullarLiveStart.onPlaying()
 				return
 			}
-			val elapsed = ((SystemClock.uptimeMillis() - s.startedAt) / 1000).toInt()
-			if (elapsed != s.elapsedSeconds) state.starting = s.copy(elapsedSeconds = elapsed)
-			if (elapsed < 120) handler.postDelayed(this, 250) else state.starting = null
+			val elapsed = ((SystemClock.uptimeMillis() - startedAt) / 1000).toInt()
+			state.starting?.let { s -> if (elapsed != s.elapsedSeconds) state.starting = s.copy(elapsedSeconds = elapsed) }
+			if (elapsed < 120) handler.postDelayed(this, 100) else state.starting = null
 		}
 	}
 

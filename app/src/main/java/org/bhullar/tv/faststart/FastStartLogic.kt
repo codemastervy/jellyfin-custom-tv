@@ -107,6 +107,11 @@ class HeaderScope(streamUrl: String, private val headers: Map<String, String>) {
 
 	companion object {
 		fun hostOf(url: String): String? = runCatching { URI(url).host?.lowercase() }.getOrNull()
+
+		/** Scope for cached stream info: the original URL's host plus the host it was seen redirecting to. */
+		fun forInfo(info: org.bhullar.tv.plugin.FastStartInfo): HeaderScope = HeaderScope(info.url, info.headers).also { scope ->
+			info.finalUrl?.let { scope.onRedirect(info.url, it) }
+		}
 	}
 }
 

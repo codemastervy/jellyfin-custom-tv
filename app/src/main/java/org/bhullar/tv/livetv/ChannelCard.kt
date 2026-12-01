@@ -214,7 +214,14 @@ class ChannelCardPresenter(
 				val isFocused by focused.collectAsState()
 				ChannelCardContent(current, isFocused)
 			}
-			view.onFocusChangeListener = android.view.View.OnFocusChangeListener { _, has -> focused.value = has }
+			view.onFocusChangeListener = android.view.View.OnFocusChangeListener { _, has ->
+				focused.value = has
+				val id = (item.value as? ChannelRowItem.Channel)?.channel?.id?.toString()
+				val prefetcher = org.koin.core.context.GlobalContext.getOrNull()?.getOrNull<org.bhullar.tv.faststart.FocusPrefetcher>()
+				if (id != null && prefetcher != null) {
+					if (has) prefetcher.onFocus(id) else if (prefetcher.focusedId == id) prefetcher.onFocusLost()
+				}
+			}
 			view.setOnLongClickListener {
 				item.value?.let(onLongPress)
 				item.value != null

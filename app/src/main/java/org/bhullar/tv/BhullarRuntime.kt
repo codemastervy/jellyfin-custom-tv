@@ -18,6 +18,8 @@ object BhullarRuntime {
 			BhullarTheme.enabled = koin.get<UserPreferences>()[UserPreferences.appTheme] == AppTheme.BHULLAR
 			val layout = koin.get<LayoutRepository>().cached()
 			BhullarTheme.tokens = ThemeRepository.applyOverrides(koin.get<ThemeRepository>().loadInitial(), layout.theme)
+			koin.get<org.bhullar.tv.core.BhullarBackground>().install()
+			koin.get<org.bhullar.tv.core.BhullarActivityWatcher>().install(app)
 			koin.get<BhullarSession>().start()
 		} catch (e: Exception) {
 			// Never block app start; upstream behaviour continues without Bhullar extras.
