@@ -24,6 +24,11 @@ object BhullarTheme {
 
 	val active: ThemeTokens? get() = if (enabled) tokens else null
 
+	private val fallback by lazy { ThemeTokens.parse("{}") }
+
+	/** Tokens for Bhullar-only screens (always styled, even if another app theme is chosen). */
+	val current: ThemeTokens get() = tokens ?: fallback
+
 	val InterFamily = FontFamily(
 		Font(R.font.inter_regular, FontWeight.Normal),
 		Font(R.font.inter_medium, FontWeight.Medium),

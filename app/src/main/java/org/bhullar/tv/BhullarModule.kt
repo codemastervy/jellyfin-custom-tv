@@ -4,7 +4,13 @@ import org.bhullar.tv.core.BhullarHttp
 import org.bhullar.tv.core.BhullarPreferences
 import org.bhullar.tv.core.BhullarSession
 import org.bhullar.tv.core.LayoutRepository
+import org.bhullar.tv.livetv.ChannelActions
+import org.bhullar.tv.livetv.ChannelRepository
+import org.bhullar.tv.livetv.CountryRepository
+import org.bhullar.tv.livetv.FileRecentStorage
+import org.bhullar.tv.livetv.RecentChannelsStore
 import org.bhullar.tv.plugin.PluginClient
+import java.io.File
 import org.bhullar.tv.theme.ThemeRepository
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
@@ -17,4 +23,8 @@ val bhullarModule = module {
 	single { ThemeRepository(androidContext(), get(), get(), get(), get()) }
 	single { LayoutRepository(androidContext(), get(), get()) }
 	single { BhullarSession(get(), get(), get(), get()) }
+	single { ChannelRepository(get()) }
+	single { CountryRepository(androidContext(), get(), get(), get()) }
+	single { RecentChannelsStore(FileRecentStorage(File(androidContext().filesDir, "bhullar/recent.json"))) }
+	single { ChannelActions(get(), get(), get(), get(), get(), get()) }
 }

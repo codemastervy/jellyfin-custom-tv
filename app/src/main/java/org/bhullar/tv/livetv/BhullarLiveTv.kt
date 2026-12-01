@@ -1,0 +1,87 @@
+package org.bhullar.tv.livetv
+
+import android.view.View
+import android.view.ViewGroup
+import android.widget.RelativeLayout
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.unit.dp
+import androidx.fragment.app.Fragment
+import androidx.leanback.widget.Row
+import androidx.lifecycle.lifecycleScope
+import org.jellyfin.androidtv.R
+import org.jellyfin.androidtv.auth.repository.UserRepository
+import org.jellyfin.androidtv.ui.navigation.Destinations
+import org.jellyfin.androidtv.ui.navigation.NavigationRepository
+import org.jellyfin.androidtv.ui.presentation.MutableObjectAdapter
+import org.jellyfin.androidtv.util.Utils
+import org.bhullar.tv.toolbar.PillItem
+import org.bhullar.tv.toolbar.PillRow
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+
+/**
+ * Bhullar additions to the upstream Live TV library screen (BrowseViewFragment, LIVETV):
+ * a pill row (Programs / Guide / Channels / Recordings / Schedule / Series) above the rows, and the
+ * Recent, Favourite and country channel rows at the top of the rows list.
+ */
+class BhullarLiveTv(private val fragment: Fragment) : KoinComponent {
+	private val navigationRepository by inject<NavigationRepository>()
+	private val userRepository by inject<UserRepository>()
+	private val rows = BhullarChannelRows(fragment.requireContext(), fragment.lifecycleScope, ChannelRowsMode.LiveTv)
+
+	/** Upstream "Favorite channels" / "Other channels" rows are replaced by ours. */
+	fun replacesUpstreamChannelRows() = true
+
+	/** Called from onViewCreated: put the pill row where the summary text sits. */
+	fun installPills(root: View, onPrograms: Runnable) {
+		val container = root as? RelativeLayout ?: return
+		val summary = root.findViewById<View>(R.id.summary)
+		val rowsFrame = root.findViewById<View>(R.id.rowsFragment)
+		val canManage = Utils.canManageRecordings(userRepository.currentUser.value)
+		val pills = buildList {
+			add(PillItem("programs", fragment.getString(R.string.bhullar_live_programs), R.drawable.ic_tv))
+			add(PillItem("guide", fragment.getString(R.string.bhullar_live_guide), R.drawable.ic_guide))
+			add(PillItem("channels", fragment.getString(R.string.bhullar_live_channels), R.drawable.ic_grid))
+			add(PillItem("recordings", fragment.getString(R.string.bhullar_live_recordings), R.drawable.ic_record))
+			if (canManage) {
+				add(PillItem("schedule", fragment.getString(R.string.bhullar_live_schedule), R.drawable.ic_calendar))
+				add(PillItem("series", fragment.getString(R.string.bhullar_live_series), R.drawable.ic_record_series))
+			}
+		}
+		val compose = ComposeView(root.context).apply {
+			id = View.generateViewId()
+			setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+			setContent {
+				PillRow(pills, selectedKey = null, contentPadding = PaddingValues(horizontal = 48.dp, vertical = 6.dp), onClick = { item ->
+					when (item.key) {
+						"programs" -> onPrograms.run()
+						"guide" -> navigationRepository.navigate(Destinations.liveTvGuide)
+						"channels" -> navigationRepository.navigate(ChannelGridFragment.all())
+						"recordings" -> navigationRepository.navigate(Destinations.liveTvRecordings)
+						"schedule" -> navigationRepository.navigate(Destinations.liveTvSchedule)
+						"series" -> navigationRepository.navigate(Destinations.liveTvSeriesRecordings)
+					}
+				})
+			}
+		}
+		val params = RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+			addRule(RelativeLayout.BELOW, R.id.infoRow)
+			topMargin = (8 * root.resources.displayMetrics.density).toInt()
+		}
+		container.addView(compose, params)
+		summary?.visibility = View.GONE
+		(rowsFrame?.layoutParams as? RelativeLayout.LayoutParams)?.let {
+			it.addRule(RelativeLayout.BELOW, compose.id)
+			rowsFrame.layoutParams = it
+		}
+	}
+
+	/** Called whenever upstream (re)builds its rows adapter. */
+	fun attachRows(adapter: MutableObjectAdapter<Row>) = rows.attach(adapter) { 0 }
+
+	fun onItemClicked(item: Any?): Boolean = rows.onItemClicked(item)
+
+	fun refresh() = rows.refresh()
+}
