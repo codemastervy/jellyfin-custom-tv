@@ -11,7 +11,7 @@ and, on the direct path (what Bhullar TV direct play does):
 Each server stream is closed afterwards. Nothing is changed on the server.
 
 Usage:
-  python3 measure_channel_start.py --server http://192.168.68.51:8096 --api-key KEY \
+  python3 measure_channel_start.py --server http://192.168.68.51:8096 --api-key-file ~/.bhullar-api-key \
       [--user-id USERID] [--channels 1,101,5000] [--repeat 2] [--m3u /path/to/tv.m3u]
 
 --m3u (optional) is used to find the direct CDN URL + #EXTVLCOPT headers for step 4.
@@ -19,6 +19,7 @@ Results are printed as a table and written to measure-results.json.
 """
 import argparse
 import json
+import os
 import re
 import ssl
 import sys
@@ -165,13 +166,18 @@ def measure_direct(url, headers):
 def main():
 	ap = argparse.ArgumentParser()
 	ap.add_argument("--server", required=True)
-	ap.add_argument("--api-key", required=True)
+	keys = ap.add_mutually_exclusive_group(required=True)
+	keys.add_argument("--api-key-file", help="file holding the API key (keeps it out of shell history)")
+	keys.add_argument("--api-key")
 	ap.add_argument("--user-id")
 	ap.add_argument("--channels", help="comma separated channel numbers (default: first 5)")
 	ap.add_argument("--repeat", type=int, default=2, help="starts per channel (1st = cold, later = probe cached)")
 	ap.add_argument("--m3u")
 	ap.add_argument("--out", default="measure-results.json")
 	a = ap.parse_args()
+	if a.api_key_file:
+		with open(os.path.expanduser(a.api_key_file), encoding="utf-8") as f:
+			a.api_key = f.read().strip()
 	server = a.server.rstrip("/")
 	device_id = "measure-" + uuid.uuid4().hex[:8]
 	h = auth_header(a.api_key, device_id)

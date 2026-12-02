@@ -40,5 +40,6 @@ val bhullarModule = module {
 			org.bhullar.tv.faststart.Cancellable { job.cancel() }
 		}
 	}
+	single { org.bhullar.tv.core.ScreensaverSync(get(), get(), get()) }
 	single { org.bhullar.tv.core.BhullarBackground(androidContext(), get(), get(), get(), get(), get()) }
 }

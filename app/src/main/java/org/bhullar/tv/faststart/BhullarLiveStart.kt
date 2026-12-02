@@ -80,19 +80,20 @@ object BhullarLiveStart : KoinComponent {
 			requestedDirect = true
 			warm.currentChannelId = item.id.toString()
 			val now = SystemClock.uptimeMillis()
-			attempt = DirectPlayAttempt(item.id.toString(), now, WATCHDOG_MS)
+			attempt = DirectPlayAttempt(item.id.toString(), now, fallbackMs())
 			onFallback = upstream
 			handler.postDelayed(watchdog, 500)
 			direct.accept(buildStreamInfo(item, info, source))
 		}
 	}
 
-	private const val WATCHDOG_MS = 8_000L
+	/** "Fall back to the server after (seconds)" from the TV app dashboard page: 3-30 s, default 8 s. */
+	private fun fallbackMs(): Long = layoutRepository.effective.layout.fastStart.warmupTimeoutSeconds.coerceIn(3, 30) * 1000L
 
 	private val watchdog = object : Runnable {
 		override fun run() {
 			val a = attempt ?: return
-			if (a.onTick(SystemClock.uptimeMillis())) fallBack("no picture within 8 s")
+			if (a.onTick(SystemClock.uptimeMillis())) fallBack("no picture in time")
 			else if (a.state == DirectPlayAttempt.State.Starting) handler.postDelayed(this, 500)
 		}
 	}

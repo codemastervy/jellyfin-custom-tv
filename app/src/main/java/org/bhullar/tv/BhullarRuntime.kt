@@ -1,6 +1,7 @@
 package org.bhullar.tv
 
 import android.app.Application
+import androidx.lifecycle.lifecycleScope
 import org.bhullar.tv.core.BhullarSession
 import org.bhullar.tv.core.LayoutRepository
 import org.bhullar.tv.theme.BhullarTheme
@@ -20,6 +21,7 @@ object BhullarRuntime {
 			BhullarTheme.tokens = ThemeRepository.applyOverrides(koin.get<ThemeRepository>().loadInitial(), layout.theme)
 			koin.get<org.bhullar.tv.core.BhullarBackground>().install()
 			koin.get<org.bhullar.tv.core.BhullarActivityWatcher>().install(app)
+			koin.get<org.bhullar.tv.core.ScreensaverSync>().install(androidx.lifecycle.ProcessLifecycleOwner.get().lifecycleScope)
 			koin.get<BhullarSession>().start()
 		} catch (e: Exception) {
 			// Never block app start; upstream behaviour continues without Bhullar extras.

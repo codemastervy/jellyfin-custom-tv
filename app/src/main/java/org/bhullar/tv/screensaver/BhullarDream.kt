@@ -61,6 +61,8 @@ fun BhullarDreamClock() {
 		warm.gate.screensaver = true
 		onDispose { warm.gate.screensaver = false }
 	}
+	// "Show the clock" on the TV app dashboard page
+	if (!koinInject<org.bhullar.tv.core.LayoutRepository>().effective.layout.screensaver.showClock) return
 	var now by remember { mutableStateOf(Instant.now()) }
 	LaunchedEffect(Unit) {
 		while (true) {

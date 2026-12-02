@@ -33,5 +33,6 @@ class BhullarPreferences(context: Context) : SharedPreferenceStore(
 		val countriesFetchedAt = longPreference("countries_fetched_at", 0)
 		val lastUpdateCheck = longPreference("last_update_check", 0)
 		val layoutFetchedAt = longPreference("layout_fetched_at", 0)
+		val screensaverApplied = longPreference("screensaver_applied_ms", 0)
 	}
 }
