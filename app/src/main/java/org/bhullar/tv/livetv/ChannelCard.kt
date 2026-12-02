@@ -192,6 +192,21 @@ class ChannelCardPresenter(
 			setViewTreeSavedStateRegistryOwner(parent.findViewTreeSavedStateRegistryOwner())
 			isFocusable = true
 			isFocusableInTouchMode = true
+			// the card draws its own rounded focus ring: no grey square system focus highlight
+			if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) defaultFocusHighlightEnabled = false
+			// the focused card grows and glows past its bounds: don't clip it here, in Leanback's item
+			// wrapper (ShadowOverlayContainer clips to a small-radius outline) or in the row's grid
+			clipChildren = false
+			addOnAttachStateChangeListener(object : android.view.View.OnAttachStateChangeListener {
+				override fun onViewAttachedToWindow(v: android.view.View) {
+					val wrapper = v.parent as? androidx.leanback.widget.ShadowOverlayContainer
+					wrapper?.clipToOutline = false
+					wrapper?.clipChildren = false
+					((wrapper ?: v).parent as? ViewGroup)?.clipChildren = false
+				}
+
+				override fun onViewDetachedFromWindow(v: android.view.View) = Unit
+			})
 		}
 		return Holder(view)
 	}

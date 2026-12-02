@@ -148,7 +148,7 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 					bhullarTopRows.attach(
 						bhullarAdapter,
 						// rows inserted above the selection would move it down a row
-						onFirstRows = { verticalGridView?.post { if (selectedPosition <= 1) setSelectedPosition(0, false) } },
+						onFirstRows = { verticalGridView?.post { if (org.bhullar.tv.home.BhullarHomeRows.selectionWasPushedDown(bhullarAdapter, selectedPosition)) setSelectedPosition(0, false) } },
 						insertAt = { org.bhullar.tv.home.BhullarHomeRows.topInsertIndex(bhullarAdapter) },
 					)
 					bhullarCountryRows.attach(bhullarAdapter)

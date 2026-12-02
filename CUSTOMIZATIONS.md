@@ -67,7 +67,7 @@ Command to check this list is complete:
 | File | Change | Why |
 |---|---|---|
 | `ui/home/HomeFragment.kt` | `FeaturedSlideshow()` under the top bar, shown while the first row (or the slideshow) has focus | Featured slideshow; the rows get the full screen further down |
-| `ui/home/HomeRowsFragment.kt` | Attaches recent/favourite channel rows (top) and country rows (bottom); `onViewCreated` → `BhullarHomeRows.setUp(grid)` (room for the first row title, selected-row tracking) | Faster channel access from Home |
+| `ui/home/HomeRowsFragment.kt` | Attaches recent/favourite channel rows (top) and country rows (bottom); `onViewCreated` → `BhullarHomeRows.setUp(grid)` (room for the first row title, selected-row tracking); when the channel rows arrive, a selection they pushed down goes back to the top row | Faster channel access from Home |
 | `ui/browsing/BrowseViewFragment.java` | Live TV screen: pill buttons row and our channel rows; first row selected when they arrive | Live TV screen layout from the brief |
 | `ui/playback/CustomPlaybackOverlayFragment.java` | `LiveTvPlayerHelper` gets keys first: digits, CH±, recall, OK = mini guide, starting screen | Faster navigation while watching |
 | `ui/playback/PlaybackController.java` | Live TV branch: `BhullarLiveStart.start(…)` with the unchanged upstream start as the fallback `Runnable`; player errors during a direct start fall back instead of retrying; `stop()` tells `BhullarLiveStart` | Direct play with fallback after the dashboard time, default 8 s (condition C3) |
