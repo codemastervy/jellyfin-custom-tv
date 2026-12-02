@@ -11,11 +11,9 @@ import androidx.fragment.app.Fragment
 import androidx.leanback.widget.Row
 import androidx.lifecycle.lifecycleScope
 import org.jellyfin.androidtv.R
-import org.jellyfin.androidtv.auth.repository.UserRepository
 import org.jellyfin.androidtv.ui.navigation.Destinations
 import org.jellyfin.androidtv.ui.navigation.NavigationRepository
 import org.jellyfin.androidtv.ui.presentation.MutableObjectAdapter
-import org.jellyfin.androidtv.util.Utils
 import org.homemedia.tv.toolbar.PillItem
 import org.homemedia.tv.toolbar.PillRow
 import org.koin.core.component.KoinComponent
@@ -28,7 +26,6 @@ import org.koin.core.component.inject
  */
 class HomeMediaLiveTv(private val fragment: Fragment) : KoinComponent {
 	private val navigationRepository by inject<NavigationRepository>()
-	private val userRepository by inject<UserRepository>()
 	private val rows = HomeMediaChannelRows(fragment.requireContext(), fragment.lifecycleScope, ChannelRowsMode.LiveTv)
 
 	/** Upstream "Favorite channels" / "Other channels" rows are replaced by ours. */
@@ -39,16 +36,14 @@ class HomeMediaLiveTv(private val fragment: Fragment) : KoinComponent {
 		val container = root as? RelativeLayout ?: return
 		val summary = root.findViewById<View>(R.id.summary)
 		val rowsFrame = root.findViewById<View>(R.id.rowsFragment)
-		val canManage = Utils.canManageRecordings(userRepository.currentUser.value)
 		val pills = buildList {
 			add(PillItem("programs", fragment.getString(R.string.homemedia_live_programs), R.drawable.ic_tv))
 			add(PillItem("guide", fragment.getString(R.string.homemedia_live_guide), R.drawable.ic_guide))
 			add(PillItem("channels", fragment.getString(R.string.homemedia_live_channels), R.drawable.ic_grid))
 			add(PillItem("recordings", fragment.getString(R.string.homemedia_live_recordings), R.drawable.ic_record))
-			if (canManage) {
-				add(PillItem("schedule", fragment.getString(R.string.homemedia_live_schedule), R.drawable.ic_calendar))
-				add(PillItem("series", fragment.getString(R.string.homemedia_live_series), R.drawable.ic_record_series))
-			}
+			// all six for every user, like the web (Schedule and Series only list recordings)
+			add(PillItem("schedule", fragment.getString(R.string.homemedia_live_schedule), R.drawable.ic_calendar))
+			add(PillItem("series", fragment.getString(R.string.homemedia_live_series), R.drawable.ic_record_series))
 		}
 		val compose = ComposeView(root.context).apply {
 			id = View.generateViewId()

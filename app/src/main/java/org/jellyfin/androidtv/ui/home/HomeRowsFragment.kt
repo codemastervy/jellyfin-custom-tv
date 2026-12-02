@@ -272,6 +272,7 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 			rowViewHolder: RowPresenter.ViewHolder?,
 			row: Row?,
 		) {
+			if (item is GridButton && org.homemedia.tv.home.HomeLiveTvButtons.onClick(item.id, requireContext(), lifecycleScope)) return // HomeMedia
 			if (item is GridButton) {
 				when (item.id) {
 					LiveTvOption.LIVE_TV_GUIDE_OPTION_ID -> navigationRepository.navigate(Destinations.liveTvGuide)

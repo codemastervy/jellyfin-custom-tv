@@ -42,8 +42,10 @@ class ThemeRepository(
 		if (!force && now - prefs[HomeMediaPreferences.themeFetchedAt] < HOUR_MS) return false
 		val base = api.baseUrl ?: return false
 		val fetcher = ThemeFetcher(spec, { url -> http.get(url).takeIf { it.ok }?.body })
-		val resolved = (if (plugin.isPresent) fetcher.fromPlugin { plugin.getRaw("Theme").takeIf { it.ok }?.body } else null)
-			?: fetcher.fromServerCss(base)
+		val resolved = pickTheme(
+			serverCss = { fetcher.fromServerCss(base) },
+			pluginCopy = { if (plugin.isPresent) fetcher.fromPlugin { plugin.getRaw("Theme").takeIf { it.ok }?.body } else null },
+		)
 		if (resolved == null) {
 			Timber.i("Theme refresh failed; keeping cached theme")
 			return false
@@ -60,6 +62,13 @@ class ThemeRepository(
 
 	companion object {
 		const val HOUR_MS = 60 * 60 * 1000L
+
+		/**
+		 * The server's own CSS (what the web uses) is read and resolved by the app itself, so the TV follows the web
+		 * theme exactly whatever plugin version is installed. The plugin's resolved copy is only a fallback.
+		 */
+		suspend fun pickTheme(serverCss: suspend () -> JsonObject?, pluginCopy: suspend () -> JsonObject?): JsonObject? =
+			runCatching { serverCss() }.getOrNull() ?: runCatching { pluginCopy() }.getOrNull()
 
 		/** Apply the admin's manual theme overrides (plugin "TV app" page) on top of web tokens. */
 		fun applyOverrides(tokens: ThemeTokens, settings: ThemeSettings?): ThemeTokens {

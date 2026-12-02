@@ -21,6 +21,9 @@ class HomeFragmentLiveTVRow(
 ) : HomeFragmentRow {
 	override fun addToRowsAdapter(context: Context, cardPresenter: CardPresenter, rowsAdapter: MutableObjectAdapter<Row>) {
 		val header = HeaderItem(rowsAdapter.size().toLong(), activity.getString(R.string.pref_live_tv_cat))
+		// HomeMedia: web-style pills (Programs, Guide, Channels, Recordings, Schedule, Series)
+		org.homemedia.tv.home.HomeLiveTvButtons.adapterOrNull(activity)
+			?.let { rowsAdapter.add(ListRow(header, it)); return }
 		val adapter = ArrayObjectAdapter(GridButtonPresenter())
 
 		// Live TV Guide button

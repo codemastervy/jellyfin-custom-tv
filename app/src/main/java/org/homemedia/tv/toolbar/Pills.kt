@@ -49,9 +49,22 @@ fun Pill(
 	onClick: () -> Unit,
 	modifier: Modifier = Modifier,
 ) {
-	val t = HomeMediaTheme.current
 	val interaction = remember { MutableInteractionSource() }
 	val focused by interaction.collectIsFocusedAsState()
+	PillFace(
+		item,
+		focused = focused,
+		selected = selected,
+		modifier = modifier
+			.clickable(interactionSource = interaction, indication = null, onClick = onClick)
+			.focusable(interactionSource = interaction),
+	)
+}
+
+/** How a pill looks; focus and clicks are handled by the caller (Compose focus, or a Leanback row's View). */
+@Composable
+fun PillFace(item: PillItem, focused: Boolean, selected: Boolean, modifier: Modifier = Modifier) {
+	val t = HomeMediaTheme.current
 	val shape = RoundedCornerShape(50)
 	val background = when {
 		focused -> HomeMediaTheme.c(t.color("pillFocusedBackground"))
@@ -60,13 +73,12 @@ fun Pill(
 	}
 	val content = if (focused) HomeMediaTheme.c(t.color("pillFocusedText")) else HomeMediaTheme.c(t.text)
 	Box(
-		modifier = modifier
+		modifier = Modifier
 			.scale(if (focused) 1.04f else 1f)
+			.then(modifier)
 			.clip(shape)
 			.background(background)
 			.border(1.dp, if (focused) Color.Transparent else HomeMediaTheme.c(t.color("pillBorder")), shape)
-			.clickable(interactionSource = interaction, indication = null, onClick = onClick)
-			.focusable(interactionSource = interaction)
 			.padding(horizontal = if (item.icon != null) 18.dp else 14.dp, vertical = if (item.icon != null) 8.dp else 7.dp),
 		contentAlignment = Alignment.Center,
 	) {

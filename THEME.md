@@ -6,11 +6,12 @@ colours, corner radii, focus style, the page gradient and the logo.
 
 ## Where the CSS comes from
 
-1. **With the plugin:** `GET /HomeMediaTv/Theme`. The plugin resolves the CSS on the server and caches it for
-   1 hour. The dashboard's "TV app" page can also switch to a **manual** accent, background and logo.
-2. **Without the plugin:** the app fetches `/Branding/Css` itself (no sign-in needed) and follows its
-   theme `@import`s one level deep. Font hosts (fonts.googleapis.com and similar) are skipped, because Inter
-   is bundled.
+1. **From the server's CSS (always first):** the app fetches `/Branding/Css` itself (no sign-in needed) and follows its
+   theme `@import`s one level deep, then resolves it with the shared mapping. This is exactly what the web uses, so
+   the TV matches the web whatever plugin version is installed. Font hosts (fonts.googleapis.com and similar) are
+   skipped, because Inter is bundled.
+2. **The plugin's copy (fallback):** `GET /HomeMediaTv/Theme`, used only when the CSS can't be read. The dashboard's
+   "TV app" page can also switch to a **manual** accent, background and logo; that applies either way.
 3. If nothing can be read, the app uses the **last good result** (cached on disk), and failing that the
    built-in defaults (`spec/shared/default-theme.json`). The defaults have no logo: the top bar then shows the name
    from the branding folder (`brand_wordmark` + `brand_wordmark_light`).
@@ -42,7 +43,7 @@ screens below (so a fresh install shows the server's theme within seconds of sig
 | Top bar (wordmark, pills, search, settings, avatar, clock) | **Live** | Compose, tokens |
 | Home: featured slideshow | **Live** | Compose |
 | Channel cards in Recent / Favourite / country rows (Home, Live TV, Favorites) | **Live** | Compose cards in Leanback rows |
-| Live TV pill buttons (Programs, Guide, Channels, Recordings, …) | **Live** | Compose |
+| Live TV pill buttons (Programs, Guide, Channels, Recordings, …) on Live TV and Home | **Live** | Compose |
 | Home "My media" tiles (gradient per position, shine, icon per library type) | **Live** | Compose tiles; gradients from `.section0 .card:nth-child(N) .cardImageContainer` (`libraryTile1…4`, `libraryTileShine`) |
 | Mini guide, number entry box, "Starting channel" screen | **Live** | Compose overlays |
 | Screensaver (NZ clock, backdrops or page gradient) | **Live** | Compose |
