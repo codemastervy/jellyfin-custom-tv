@@ -66,12 +66,12 @@ fun SettingsMainScreen() {
 
 		item {
 			ListButton(
-				// Bhullar TV: crash reporting is disabled in this fork, so this entry opens the Bhullar TV settings
+				// Home Media TV: crash reporting is disabled in this fork, so this entry opens the Home Media TV settings
 				leadingContent = { Icon(painterResource(R.drawable.ic_settings), contentDescription = null) },
-				headingContent = { Text("Bhullar TV") },
+				headingContent = { Text(stringResource(R.string.brand_short_name)) },
 				captionContent = { Text("Start screen, channels, fast start, updates") },
-				onClick = { router.push(Routes.BHULLAR) },
-				modifier = Modifier.focusKey(Routes.BHULLAR),
+				onClick = { router.push(Routes.HOMEMEDIA) },
+				modifier = Modifier.focusKey(Routes.HOMEMEDIA),
 			)
 
 		}

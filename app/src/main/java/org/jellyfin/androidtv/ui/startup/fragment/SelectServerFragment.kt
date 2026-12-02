@@ -200,7 +200,7 @@ class SelectServerFragment : Fragment() {
 
 		// App info
 		@Suppress("SetTextI18n")
-		binding.appVersion.text = "Bhullar TV ${BuildConfig.VERSION_NAME} ${BuildConfig.BUILD_TYPE}"
+		binding.appVersion.text = "${getString(R.string.brand_short_name)} ${BuildConfig.VERSION_NAME} ${BuildConfig.BUILD_TYPE}"
 
 		// Set focus to fragment
 		binding.root.requestFocus()

@@ -79,4 +79,4 @@ data class ColorScheme(
 	val scrim: Color,
 )
 
-val LocalColorScheme = staticCompositionLocalOf { org.bhullar.tv.theme.BhullarTheme.colorSchemeOr(colorScheme()) }
+val LocalColorScheme = staticCompositionLocalOf { org.homemedia.tv.theme.HomeMediaTheme.colorSchemeOr(colorScheme()) }

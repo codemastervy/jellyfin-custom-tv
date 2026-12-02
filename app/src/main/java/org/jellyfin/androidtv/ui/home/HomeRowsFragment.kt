@@ -83,9 +83,9 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 	private var currentRow: ListRow? = null
 	private var justLoaded = true
 
-	// Bhullar TV: recent/favourite channel rows at the top, country rows at the bottom
-	private val bhullarTopRows by lazy { org.bhullar.tv.livetv.BhullarChannelRows(requireContext(), lifecycleScope, org.bhullar.tv.livetv.ChannelRowsMode.Home) { !org.bhullar.tv.livetv.ChannelRowPlanner.isCountryKey(it) } }
-	private val bhullarCountryRows by lazy { org.bhullar.tv.livetv.BhullarChannelRows(requireContext(), lifecycleScope, org.bhullar.tv.livetv.ChannelRowsMode.Home, org.bhullar.tv.livetv.ChannelRowPlanner::isCountryKey) }
+	// Home Media TV: recent/favourite channel rows at the top, country rows at the bottom
+	private val homemediaTopRows by lazy { org.homemedia.tv.livetv.HomeMediaChannelRows(requireContext(), lifecycleScope, org.homemedia.tv.livetv.ChannelRowsMode.Home) { !org.homemedia.tv.livetv.ChannelRowPlanner.isCountryKey(it) } }
+	private val homemediaCountryRows by lazy { org.homemedia.tv.livetv.HomeMediaChannelRows(requireContext(), lifecycleScope, org.homemedia.tv.livetv.ChannelRowsMode.Home, org.homemedia.tv.livetv.ChannelRowPlanner::isCountryKey) }
 
 	// Special rows
 	private val notificationsRow by lazy { NotificationsHomeFragmentRow(lifecycleScope, notificationsRepository) }
@@ -93,8 +93,8 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		super.onViewCreated(view, savedInstanceState)
-		// Bhullar TV: room for the first row title below the featured slideshow, and row tracking for it
-		org.bhullar.tv.home.BhullarHomeRows.setUp(verticalGridView)
+		// Home Media TV: room for the first row title below the featured slideshow, and row tracking for it
+		org.homemedia.tv.home.HomeMediaHomeRows.setUp(verticalGridView)
 	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
@@ -144,14 +144,14 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 				for (row in rows) row.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
 				if (currentUser.policy?.enableLiveTvAccess == true) {
 					@Suppress("UNCHECKED_CAST")
-					val bhullarAdapter = adapter as MutableObjectAdapter<Row>
-					bhullarTopRows.attach(
-						bhullarAdapter,
+					val homemediaAdapter = adapter as MutableObjectAdapter<Row>
+					homemediaTopRows.attach(
+						homemediaAdapter,
 						// rows inserted above the selection would move it down a row
-						onFirstRows = { verticalGridView?.post { if (org.bhullar.tv.home.BhullarHomeRows.selectionWasPushedDown(bhullarAdapter, selectedPosition)) setSelectedPosition(0, false) } },
-						insertAt = { org.bhullar.tv.home.BhullarHomeRows.topInsertIndex(bhullarAdapter) },
+						onFirstRows = { verticalGridView?.post { if (org.homemedia.tv.home.HomeMediaHomeRows.selectionWasPushedDown(homemediaAdapter, selectedPosition)) setSelectedPosition(0, false) } },
+						insertAt = { org.homemedia.tv.home.HomeMediaHomeRows.topInsertIndex(homemediaAdapter) },
 					)
-					bhullarCountryRows.attach(bhullarAdapter)
+					homemediaCountryRows.attach(homemediaAdapter)
 				}
 
 				// Wire up Live TV sibling rows so the On Now row removes the buttons row when empty
@@ -171,7 +171,7 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 		onItemViewClickedListener = CompositeClickedListener().apply {
 			registerListener(ItemViewClickedListener())
 			registerListener(notificationsRow::onItemClicked)
-			registerListener { _, item, _, _ -> bhullarTopRows.onItemClicked(item) }
+			registerListener { _, item, _, _ -> homemediaTopRows.onItemClicked(item) }
 		}
 
 		onItemViewSelectedListener = CompositeSelectedListener().apply {
@@ -222,7 +222,7 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 			//Re-retrieve anything that needs it but delay slightly so we don't take away gui landing
 			refreshCurrentItem()
 			refreshRows()
-			bhullarTopRows.refresh()
+			homemediaTopRows.refresh()
 		} else {
 			justLoaded = false
 		}

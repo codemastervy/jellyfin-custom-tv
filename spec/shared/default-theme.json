@@ -39,7 +39,7 @@
     "fontFamily": "Inter",
     "logo": {
         "type": "svg",
-        "value": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 60'><text x='2' y='44' font-family='-apple-system,Segoe UI,Helvetica,Arial,sans-serif' font-size='40' fill='white'><tspan font-weight='800'>Bhullar Family</tspan><tspan font-weight='500' fill-opacity='0.65'> Media Server</tspan></text></svg>"
+        "value": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 60'><text x='2' y='44' font-family='-apple-system,Segoe UI,Helvetica,Arial,sans-serif' font-size='40' fill='white'><tspan font-weight='800'>Home Media</tspan><tspan font-weight='500' fill-opacity='0.65'> Server</tspan></text></svg>"
     },
     "backgrounds": {
         "pageBackground": [

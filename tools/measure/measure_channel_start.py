@@ -5,13 +5,13 @@ For each channel it times, on the normal Jellyfin path (what the TV app does tod
   1. POST /Items/{id}/PlaybackInfo with AutoOpenLiveStream (opens the live stream, probes)
   2. GET the HLS master playlist from the server (starts ffmpeg remux/transcode)
   3. wait until the server's variant playlist lists a segment, then download it
-and, on the direct path (what Bhullar TV direct play does):
+and, on the direct path (what Home Media TV direct play does):
   4. GET the channel's own HLS URL from the CDN: master -> variant -> first segment
 
 Each server stream is closed afterwards. Nothing is changed on the server.
 
 Usage:
-  python3 measure_channel_start.py --server http://192.168.68.51:8096 --api-key-file ~/.bhullar-api-key \
+  python3 measure_channel_start.py --server http://your-server:8096 --api-key-file ~/.homemedia-api-key \
       [--user-id USERID] [--channels 1,101,5000] [--repeat 2] [--m3u /path/to/tv.m3u]
 
 --m3u (optional) is used to find the direct CDN URL + #EXTVLCOPT headers for step 4.
@@ -28,7 +28,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-UA = "Mozilla/5.0 (Linux; Android 12; TV) BhullarTV-measure"
+UA = "Mozilla/5.0 (Linux; Android 12; TV) HomeMediaTV-measure"
 CTX = ssl.create_default_context()
 try:
 	import certifi  # type: ignore
@@ -38,7 +38,7 @@ except Exception:
 	pass
 
 DEVICE_PROFILE = {
-	"Name": "BhullarTV-measure",
+	"Name": "HomeMediaTV-measure",
 	"MaxStreamingBitrate": 40_000_000,
 	"DirectPlayProfiles": [{"Container": "ts,mp4,mkv", "Type": "Video", "VideoCodec": "h264,hevc", "AudioCodec": "aac,ac3,eac3,mp3"}],
 	"TranscodingProfiles": [{
@@ -59,7 +59,7 @@ def http(method, url, headers=None, body=None, timeout=60):
 
 
 def auth_header(key, device_id):
-	return {"Authorization": f'MediaBrowser Client="BhullarTV-measure", Device="measure", DeviceId="{device_id}", Version="1", Token="{key}"'}
+	return {"Authorization": f'MediaBrowser Client="HomeMediaTV-measure", Device="measure", DeviceId="{device_id}", Version="1", Token="{key}"'}
 
 
 def resolve(base, ref):

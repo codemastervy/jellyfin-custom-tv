@@ -18,7 +18,7 @@ class KoinInitializer : Initializer<KoinApplication> {
 			playbackModule,
 			preferenceModule,
 			utilsModule,
-			org.bhullar.tv.bhullarModule,
+			org.homemedia.tv.homemediaModule,
 		)
 	}
 

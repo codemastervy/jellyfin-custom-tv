@@ -50,4 +50,4 @@ data class Typography(
 	val badge: TextStyle = TypographyDefaults.Badge
 )
 
-val LocalTypography = staticCompositionLocalOf { org.bhullar.tv.theme.BhullarTheme.typographyOr(Typography()) }
+val LocalTypography = staticCompositionLocalOf { org.homemedia.tv.theme.HomeMediaTheme.typographyOr(Typography()) }

@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Generate Bhullar TV branding assets (vector drawables + PNG mipmaps).
+"""Generate Home Media TV branding assets (vector drawables + PNG mipmaps).
 
 Text is converted to outlines from the bundled Inter font (SIL OFL), so the
 drawables do not depend on fonts being available at runtime.
 
 Usage:
   python3 -m venv .venv && .venv/bin/pip install fonttools pillow
-  .venv/bin/python tools/branding/make_branding.py
+  .venv/bin/python tools/branding/make_branding.py                  # public branding (defaults below)
+  .venv/bin/python tools/branding/make_branding.py --line1 "My Family" --line2 "Media Server" \
+      --monogram M --out /path/to/private-branding/res
 
-Run from the repository root. Overwrites the files listed in OUTPUTS below.
+Overwrites the launcher banner, adaptive icon, PNG mipmaps and app_logo in <out>/drawable and <out>/mipmap-*.
 """
 from pathlib import Path
 
@@ -19,18 +21,19 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 FONT_DIR = ROOT / "app/src/main/res/font"
-RES = ROOT / "app/src/main/res"
+RES = ROOT / "branding/public/res"
 
 FONT_EXTRABOLD = FONT_DIR / "inter_extrabold.ttf"
 FONT_MEDIUM = FONT_DIR / "inter_medium.ttf"
 
-# Theme colours (match the "Bhullar Glass" web theme)
+# Theme colours (match the "Glass" web theme)
 BG_TOP = "#0C121C"
 BG_BOTTOM = "#050A0F"
 WHITE = "#FFFFFF"
 
-LINE1 = "Bhullar Family"
-LINE2 = "Media Server"
+LINE1 = "Home Media"
+LINE2 = "Server"
+MONOGRAM = "H"
 
 
 def text_path(font_path, text, size, x, y_baseline):
@@ -108,7 +111,7 @@ def wordmark_paths(width, height, size1, size2, gap, align_center=True, x_left=0
 
 
 def inline_wordmark(height=60):
-	"""One-line wordmark like the web theme logo: bold 'Bhullar Family' + medium 'Media Server'."""
+	"""One-line wordmark like the web theme logo: bold 'Home Media' + medium 'Media Server'."""
 	size = 40
 	base = 44
 	p1, w1 = text_path(FONT_EXTRABOLD, LINE1, size, 2, base)
@@ -148,20 +151,30 @@ def draw_banner(d, w, h):
 
 def draw_icon(d, w, h):
 	f = ImageFont.truetype(str(FONT_EXTRABOLD), int(h * 0.6))
-	d.text((w / 2, h * 0.73), "B", font=f, fill=(255, 255, 255), anchor="ms")
+	d.text((w / 2, h * 0.73), MONOGRAM, font=f, fill=(255, 255, 255), anchor="ms")
 
 
 def main():
+	import argparse
+	global LINE1, LINE2, MONOGRAM, RES
+	ap = argparse.ArgumentParser(description="Generate the app's launcher banner, icon and logo")
+	ap.add_argument("--line1", default=LINE1, help="bold first part of the name")
+	ap.add_argument("--line2", default=LINE2, help="lighter second part of the name")
+	ap.add_argument("--monogram", default=MONOGRAM, help="letter on the launcher icon")
+	ap.add_argument("--out", default=str(RES), help="res folder to write into")
+	a = ap.parse_args()
+	LINE1, LINE2, MONOGRAM, RES = a.line1, a.line2, a.monogram, Path(a.out)
 	drawable = RES / "drawable"
+	drawable.mkdir(parents=True, exist_ok=True)
 	# Launcher banner (320x180 dp viewport)
 	(drawable / "app_banner_background.xml").write_text(gradient_vector(320, 180, "Launcher banner background."))
 	(drawable / "app_banner_foreground.xml").write_text(
 		vector(320, 180, wordmark_paths(320, 180, 31, 23, 11), "Launcher banner wordmark.")
 	)
-	# Adaptive icon: "B" monogram inside the 66dp safe zone of the 108dp canvas
+	# Adaptive icon: monogram inside the 66dp safe zone of the 108dp canvas
 	size = 52
-	wb = text_width(FONT_EXTRABOLD, "B", size)
-	pb, _ = text_path(FONT_EXTRABOLD, "B", size, (108 - wb) / 2, 54 + size * 0.73 / 2)
+	wb = text_width(FONT_EXTRABOLD, MONOGRAM, size)
+	pb, _ = text_path(FONT_EXTRABOLD, MONOGRAM, size, (108 - wb) / 2, 54 + size * 0.73 / 2)
 	(drawable / "app_icon_background.xml").write_text(gradient_vector(108, 108, "Adaptive icon background."))
 	(drawable / "app_icon_foreground.xml").write_text(vector(108, 108, [(pb, WHITE, "1")], "Adaptive icon monogram."))
 	(drawable / "app_icon_foreground_monochrome.xml").write_text(
@@ -169,11 +182,12 @@ def main():
 	)
 	# In-app wordmark (default; the web theme logo replaces it at runtime when available)
 	w, h, paths = inline_wordmark()
-	(drawable / "app_logo.xml").write_text(vector(w, h, paths, "Bhullar wordmark."))
+	(drawable / "app_logo.xml").write_text(vector(w, h, paths, "App wordmark."))
 
 	densities = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
 	for name, f in densities.items():
 		folder = RES / f"mipmap-{name}"
+		folder.mkdir(parents=True, exist_ok=True)
 		render_png(folder / "app_banner.png", int(160 * f), int(90 * f), draw_banner)
 		render_png(folder / "app_icon.png", int(80 * f), int(80 * f), draw_icon)
 	print("branding written")

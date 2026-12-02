@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Home Media TV static theme for Leanback/XML screens that cannot follow the web theme at
+        runtime (see THEME.md). Mirrors the "Glass" web theme: white accent, dark navy
+        backgrounds, glass buttons, rounded cards.
+    -->
+    <color name="homemedia_accent">#FFFFFF</color>
+    <color name="homemedia_bg1">#050A0F</color>
+    <color name="homemedia_bg2">#0A141A</color>
+    <color name="homemedia_card">#0C121C</color>
+    <color name="homemedia_glass">#1AFFFFFF</color>
+    <color name="homemedia_glass_focused">#FFFFFFFF</color>
+    <color name="homemedia_popup">#F212121A</color>
+    <color name="homemedia_progress_track">#2EFFFFFF</color>
+
+    <style name="Theme.HomeMedia" parent="Theme.Jellyfin">
+        <item name="android:colorPrimary">@color/homemedia_bg2</item>
+        <item name="android:colorPrimaryDark">@color/homemedia_bg1</item>
+        <item name="android:colorAccent">@color/homemedia_accent</item>
+        <item name="defaultBackground">@drawable/homemedia_page_background</item>
+        <item name="cardImageBackground">@color/homemedia_card</item>
+        <item name="defaultSearchColor">@color/homemedia_accent</item>
+        <item name="android:colorButtonNormal">@color/homemedia_glass</item>
+        <item name="buttonDefaultNormalBackground">@color/homemedia_glass</item>
+        <item name="buttonDefaultHighlightBackground">@color/homemedia_glass_focused</item>
+        <item name="inputDefaultStrokeColor">@color/homemedia_progress_track</item>
+        <item name="inputDefaultHighlightBackground">@color/homemedia_glass</item>
+        <item name="popupMenuBackground">@color/homemedia_popup</item>
+        <item name="headerTextColor">@color/white</item>
+        <item name="progressBackground">@color/homemedia_progress_track</item>
+        <item name="progressPrimary">@color/homemedia_accent</item>
+        <item name="progressSecondary">@color/homemedia_progress_track</item>
+        <item name="cardRounding">14dp</item>
+        <item name="buttonRounding">999dp</item>
+        <item name="inputRounding">12dp</item>
+        <item name="popupMenuRounding">20dp</item>
+        <item name="controlIconBackground">@color/homemedia_glass</item>
+        <item name="controlIconForegroundActive">@color/homemedia_accent</item>
+        <item name="controlIconForegroundInactive">#B3FFFFFF</item>
+
+        <item name="tile_port_person_bg">@color/homemedia_card</item>
+        <item name="tile_port_video_bg">@color/homemedia_card</item>
+        <item name="tile_land_folder_bg">@color/homemedia_card</item>
+        <item name="tile_chapter_bg">@color/homemedia_card</item>
+        <item name="tile_land_tv_bg">@color/homemedia_card</item>
+        <item name="tile_port_tv_bg">@color/homemedia_card</item>
+        <item name="tile_actors_bg">@color/homemedia_card</item>
+        <item name="tile_land_photo_bg">@color/homemedia_card</item>
+        <item name="tile_port_folder_bg">@color/homemedia_card</item>
+        <item name="tile_land_series_timer_bg">@color/homemedia_card</item>
+        <item name="tile_audio_bg">@color/homemedia_card</item>
+        <item name="tile_artists_bg">@color/homemedia_card</item>
+        <item name="tile_genres_bg">@color/homemedia_card</item>
+        <item name="tile_search_bg">@color/homemedia_card</item>
+        <item name="tile_suggestions_bg">@color/homemedia_card</item>
+        <item name="tile_port_grid_bg">@color/homemedia_card</item>
+        <item name="tile_letters_bg">@color/homemedia_card</item>
+        <item name="tile_port_guide_bg">@color/homemedia_card</item>
+        <item name="tile_port_series_timer_bg">@color/homemedia_card</item>
+        <item name="tile_port_time_bg">@color/homemedia_card</item>
+    </style>
+</resources>

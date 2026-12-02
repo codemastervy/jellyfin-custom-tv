@@ -6,12 +6,12 @@ import android.content.Context
 class JellyfinApplication : Application() {
 	override fun attachBaseContext(base: Context?) {
 		super.attachBaseContext(base)
-		// Bhullar TV: crash reporting (ACRA) disabled - no analytics or tracking.
+		// Home Media TV: crash reporting (ACRA) disabled - no analytics or tracking.
 		// TelemetryService.init(this)
 	}
 
 	override fun onCreate() {
 		super.onCreate()
-		org.bhullar.tv.BhullarRuntime.onCreate(this)
+		org.homemedia.tv.HomeMediaRuntime.onCreate(this)
 	}
 }

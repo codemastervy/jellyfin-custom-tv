@@ -211,7 +211,7 @@ public class LiveTvGuideFragment extends Fragment implements LiveTvGuide, View.O
             return null;
         });
 
-        org.bhullar.tv.theme.GuideStyler.styleGuide(binding.getRoot()); // Bhullar TV
+        org.homemedia.tv.theme.GuideStyler.styleGuide(binding.getRoot()); // Home Media TV
         return binding.getRoot();
     }
 

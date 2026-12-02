@@ -1,8 +1,17 @@
+import java.util.Properties
+
 plugins {
 	alias(libs.plugins.aboutlibraries)
 	alias(libs.plugins.android.application)
 	alias(libs.plugins.kotlin.compose)
 	alias(libs.plugins.kotlin.serialization)
+}
+
+// Home Media TV: app name, app ID and icons come from a branding folder (branding/README.md).
+// Default branding/public; a private build passes -Pbranding.dir=/path (or BRANDING_DIR).
+val brandingDir = rootDir.resolve(project.getProperty("branding.dir") ?: "branding/public")
+val branding = Properties().apply {
+	brandingDir.resolve("branding.properties").reader().use { load(it) }
 }
 
 android {
@@ -13,12 +22,13 @@ android {
 		minSdk = libs.versions.android.minSdk.get().toInt()
 		targetSdk = libs.versions.android.targetSdk.get().toInt()
 
-		// Release version (Bhullar TV: own applicationId so it installs next to the official app)
-		applicationId = "org.bhullar.tv"
+		// Release version (Home Media TV: own applicationId from the branding folder, installs next to the official app)
+		applicationId = branding.getProperty("applicationId")
 		versionName = project.getVersionName()
-		versionCode = getBhullarVersionCode(versionName!!)
+		versionCode = getHomeMediaVersionCode(versionName!!)
 
 		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+		buildConfigField("boolean", "SELF_UPDATE", (branding.getProperty("selfUpdate") ?: "true").toBoolean().toString())
 	}
 
 	buildFeatures {
@@ -98,15 +108,17 @@ android {
 
 	testOptions.unitTests.all {
 		it.useJUnitPlatform()
-		// Bhullar TV: shared spec + fixtures live at the repo root
-		it.systemProperty("bhullar.specDir", rootDir.resolve("spec").absolutePath)
+		// Home Media TV: shared spec + fixtures live at the repo root
+		it.systemProperty("homemedia.specDir", rootDir.resolve("spec").absolutePath)
 	}
 
-	// Bhullar TV: shared theme mapping spec (also used by the server plugin)
+	// Home Media TV: shared theme mapping spec (also used by the server plugin)
 	sourceSets["main"].assets.srcDir(rootDir.resolve("spec/shared"))
+	// Home Media TV: branding resources (app name, icons, banner)
+	sourceSets["main"].res.srcDir(brandingDir.resolve("res"))
 }
 
-base.archivesName.set("bhullar-tv-v${project.getVersionName()}")
+base.archivesName.set("${branding.getProperty("apkName")}-v${project.getVersionName()}")
 
 tasks.register("versionTxt") {
 	val path = layout.buildDirectory.asFile.get().resolve("version.txt")

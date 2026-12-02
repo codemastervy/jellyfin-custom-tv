@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="homemedia_original_text_color" type="id" />
+    <item name="homemedia_airing_now" type="id" />
+</resources>

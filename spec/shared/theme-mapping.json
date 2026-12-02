@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "comment": "Shared CSS -> theme token mapping used by the Bhullar TV app (org.bhullar.tv.theme) and the companion plugin (/BhullarTv/Theme). Sources are tried in order; the first one that resolves to a valid value wins. 'var' reads a custom property declared on :root/html (last declaration wins, !important wins). 'rule' reads a property from the last matching rule whose selector list contains the selector exactly. 'pick' selects part of a compound value. See THEME.md.",
+  "comment": "Shared CSS -> theme token mapping used by the Home Media TV app (org.homemedia.tv.theme) and the companion plugin (/HomeMediaTv/Theme). Sources are tried in order; the first one that resolves to a valid value wins. 'var' reads a custom property declared on :root/html (last declaration wins, !important wins). 'rule' reads a property from the last matching rule whose selector list contains the selector exactly. 'pick' selects part of a compound value. See THEME.md.",
   "tokens": {
     "accent":            { "type": "color", "sources": [ { "var": "--jt-accent" } ], "default": "#FFFFFFFF" },
     "accent2":           { "type": "color", "sources": [ { "var": "--jt-accent-2" } ], "default": "#FFF2F2F2" },

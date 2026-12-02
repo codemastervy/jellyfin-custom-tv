@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="Jellyfin.Plugin.BhullarTv/Jellyfin.Plugin.BhullarTv.csproj" />
-  <Project Path="Jellyfin.Plugin.BhullarTv.Tests/Jellyfin.Plugin.BhullarTv.Tests.csproj" />
-</Solution>

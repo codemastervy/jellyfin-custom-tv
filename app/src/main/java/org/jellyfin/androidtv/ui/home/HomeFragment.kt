@@ -49,9 +49,9 @@ class HomeFragment : Fragment() {
 
 		Column {
 			MainToolbar(MainToolbarActiveButton.Home)
-			// Bhullar TV: featured slideshow above the first row (adds nothing when empty or turned off)
-			val bhullarRow by org.bhullar.tv.home.BhullarHomeRows.selectedRow.collectAsState()
-			if (org.bhullar.tv.theme.BhullarTheme.active != null && bhullarRow <= 0) org.bhullar.tv.home.FeaturedSlideshow()
+			// Home Media TV: featured slideshow above the first row (adds nothing when empty or turned off)
+			val homemediaRow by org.homemedia.tv.home.HomeMediaHomeRows.selectedRow.collectAsState()
+			if (org.homemedia.tv.theme.HomeMediaTheme.active != null && homemediaRow <= 0) org.homemedia.tv.home.FeaturedSlideshow()
 
 			// The leanback code has its own awful focus handling that doesn't work properly with Compose view inteop to workaround this
 			// issue we add custom behavior that only allows focus exit when the current selected row is the first one. Additionally when

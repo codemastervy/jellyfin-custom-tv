@@ -1,4 +1,4 @@
-/* Bhullar Glass (Nebula + white + liquid glass) 26 Nov 2026 */
+/* Glass (Nebula + white + liquid glass) 26 Nov 2026 */
 @import url("https://cdn.jsdelivr.net/gh/kingchenc/JellyThemes@master/Themes/Nebula/Nebula.css");
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap");
 :root{--jt-accent:#fff;--jt-accent-rgb:255,255,255;--jt-accent-ch:255 255 255;--jt-accent-2:#f2f2f2;--jt-accent-2-rgb:242,242,242;--jt-accent-2-ch:242 242 242;--jt-accent-3:#fff;--jt-accent-3-rgb:255,255,255;--jt-accent-3-ch:255 255 255;
@@ -50,16 +50,16 @@ h1,h2,h3{font-weight:800!important;letter-spacing:-.02em}
 .layout-tv .backgroundContainer::after{display:none}
 .layout-tv .card .cardBox{transform:none!important}
 @media (prefers-reduced-motion:reduce){.backgroundContainer::after{animation:none}.cardBox,.detailButton{transition:none!important}}
-/* bhullar-brand:start */
+/* homemedia-brand:start */
 :root{--jt-footer:none;--jt-logo-height:1.9em;--jt-server-name:0;
---jt-logo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 60'%3E%3Ctext x='2' y='44' font-family='-apple-system,Segoe UI,Helvetica,Arial,sans-serif' font-size='40' fill='white'%3E%3Ctspan font-weight='800'%3EBhullar Family%3C/tspan%3E%3Ctspan font-weight='500' fill-opacity='0.65'%3E Media Server%3C/tspan%3E%3C/text%3E%3C/svg%3E")}
+--jt-logo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 60'%3E%3Ctext x='2' y='44' font-family='-apple-system,Segoe UI,Helvetica,Arial,sans-serif' font-size='40' fill='white'%3E%3Ctspan font-weight='800'%3EHome Media%3C/tspan%3E%3Ctspan font-weight='500' fill-opacity='0.65'%3E Server%3C/tspan%3E%3C/text%3E%3C/svg%3E")}
 .mainAnimatedPage{padding-bottom:0!important}
-/* bhullar-brand:end */
-/* bhullar-hidebar:start  (empty Media Bar hidden until movies/shows are added - delete this block then) */
+/* homemedia-brand:end */
+/* homemedia-hidebar:start  (empty Media Bar hidden until movies/shows are added - delete this block then) */
 #slides-container,#slideshow-page-backdrop{display:none!important}
 .homeSectionsContainer{margin-top:0!important}
-/* bhullar-hidebar:end */
-/* bhullar-v2:start */
+/* homemedia-hidebar:end */
+/* homemedia-v2:start */
 :root{--jt-title:#fff;--jt-title-rgb:255,255,255;--jt-title-ch:255 255 255;--jt-mascot-bg:0;--jt-mascot-empty:0;--jt-mascot-menu:0;--jt-mascot-login:0;--jt-mascot-footer:0}
 .sectionTitle,.sectionTitle-cards,.sectionTitleTextButton,.sectionTitleTextButton>h2{color:#fff!important;font-weight:800!important;font-size:1.55em!important;letter-spacing:-.025em}
 .cardImageContainer.defaultCardBackground,.defaultCardBackground1,.defaultCardBackground2,.defaultCardBackground3,.defaultCardBackground4,.defaultCardBackground5,.cardBox:not(.visualCardBox) .cardPadder{
@@ -77,9 +77,9 @@ background-color:#0c121c!important;background-image:radial-gradient(120% 90% at 
 .MuiToolbar-root .MuiButton-root{transition:background .2s,color .2s,transform .2s!important}
 .MuiToolbar-root .MuiButton-root:hover{background:#fff!important;color:#000!important;transform:translateY(-1px)}
 .MuiToolbar-root .MuiButton-root:hover svg{color:#000!important}
-/* bhullar-v2:end */
-/* bhullar-rows:start */
-#bhullar-country-rows .bcr-row{display:flex;gap:1em;overflow-x:auto;padding:.4em 3.3% 1.4em;scroll-snap-type:x proximity;scrollbar-width:thin}
+/* homemedia-v2:end */
+/* homemedia-rows:start */
+#homemedia-country-rows .bcr-row{display:flex;gap:1em;overflow-x:auto;padding:.4em 3.3% 1.4em;scroll-snap-type:x proximity;scrollbar-width:thin}
 .bcr-card{flex:0 0 15em;scroll-snap-align:start;color:#fff!important;text-decoration:none!important}
 .bcr-img{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 0% 0%,rgba(255,255,255,.16),transparent 55%),#0c121c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 8px 24px rgba(0,0,0,.4);transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
 .bcr-img img{max-width:70%;max-height:65%;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
@@ -89,4 +89,4 @@ background-color:#0c121c!important;background-image:radial-gradient(120% 90% at 
 .bcr-card b{display:block;margin-top:.55em;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .bcr-card small{display:block;color:rgba(255,255,255,.55);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bcr-count{font-size:.5em;font-weight:600;opacity:.45;margin-left:.5em;vertical-align:middle}
-/* bhullar-rows:end */
+/* homemedia-rows:end */

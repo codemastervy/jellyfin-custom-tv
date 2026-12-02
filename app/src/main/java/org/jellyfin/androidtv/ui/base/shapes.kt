@@ -23,4 +23,4 @@ data class Shapes(
 	val extraLarge: CornerBasedShape = ShapeDefaults.ExtraLarge,
 )
 
-val LocalShapes = staticCompositionLocalOf { org.bhullar.tv.theme.BhullarTheme.shapesOr(Shapes()) }
+val LocalShapes = staticCompositionLocalOf { org.homemedia.tv.theme.HomeMediaTheme.shapesOr(Shapes()) }

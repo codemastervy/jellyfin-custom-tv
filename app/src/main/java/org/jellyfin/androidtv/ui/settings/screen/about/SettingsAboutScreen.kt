@@ -35,12 +35,12 @@ fun SettingsAboutScreen(launchedFromLogin: Boolean = false) {
 			)
 		}
 
-		// Bhullar TV: unofficial notice + upstream credit (the only place the Jellyfin logo is shown)
-		item { org.bhullar.tv.settings.BhullarAboutItems() }
+		// Home Media TV: unofficial notice + upstream credit (the only place the Jellyfin logo is shown)
+		item { org.homemedia.tv.settings.HomeMediaAboutItems() }
 
 		item {
 			val heading = "App version"
-			val caption = "Bhullar TV ${BuildConfig.VERSION_NAME} ${BuildConfig.BUILD_TYPE}"
+			val caption = "${stringResource(R.string.brand_short_name)} ${BuildConfig.VERSION_NAME} ${BuildConfig.BUILD_TYPE}"
 			ListButton(
 				leadingContent = { Icon(painterResource(R.drawable.ic_info), contentDescription = null) },
 				headingContent = { Text(heading) },

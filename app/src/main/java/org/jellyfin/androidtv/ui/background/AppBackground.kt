@@ -33,8 +33,8 @@ import org.koin.compose.koinInject
 
 @Composable
 private fun AppThemeBackground() {
-	// Bhullar TV: static web-theme page gradient
-	org.bhullar.tv.theme.BhullarTheme.active?.let { org.bhullar.tv.theme.BhullarPageBackground(it); return }
+	// Home Media TV: static web-theme page gradient
+	org.homemedia.tv.theme.HomeMediaTheme.active?.let { org.homemedia.tv.theme.HomeMediaPageBackground(it); return }
 	val context = LocalContext.current
 	val themeBackground = remember(context.theme) {
 		val attributes = context.theme.obtainStyledAttributes(intArrayOf(R.attr.defaultBackground))
@@ -87,7 +87,7 @@ fun AppBackground() {
 					colorFilter = ColorFilter.tint(colorResource(R.color.background_filter), BlendMode.SrcAtop),
 					modifier = Modifier
 						.fillMaxSize()
-						.then(if (blurBackground && org.bhullar.tv.theme.BhullarTheme.active == null) Modifier.blur(10.dp) else Modifier) // Bhullar TV: no blur
+						.then(if (blurBackground && org.homemedia.tv.theme.HomeMediaTheme.active == null) Modifier.blur(10.dp) else Modifier) // Home Media TV: no blur
 				)
 			} else {
 				AppThemeBackground()

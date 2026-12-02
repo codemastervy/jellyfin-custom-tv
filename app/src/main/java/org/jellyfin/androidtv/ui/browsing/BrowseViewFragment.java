@@ -35,8 +35,8 @@ import timber.log.Timber;
 
 public class BrowseViewFragment extends EnhancedBrowseFragment {
     private boolean isLiveTvLibrary;
-    // Bhullar TV: pill row + channel rows on the Live TV screen
-    private org.bhullar.tv.livetv.BhullarLiveTv bhullarLiveTv;
+    // Home Media TV: pill row + channel rows on the Live TV screen
+    private org.homemedia.tv.livetv.HomeMediaLiveTv homemediaLiveTv;
 
     @Override
     protected void setupQueries(final RowLoader rowLoader) {
@@ -102,8 +102,8 @@ public class BrowseViewFragment extends EnhancedBrowseFragment {
                 //Upcoming
                 mRows.add(new BrowseRowDef(getString(R.string.lbl_coming_up), BrowsingUtils.createLiveTVUpcomingRequest()));
 
-                bhullarLiveTv = new org.bhullar.tv.livetv.BhullarLiveTv(this);
-                if (!bhullarLiveTv.replacesUpstreamChannelRows()) {
+                homemediaLiveTv = new org.homemedia.tv.livetv.HomeMediaLiveTv(this);
+                if (!homemediaLiveTv.replacesUpstreamChannelRows()) {
                 //Fav Channels
                 mRows.add(new BrowseRowDef(getString(R.string.lbl_favorite_channels), BrowsingUtils.createLiveTVChannelsRequest(true)));
 
@@ -197,23 +197,23 @@ public class BrowseViewFragment extends EnhancedBrowseFragment {
     @Override
     public void onViewCreated(@NonNull android.view.View view, @Nullable android.os.Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        if (bhullarLiveTv == null) return;
-        bhullarLiveTv.installPills(view, () -> {
+        if (homemediaLiveTv == null) return;
+        homemediaLiveTv.installPills(view, () -> {
             for (int i = 0; i < mRowsAdapter.size(); i++) {
-                if (!(mRowsAdapter.get(i) instanceof org.bhullar.tv.livetv.BhullarListRow)) {
+                if (!(mRowsAdapter.get(i) instanceof org.homemedia.tv.livetv.HomeMediaListRow)) {
                     mRowsFragment.setSelectedPosition(i, true);
                     mRowsFragment.getView().requestFocus();
                     break;
                 }
             }
         });
-        mClickedListener.registerListener((itemViewHolder, item, rowViewHolder, row) -> bhullarLiveTv.onItemClicked(item));
+        mClickedListener.registerListener((itemViewHolder, item, rowViewHolder, row) -> homemediaLiveTv.onItemClicked(item));
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        if (bhullarLiveTv != null) bhullarLiveTv.refresh();
+        if (homemediaLiveTv != null) homemediaLiveTv.refresh();
     }
 
     @Override
@@ -232,7 +232,7 @@ public class BrowseViewFragment extends EnhancedBrowseFragment {
             }
 
             mRowsAdapter.add(new ListRow(gridHeader, gridRowAdapter));
-            if (bhullarLiveTv != null) bhullarLiveTv.attachRows(rowAdapter, () -> { if (mRowsFragment != null && mRowsFragment.getView() != null) mRowsFragment.getView().post(() -> { if (mRowsFragment != null) mRowsFragment.setSelectedPosition(0, false); }); });
+            if (homemediaLiveTv != null) homemediaLiveTv.attachRows(rowAdapter, () -> { if (mRowsFragment != null && mRowsFragment.getView() != null) mRowsFragment.getView().post(() -> { if (mRowsFragment != null) mRowsFragment.setSelectedPosition(0, false); }); });
 
         } else {
             super.addAdditionalRows(rowAdapter);

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Home Media TV strings (English only; not part of upstream translations) -->
+    <string name="homemedia_unofficial_notice" translatable="false">Unofficial, not affiliated with the Jellyfin project.</string>
+    <string name="homemedia_license_notice" translatable="false">Free software under the GNU GPL v2. No analytics, tracking or ads.</string>
+    <string name="homemedia_based_on" translatable="false">Based on Jellyfin for Android TV</string>
+    <string name="homemedia_source_url" translatable="false">https://github.com/codemastervy/jellyfin-custom-tv</string>
+    <string name="pref_theme_homemedia" translatable="false">Web theme (follows the server)</string>
+    <string name="homemedia_add_favourite" translatable="false">Add to favourites</string>
+    <string name="homemedia_remove_favourite" translatable="false">Remove from favourites</string>
+    <string name="homemedia_recent_channels" translatable="false">Recent channels</string>
+    <string name="homemedia_favourite_channels" translatable="false">Favourite channels</string>
+    <string name="homemedia_see_all" translatable="false">See all</string>
+    <string name="homemedia_starting_channel" translatable="false">Starting channel…</string>
+    <string name="homemedia_live_programs" translatable="false">Programs</string>
+    <string name="homemedia_live_guide" translatable="false">Guide</string>
+    <string name="homemedia_live_channels" translatable="false">Channels</string>
+    <string name="homemedia_live_recordings" translatable="false">Recordings</string>
+    <string name="homemedia_live_schedule" translatable="false">Schedule</string>
+    <string name="homemedia_live_series" translatable="false">Series</string>
+    <string name="homemedia_favorites_tab" translatable="false">Favorites</string>
+    <string name="homemedia_live_tv_tab" translatable="false">Live TV</string>
+    <string name="homemedia_no_program" translatable="false">No programme info</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Public branding (GitHub releases). A private build can use its own folder: see branding/README.md -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name_release" translatable="false" tools:ignore="UnusedResources">Home Media Server</string>
+    <string name="app_name_debug" translatable="false" tools:ignore="UnusedResources">Home Media TV Debug</string>
+    <string name="welcome_title">Welcome to Home Media Server</string>
+    <string name="brand_short_name" translatable="false">Home Media TV</string>
+    <string name="brand_wordmark" translatable="false">Home Media</string>
+    <!-- prefilled on the "add server" screen; empty = nothing prefilled -->
+    <string name="brand_default_server" translatable="false"></string>
+</resources>

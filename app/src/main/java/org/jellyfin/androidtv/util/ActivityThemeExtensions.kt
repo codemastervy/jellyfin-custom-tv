@@ -14,7 +14,7 @@ import timber.log.Timber
  */
 private val AppTheme.style
 	get() = when (this) {
-		AppTheme.BHULLAR -> R.style.Theme_Bhullar
+		AppTheme.HOMEMEDIA -> R.style.Theme_HomeMedia
 		AppTheme.DARK -> R.style.Theme_Jellyfin
 		AppTheme.EMERALD -> R.style.Theme_Jellyfin_Emerald
 		AppTheme.MUTED_PURPLE -> R.style.Theme_Jellyfin_MutedPurple

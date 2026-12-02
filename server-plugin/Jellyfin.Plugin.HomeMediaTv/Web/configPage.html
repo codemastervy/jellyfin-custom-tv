@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>TV app</title>
+</head>
+<body>
+<div id="HomeMediaTvPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
+<style>
+    #HomeMediaTvPage .bt-list { list-style: none; padding: 0; margin: .5em 0 1em; }
+    #HomeMediaTvPage .bt-list li { display: flex; align-items: center; gap: .6em; padding: .35em .5em; border-bottom: 1px solid rgba(255,255,255,.08); }
+    #HomeMediaTvPage .bt-list li .bt-name { flex: 1; }
+    #HomeMediaTvPage .bt-list input[type=text] { width: 9em; }
+    #HomeMediaTvPage .bt-move { min-width: 2.4em; padding: .2em .5em; }
+    #HomeMediaTvPage table { width: 100%; border-collapse: collapse; font-size: 90%; }
+    #HomeMediaTvPage th, #HomeMediaTvPage td { text-align: left; padding: .3em .5em; border-bottom: 1px solid rgba(255,255,255,.08); }
+    #HomeMediaTvPage .bt-swatch { display: inline-block; width: 1.6em; height: 1.6em; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); vertical-align: middle; margin-right: .4em; }
+    #HomeMediaTvPage .bt-note { opacity: .7; font-size: 90%; }
+</style>
+<div data-role="content">
+<div class="content-primary">
+<form id="HomeMediaTvForm">
+    <div class="verticalSection">
+        <h2 class="sectionTitle">TV app</h2>
+        <p class="bt-note">Settings for the Home Media TV app on your TVs. Unofficial, not affiliated with the Jellyfin project.</p>
+    </div>
+
+    <div class="verticalSection">
+        <h3 class="sectionTitle">Start and Home</h3>
+        <div class="selectContainer">
+            <select is="emby-select" id="btStartScreen" label="Open straight into">
+                <option value="Home">Home</option>
+                <option value="LiveTv">Live TV</option>
+                <option value="LastChannel">Last channel</option>
+            </select>
+        </div>
+        <p>Home rows (tick to show, ▲/▼ to order):</p>
+        <ul class="bt-list" id="btHomeRows"></ul>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btAllowOverrides"><span>Allow each TV to change these settings</span></label>
+    </div>
+
+    <div class="verticalSection">
+        <h3 class="sectionTitle">Country rows</h3>
+        <ul class="bt-list" id="btCountries"></ul>
+        <div class="inputContainer"><input is="emby-input" type="text" id="btNewCountry" label="Add a country"></div>
+        <button is="emby-button" type="button" class="raised" id="btAddCountry"><span>Add country</span></button>
+        <div class="inputContainer"><input is="emby-input" type="number" min="1" max="500" id="btMaxPerRow" label="Channels per row (max)"></div>
+        <div class="inputContainer">
+            <textarea is="emby-textarea" id="btGroupOverrides" rows="4" label="Playlist group overrides (one per line: group = country)"></textarea>
+            <div class="fieldDescription">Default rules: "NZ" = New Zealand, "World - X" = X, anything else = India.</div>
+        </div>
+    </div>
+
+    <div class="verticalSection">
+        <h3 class="sectionTitle">Live TV</h3>
+        <div class="inputContainer"><input is="emby-input" type="number" min="500" max="5000" step="100" id="btNumberDelay" label="Channel number delay (ms)"></div>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btStartingScreen"><span>Show the "Starting channel" screen</span></label>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btMiniGuide"><span>Mini guide (OK while watching)</span></label>
+    </div>
+
+    <div class="verticalSection">
+        <h3 class="sectionTitle">Fast channel start</h3>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btDirectPlay"><span>TVs play channels straight from the stream (falls back to the server)</span></label>
+        <div class="inputContainer"><input is="emby-input" type="number" min="0" max="5" id="btWarmCount" label="Channels each TV keeps ready (0-5)"></div>
+        <div class="inputContainer"><input is="emby-input" type="number" min="0" max="200" id="btRecentToCache" label="Recent channels to check on the server"></div>
+        <div class="inputContainer"><input is="emby-input" type="number" min="3" max="30" id="btFallback" label="Fall back to the server after (seconds)"></div>
+        <div class="bt-note">TVs only keep channels ready while they are on and in use; the server only re-checks channels while a TV is on.</div>
+        <h4>TVs on now</h4>
+        <div id="btDevices" class="bt-note">Loading…</div>
+        <h4>Checked channels</h4>
+        <div id="btStatus" class="bt-note">Loading…</div>
+        <button is="emby-button" type="button" class="raised" id="btReload"><span>Reload channels from the playlist</span></button>
+        <button is="emby-button" type="button" class="raised" id="btClear"><span>Clear fast-start cache</span></button>
+    </div>
+
+    <div class="verticalSection">
+        <h3 class="sectionTitle">Screensaver</h3>
+        <div class="inputContainer"><input is="emby-input" type="number" min="1" max="120" id="btIdle" label="Start after (minutes)"></div>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btClock"><span>Show the clock (New Zealand time)</span></label>
+    </div>
+
+    <div class="verticalSection">
+        <h3 class="sectionTitle">Theme</h3>
+        <div class="selectContainer">
+            <select is="emby-select" id="btThemeMode" label="Look">
+                <option value="follow">Follow the web theme</option>
+                <option value="manual">Manual</option>
+            </select>
+        </div>
+        <div class="inputContainer"><input is="emby-input" type="text" id="btAccent" label="Accent colour (manual, e.g. #ffffff)"></div>
+        <div class="inputContainer"><input is="emby-input" type="text" id="btBackground" label="Background colour (manual)"></div>
+        <div class="inputContainer"><input is="emby-input" type="text" id="btLogo" label="Logo URL (manual)"></div>
+        <p id="btSwatches" class="bt-note"></p>
+    </div>
+
+    <div class="verticalSection">
+        <h3 class="sectionTitle">Updates</h3>
+        <div class="inputContainer"><input is="emby-input" type="text" id="btRepo" label="GitHub repository with the app releases"></div>
+        <p id="btVersion" class="bt-note"></p>
+    </div>
+
+    <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
+</form>
+</div>
+</div>
+<script type="text/javascript">
+(function () {
+    var pluginId = '4f8f0f3e-6b0a-4c2e-9a77-b5b1d2a0c7e1';
+    var page = document.querySelector('#HomeMediaTvPage');
+    var rowNames = { featured: 'Featured slideshow', recentChannels: 'Recent channels', favouriteChannels: 'Favourite channels', continueWatching: 'Continue watching', nextUp: 'Next up', latestMedia: 'Latest media', countryRows: 'Country rows' };
+    var startNames = ['Home', 'LiveTv', 'LastChannel'];
+    var config = null;
+
+    function $(id) { return page.querySelector('#' + id); }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function num(id, fallback) { var v = parseInt($(id).value, 10); return isNaN(v) ? fallback : v; }
+    function move(list, i, d) { var j = i + d; if (j < 0 || j >= list.length) return; var t = list[i]; list[i] = list[j]; list[j] = t; }
+
+    function renderRows() {
+        var rows = config.Layout.HomeRows;
+        $('btHomeRows').innerHTML = rows.map(function (r, i) {
+            return '<li><input type="checkbox" data-i="' + i + '" class="bt-row-on"' + (r.Enabled ? ' checked' : '') + '>' +
+                '<span class="bt-name">' + esc(rowNames[r.Id] || r.Id) + '</span>' +
+                '<button type="button" class="bt-move bt-row-move" data-i="' + i + '" data-d="-1" title="Move up">▲</button>' +
+                '<button type="button" class="bt-move bt-row-move" data-i="' + i + '" data-d="1" title="Move down">▼</button></li>';
+        }).join('');
+    }
+
+    function renderCountries() {
+        var list = config.Layout.Countries;
+        $('btCountries').innerHTML = list.map(function (c, i) {
+            return '<li><input type="checkbox" data-i="' + i + '" class="bt-c-on" title="Show"' + (c.Visible ? ' checked' : '') + '>' +
+                '<input type="text" data-i="' + i + '" class="bt-c-flag" style="width:3em" value="' + esc(c.Flag) + '" title="Flag">' +
+                '<span class="bt-name">' + esc(c.Name) + '</span>' +
+                '<input type="text" data-i="' + i + '" class="bt-c-display" placeholder="Rename" value="' + esc(c.DisplayName) + '">' +
+                '<button type="button" class="bt-move bt-c-move" data-i="' + i + '" data-d="-1" title="Move up">▲</button>' +
+                '<button type="button" class="bt-move bt-c-move" data-i="' + i + '" data-d="1" title="Move down">▼</button>' +
+                '<button type="button" class="bt-move bt-c-del" data-i="' + i + '" title="Remove">✕</button></li>';
+        }).join('');
+    }
+
+    function readLists() {
+        page.querySelectorAll('.bt-row-on').forEach(function (el) { config.Layout.HomeRows[+el.dataset.i].Enabled = el.checked; });
+        page.querySelectorAll('.bt-c-on').forEach(function (el) { config.Layout.Countries[+el.dataset.i].Visible = el.checked; });
+        page.querySelectorAll('.bt-c-flag').forEach(function (el) { config.Layout.Countries[+el.dataset.i].Flag = el.value.trim() || null; });
+        page.querySelectorAll('.bt-c-display').forEach(function (el) { config.Layout.Countries[+el.dataset.i].DisplayName = el.value.trim() || null; });
+    }
+
+    function fmtTime(ms) { return ms ? new Date(ms).toLocaleString() : ''; }
+
+    function loadStatus() {
+        ApiClient.getJSON(ApiClient.getUrl('HomeMediaTv/Status')).then(function (s) {
+            var d = s.devices || [];
+            $('btDevices').innerHTML = d.length ? '<table><tr><th>TV</th><th>App</th><th>Ready channels</th><th>Download</th></tr>' + d.map(function (x) {
+                return '<tr><td>' + esc(x.deviceName) + '</td><td>' + esc(x.appVersion) + '</td><td>' + (x.warmChannels || []).length + '</td><td>' + Math.round((x.warmBytesPerSecond || 0) / 1024) + ' KB/s</td></tr>';
+            }).join('') + '</table>' : 'No TV is on right now.';
+            var c = s.channels || [];
+            $('btStatus').innerHTML = '<p>' + s.matchedChannels + ' channels matched to the playlist' + (s.channelsLoadedAt ? ' (read ' + esc(new Date(s.channelsLoadedAt).toLocaleString()) + ')' : '') + '.</p>' +
+                (c.length ? '<table><tr><th>#</th><th>Channel</th><th>Type</th><th>Video</th><th>Headers</th><th>Direct start</th><th>Server start</th><th>Failures</th><th>Checked</th></tr>' + c.map(function (x) {
+                    return '<tr><td>' + esc(x.number) + '</td><td>' + esc(x.name || x.channelId) + '</td><td>' + esc(x.container || 'not playable') + '</td><td>' + esc((x.videoCodec || '') + (x.height ? ' ' + x.height + 'p' : '')) +
+                        '</td><td>' + (x.hasHeaders ? 'yes' : '') + '</td><td>' + (x.lastDirectMs != null ? (x.lastDirectMs / 1000).toFixed(1) + ' s' : '') + '</td><td>' + (x.lastServerMs != null ? (x.lastServerMs / 1000).toFixed(1) + ' s' : '') +
+                        '</td><td>' + (x.failures || '') + '</td><td>' + esc(fmtTime(x.checkedAt)) + '</td></tr>';
+                }).join('') + '</table>' : 'No channels checked yet. Channels are checked after someone watches them.');
+        }).catch(function () { $('btStatus').textContent = 'Could not load the status.'; });
+        ApiClient.getJSON(ApiClient.getUrl('HomeMediaTv/Theme')).then(function (t) {
+            var cols = t.colors || {};
+            $('btSwatches').innerHTML = ['accent', 'bg1', 'bg2', 'text', 'progress'].map(function (k) {
+                var hex = cols[k] || '#FFFFFFFF';
+                var css = '#' + hex.substring(3) ;
+                return '<span class="bt-swatch" style="background:' + esc(css) + '"></span>' + esc(k) + ' ';
+            }).join(' ');
+        }).catch(function () { });
+        ApiClient.getJSON(ApiClient.getUrl('HomeMediaTv/Version')).then(function (v) {
+            $('btVersion').textContent = 'Plugin ' + (v.pluginVersion || '?') + (v.latestAppVersion ? ' · latest app ' + v.latestAppVersion : ' · no app release found');
+        }).catch(function () { });
+    }
+
+    function load() {
+        Dashboard.showLoadingMsg();
+        ApiClient.getPluginConfiguration(pluginId).then(function (c) {
+            config = c;
+            var l = c.Layout;
+            var start = typeof l.StartScreen === 'number' ? startNames[l.StartScreen] : l.StartScreen;
+            $('btStartScreen').value = start || 'Home';
+            $('btAllowOverrides').checked = l.AllowTvOverrides;
+            $('btMaxPerRow').value = l.MaxChannelsPerRow;
+            $('btGroupOverrides').value = (c.GroupOverrides || []).map(function (o) { return o.Group + ' = ' + o.Country; }).join('\n');
+            $('btNumberDelay').value = l.NumberEntryDelayMs;
+            $('btStartingScreen').checked = l.ShowStartingScreen;
+            $('btMiniGuide').checked = l.MiniGuideEnabled;
+            $('btDirectPlay').checked = l.FastStart.DirectPlay;
+            $('btWarmCount').value = l.FastStart.WarmCount;
+            $('btRecentToCache').value = l.FastStart.RecentToCache;
+            $('btFallback').value = l.FastStart.WarmupTimeoutSeconds;
+            $('btIdle').value = l.Screensaver.IdleMinutes;
+            $('btClock').checked = l.Screensaver.ShowClock;
+            $('btThemeMode').value = l.Theme.Mode || 'follow';
+            $('btAccent').value = l.Theme.Accent || '';
+            $('btBackground').value = l.Theme.Background || '';
+            $('btLogo').value = l.Theme.LogoUrl || '';
+            $('btRepo').value = c.ReleaseRepository || '';
+            renderRows();
+            renderCountries();
+            Dashboard.hideLoadingMsg();
+        });
+        loadStatus();
+    }
+
+    page.addEventListener('pageshow', load);
+
+    page.addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (!b || !config) return;
+        if (b.classList.contains('bt-row-move')) { readLists(); move(config.Layout.HomeRows, +b.dataset.i, +b.dataset.d); renderRows(); }
+        if (b.classList.contains('bt-c-move')) { readLists(); move(config.Layout.Countries, +b.dataset.i, +b.dataset.d); renderCountries(); }
+        if (b.classList.contains('bt-c-del')) { readLists(); config.Layout.Countries.splice(+b.dataset.i, 1); renderCountries(); }
+    });
+
+    $('btAddCountry').addEventListener('click', function () {
+        var name = $('btNewCountry').value.trim();
+        if (!name || !config) return;
+        readLists();
+        if (!config.Layout.Countries.some(function (c) { return c.Name.toLowerCase() === name.toLowerCase(); })) {
+            config.Layout.Countries.push({ Name: name, DisplayName: null, Flag: null, Visible: true });
+        }
+        $('btNewCountry').value = '';
+        renderCountries();
+    });
+
+    $('btClear').addEventListener('click', function () {
+        ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('HomeMediaTv/FastStart/Clear') }).then(loadStatus);
+    });
+
+    $('btReload').addEventListener('click', function () {
+        $('btStatus').textContent = 'Reading the playlist…';
+        ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('HomeMediaTv/Channels/Refresh') }).then(loadStatus, loadStatus);
+    });
+
+    $('HomeMediaTvForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!config) return false;
+        readLists();
+        var l = config.Layout;
+        l.StartScreen = $('btStartScreen').value;
+        l.AllowTvOverrides = $('btAllowOverrides').checked;
+        l.MaxChannelsPerRow = num('btMaxPerRow', 80);
+        l.NumberEntryDelayMs = num('btNumberDelay', 1500);
+        l.ShowStartingScreen = $('btStartingScreen').checked;
+        l.MiniGuideEnabled = $('btMiniGuide').checked;
+        l.FastStart.DirectPlay = $('btDirectPlay').checked;
+        l.FastStart.WarmCount = Math.max(0, Math.min(5, num('btWarmCount', 2)));
+        l.FastStart.RecentToCache = num('btRecentToCache', 30);
+        l.FastStart.WarmupTimeoutSeconds = num('btFallback', 8);
+        l.Screensaver.IdleMinutes = num('btIdle', 5);
+        l.Screensaver.ShowClock = $('btClock').checked;
+        l.Theme.Mode = $('btThemeMode').value;
+        l.Theme.Accent = $('btAccent').value.trim() || null;
+        l.Theme.Background = $('btBackground').value.trim() || null;
+        l.Theme.LogoUrl = $('btLogo').value.trim() || null;
+        config.ReleaseRepository = $('btRepo').value.trim() || 'codemastervy/jellyfin-custom-tv';
+        config.GroupOverrides = $('btGroupOverrides').value.split('\n').map(function (line) {
+            var i = line.indexOf('=');
+            return i > 0 ? { Group: line.substring(0, i).trim(), Country: line.substring(i + 1).trim() } : null;
+        }).filter(function (o) { return o && o.Group && o.Country; });
+        Dashboard.showLoadingMsg();
+        ApiClient.updatePluginConfiguration(pluginId, config).then(function (r) {
+            Dashboard.processPluginConfigurationUpdateResult(r);
+            loadStatus();
+        });
+        return false;
+    });
+})();
+</script>
+</div>
+</body>
+</html>

@@ -28,14 +28,14 @@ fun DreamView(
 		label = "DreamContentTransition"
 	) { content ->
 		when (content) {
-			DreamContent.Logo -> if (org.bhullar.tv.theme.BhullarTheme.active != null) org.bhullar.tv.screensaver.BhullarDreamFallback() else DreamContentLogo()
+			DreamContent.Logo -> if (org.homemedia.tv.theme.HomeMediaTheme.active != null) org.homemedia.tv.screensaver.HomeMediaDreamFallback() else DreamContentLogo()
 			is DreamContent.LibraryShowcase -> DreamContentLibraryShowcase(content)
 			is DreamContent.NowPlaying -> DreamContentNowPlaying(content)
 		}
 	}
 
-	// Header overlay (Bhullar TV: large New Zealand clock + date instead)
-	if (org.bhullar.tv.theme.BhullarTheme.active != null) org.bhullar.tv.screensaver.BhullarDreamClock()
+	// Header overlay (Home Media TV: large New Zealand clock + date instead)
+	if (org.homemedia.tv.theme.HomeMediaTheme.active != null) org.homemedia.tv.screensaver.HomeMediaDreamClock()
 	else DreamHeader(
 		showClock = showClock,
 	)

@@ -174,8 +174,8 @@ class StartupActivity : FragmentActivity() {
 			}.getOrNull()
 			// Other item is requested
 			itemId != null -> Destinations.itemDetails(itemId)
-			// No destination requested: Bhullar TV "Open straight into" setting (null = Home)
-			else -> org.bhullar.tv.core.StartRoute.destination(api)
+			// No destination requested: Home Media TV "Open straight into" setting (null = Home)
+			else -> org.homemedia.tv.core.StartRoute.destination(api)
 		}
 
 		navigationRepository.reset(destination, true)

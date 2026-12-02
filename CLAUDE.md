@@ -1,10 +1,14 @@
-# Bhullar TV – project rules
+# Home Media TV – project rules
 
-Fork of jellyfin-androidtv (GPL-2.0) plus the "Bhullar TV Companion" server plugin in /server-plugin.
+Fork of jellyfin-androidtv (GPL-2.0) plus the "Home Media TV Companion" server plugin in /server-plugin.
 Unofficial, not affiliated with the Jellyfin project.
 
 ## Rules
-- Keep upstream diffs minimal. New app code goes in app/src/main/java/org/bhullar/tv/**.
+- The repo, releases, commits and screenshots stay free of personal details (family names, home addresses,
+  private server addresses). Personal branding lives only in a private branding folder outside the repo
+  (branding/README.md, tools/build-family.sh). tools/check-no-personal.sh enforces a word list kept outside
+  the repo.
+- Keep upstream diffs minimal. New app code goes in app/src/main/java/org/homemedia/tv/**.
   Every change to an upstream file must be listed in CUSTOMIZATIONS.md with the reason.
 - Run all tests before every commit:
     ./gradlew :app:testDebugUnitTest

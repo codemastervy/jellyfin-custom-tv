@@ -1,0 +1,88 @@
+name: HomeMedia / Check upstream
+
+# Weekly: is there a newer jellyfin-androidtv release? If so, try the merge (not pushed) and run the
+# tests, then open an issue saying whether it merged cleanly. The merge itself is done locally with
+# tools/sync-upstream.sh (see UPDATING.md) so it can be reviewed before it reaches main.
+
+on:
+  schedule:
+    - cron: '0 18 * * 0' # Monday 6-7 am New Zealand time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Find the newest upstream release
+        run: |
+          git remote add upstream https://github.com/jellyfin/jellyfin-androidtv.git
+          git fetch --quiet --no-tags upstream '+refs/tags/v*:refs/tags/upstream/v*'
+          latest=$(git tag -l 'upstream/v*' | sed 's|^upstream/||' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          echo "LATEST=$latest" >> "$GITHUB_ENV"
+          if git merge-base --is-ancestor "upstream/$latest" HEAD; then
+            echo "UP_TO_DATE=1" >> "$GITHUB_ENV"
+            echo "Already based on $latest"
+          fi
+      - name: Skip if an issue is already open
+        if: ${{ env.UP_TO_DATE != '1' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh issue list --state open --search "in:title \"Upstream $LATEST\"" --json number --jq '.[0].number' | grep -q .; then
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+      - name: Try the merge
+        if: ${{ env.UP_TO_DATE != '1' && env.SKIP != '1' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git merge --no-edit --no-ff "upstream/$LATEST" > merge.log 2>&1; then
+            echo "MERGE=clean" >> "$GITHUB_ENV"
+          else
+            echo "MERGE=conflicts" >> "$GITHUB_ENV"
+            git diff --name-only --diff-filter=U > conflicts.txt
+            git merge --abort
+          fi
+      - name: Setup Java
+        if: ${{ env.MERGE == 'clean' }}
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version-file: .tools-versions
+      - name: Setup Gradle
+        if: ${{ env.MERGE == 'clean' }}
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Run the app tests on the merged code
+        if: ${{ env.MERGE == 'clean' }}
+        run: |
+          if ./gradlew :app:testDebugUnitTest > test.log 2>&1; then echo "TESTS=passed" >> "$GITHUB_ENV"; else echo "TESTS=failed" >> "$GITHUB_ENV"; tail -40 test.log; fi
+      - name: Open an issue
+        if: ${{ env.UP_TO_DATE != '1' && env.SKIP != '1' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "jellyfin-androidtv **$LATEST** is out: https://github.com/jellyfin/jellyfin-androidtv/releases/tag/$LATEST"
+            echo
+            if [ "$MERGE" = "clean" ]; then
+              echo "The merge into main is clean. App unit tests on the merged code: **$TESTS**."
+            else
+              echo "The merge has conflicts in:"
+              echo
+              sed 's/^/- `/; s/$/`/' conflicts.txt
+              echo
+              echo "Each of these is listed in CUSTOMIZATIONS.md with the reason it was changed."
+            fi
+            echo
+            echo "To update, follow UPDATING.md: \`tools/sync-upstream.sh $LATEST\`"
+          } > body.md
+          gh issue create --title "Upstream $LATEST available" --body-file body.md

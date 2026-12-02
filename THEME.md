@@ -1,12 +1,12 @@
 # Theme: how the TV follows the web theme
 
-The web client's look comes from **Dashboard › General › Custom CSS** (the "Bhullar Glass" CSS) and the
+The web client's look comes from **Dashboard › General › Custom CSS** (the "Glass" CSS) and the
 theme it `@import`s (Nebula). The TV reads the same CSS and turns it into a small set of **tokens**:
 colours, corner radii, focus style, the page gradient and the logo.
 
 ## Where the CSS comes from
 
-1. **With the plugin:** `GET /BhullarTv/Theme`. The plugin resolves the CSS on the server and caches it for
+1. **With the plugin:** `GET /HomeMediaTv/Theme`. The plugin resolves the CSS on the server and caches it for
    1 hour. The dashboard's "TV app" page can also switch to a **manual** accent, background and logo.
 2. **Without the plugin:** the app fetches `/Branding/Css` itself (no sign-in needed) and follows its
    theme `@import`s one level deep. Font hosts (fonts.googleapis.com and similar) are skipped, because Inter
@@ -31,7 +31,7 @@ The app checks at most once an hour and re-reads on start.
 - No blur and no animated gradients (TVs are slow): gradients are drawn statically, and the web's backdrop
   blur becomes a translucent fill.
 - The logo comes from `--jt-logo` (an SVG data URI) or a URL. A small fix keeps the space in
-  "Bhullar Family Media Server", which AndroidSVG would otherwise drop (`svgForAndroid`).
+  "Home Media Server", which AndroidSVG would otherwise drop (`svgForAndroid`).
 
 ## Which screens follow the web theme live
 
@@ -43,24 +43,24 @@ The app checks at most once an hour and re-reads on start.
 | Live TV pill buttons (Programs, Guide, Channels, Recordings, …) | **Live** | Compose |
 | Mini guide, number entry box, "Starting channel" screen | **Live** | Compose overlays |
 | Screensaver (NZ clock, backdrops or page gradient) | **Live** | Compose |
-| Bhullar TV settings, About, other upstream Compose settings screens | **Live** | Upstream Compose components read the token colour scheme, shapes and typography |
+| Home Media TV settings, About, other upstream Compose settings screens | **Live** | Upstream Compose components read the token colour scheme, shapes and typography |
 | Page background behind every screen | **Live** | `AppBackground` draws the token gradient |
 | **Live TV Guide grid** (cells, channel headers, focus, "now" outline) | **On open** | `GuideStyler` applies the tokens when the guide opens (condition C5) |
-| Upstream Leanback rows on Home / libraries (media cards, row titles) | Static | `Theme.Bhullar` XML theme |
-| Library grids, item details, people, search results | Static | `Theme.Bhullar` XML theme |
-| Video player overlay (seek bar, buttons) | Static | `Theme.Bhullar` XML theme |
-| Upstream preference/legacy dialogs | Static | `Theme.Bhullar` XML theme |
+| Upstream Leanback rows on Home / libraries (media cards, row titles) | Static | `Theme.HomeMedia` XML theme |
+| Library grids, item details, people, search results | Static | `Theme.HomeMedia` XML theme |
+| Video player overlay (seek bar, buttons) | Static | `Theme.HomeMedia` XML theme |
+| Upstream preference/legacy dialogs | Static | `Theme.HomeMedia` XML theme |
 
 - **Live:** a change to the web theme shows the next time the app reads the CSS (on start, or within an
   hour).
 - **On open:** the guide picks up the new tokens the next time it is opened.
-- **Static:** `res/values/theme_bhullar.xml` matches today's web theme: dark blue page, white accent,
+- **Static:** `res/values/theme_homemedia.xml` matches today's web theme: dark blue page, white accent,
   14dp card corners, white focus. A big change to the web theme (for example a red accent) shows on the Live
-  screens but not on these legacy screens until `theme_bhullar.xml` is updated by hand. This is the
+  screens but not on these legacy screens until `theme_homemedia.xml` is updated by hand. This is the
   limitation agreed in the design (§0.5).
 
 ## Testing
 
-- App: `./gradlew :app:testDebugUnitTest --tests 'org.bhullar.tv.theme.*'` (parser, resolver, colours, malformed
+- App: `./gradlew :app:testDebugUnitTest --tests 'org.homemedia.tv.theme.*'` (parser, resolver, colours, malformed
   CSS, golden file).
 - Plugin: `~/.dotnet/dotnet test server-plugin` (`ThemeTests`, the same golden file).

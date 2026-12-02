@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The debug build type's resValue("app_name", "@string/app_name_debug") also applies to the test APK -->
-    <string name="app_name_debug" translatable="false">Bhullar TV tests</string>
+    <string name="app_name_debug" translatable="false">Home Media TV tests</string>
 </resources>

@@ -23,7 +23,7 @@ fi
 
 echo "Merged. Running all tests..."
 ./gradlew :app:testDebugUnitTest
-"${DOTNET:-$HOME/.dotnet/dotnet}" test server-plugin/BhullarTv.slnx
+"${DOTNET:-$HOME/.dotnet/dotnet}" test server-plugin/HomeMediaTv.slnx
 echo
 echo "All tests pass on upstream-sync/$tag. Next: build, try it on the TV, then merge into main and tag"
-echo "v${tag#v}-bhullar.1 (see UPDATING.md)."
+echo "v${tag#v}-homemedia.1 (see UPDATING.md)."

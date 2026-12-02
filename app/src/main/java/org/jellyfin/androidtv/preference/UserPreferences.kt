@@ -43,7 +43,7 @@ class UserPreferences(context: Context) : SharedPreferenceStore(
 		/**
 		 * Select the app theme
 		 */
-		var appTheme = enumPreference("app_theme", AppTheme.BHULLAR)
+		var appTheme = enumPreference("app_theme", AppTheme.HOMEMEDIA)
 
 		/**
 		 * Behavior of app background while browsing

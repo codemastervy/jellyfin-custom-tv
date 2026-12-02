@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Jellyfin.Plugin.HomeMediaTv/Jellyfin.Plugin.HomeMediaTv.csproj" />
+  <Project Path="Jellyfin.Plugin.HomeMediaTv.Tests/Jellyfin.Plugin.HomeMediaTv.Tests.csproj" />
+</Solution>

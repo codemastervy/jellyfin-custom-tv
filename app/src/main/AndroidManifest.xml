@@ -13,7 +13,7 @@
         android:name="android.permission.ACCESS_WIFI_STATE"
         tools:ignore="LeanbackUsesWifi" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <!-- Bhullar TV: in-app updates -->
+    <!-- Home Media TV: in-app updates -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Search permissions (voice to text) -->
@@ -88,7 +88,7 @@
                 android:value="androidx.startup" />
         </provider>
 
-        <!-- Bhullar TV: hands the downloaded update APK to the system installer -->
+        <!-- Home Media TV: hands the downloaded update APK to the system installer -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.updates"
@@ -96,7 +96,7 @@
             android:grantUriPermissions="true">
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/bhullar_update_paths" />
+                android:resource="@xml/homemedia_update_paths" />
         </provider>
 
         <provider

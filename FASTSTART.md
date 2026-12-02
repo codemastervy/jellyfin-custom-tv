@@ -1,6 +1,6 @@
 # Fast channel start
 
-Starting a Live TV channel in the official app takes 20–30 s on the family server. Bhullar TV usually
+Starting a Live TV channel in the official app takes 20–30 s on the family server. Home Media TV usually
 starts it in 1–3 s. This file explains where the time goes, what the app does differently, and how to
 measure it on your own server.
 
@@ -17,12 +17,12 @@ through the server:
 
 The CDN itself is fast: master playlist, variant playlist and first segment together take about 1–3 s.
 
-## What Bhullar TV does
+## What Home Media TV does
 
 **Direct play.** The TV plays the channel's own stream URL with Media3, so steps 1–3 are skipped.
 
 - **Where the URL comes from:**
-  - The plugin's fast-start data (`GET /BhullarTv/FastStart/{id}`): final URL after redirects, per-channel
+  - The plugin's fast-start data (`GET /HomeMediaTv/FastStart/{id}`): final URL after redirects, per-channel
     `#EXTVLCOPT` headers, codecs from the playlist's `CODECS`.
   - Without the plugin: `PlaybackInfo` with `autoOpenLiveStream=false`, which returns the stream `Path` and
     the tuner's User-Agent. This works for **normal (non-admin) users** too (checked on Jellyfin 12.4 with a non-admin test user).
@@ -40,7 +40,7 @@ The CDN itself is fast: master playlist, variant playlist and first segment toge
   tests (app and plugin) and by the device test below.
 - **Away from home (condition C3):** the stream URL is the public CDN, so direct play does not need the LAN.
   Fast-start data comes from whatever server address the TV uses (LAN IP, `jellyfin.home` or the Tailscale
-  address). Nothing in this path assumes `192.168.68.51`.
+  address). Nothing in this path assumes a fixed LAN address.
 
 **Keep-warm (condition C1).** While the app is in the foreground, the TV pre-loads the top channels so the
 next start is almost instant:
@@ -58,7 +58,7 @@ warm and "last channel" is instant.
 
 **What the plugin does not do (condition C2).** It never writes to Jellyfin's cache folder and adds no media
 source provider. It only reads the M3U and the stream playlists, and keeps its own data in
-`<config>/plugins/configurations/BhullarTv/` (`recent.json`, `faststart.json`).
+`<config>/plugins/configurations/HomeMediaTv/` (`recent.json`, `faststart.json`).
 
 Deviation from the design: the plugin reads codecs from the playlist's `CODECS` attribute and assumes H.264
 when it is missing. It does not run ffprobe. Every channel on the family M3U has `CODECS`; if one turns out
@@ -94,12 +94,12 @@ Targets from the design: warm channel under 3 s, recent channel with direct play
 
 1. In Jellyfin: **Dashboard › API Keys › +**, name it "measure".
 2. Save the key in a file, not on the command line:
-   `printf '%s' 'PASTE-KEY' > ~/.bhullar-api-key && chmod 600 ~/.bhullar-api-key`
+   `printf '%s' 'PASTE-KEY' > ~/.homemedia-api-key && chmod 600 ~/.homemedia-api-key`
    (or open the file in an editor and paste it there).
 3. Run (from the repo):
    ```
-   python3 tools/measure/measure_channel_start.py --server http://192.168.68.51:8096 \
-       --api-key-file ~/.bhullar-api-key --channels 1,101,5000 --repeat 2 --m3u /path/to/tv.m3u
+   python3 tools/measure/measure_channel_start.py --server http://your-server:8096 \
+       --api-key-file ~/.homemedia-api-key --channels 1,101,5000 --repeat 2 --m3u /path/to/tv.m3u
    ```
    `--m3u` is optional; with it the script also times the direct CDN path, with each channel's
    `#EXTVLCOPT` headers. It closes every stream it opens and changes nothing on the server.
@@ -120,7 +120,7 @@ These are optional. The plugin never changes them.
 
 ## Tests
 
-- App unit tests: `org.bhullar.tv.faststart.*` (decider, fallback state machine, header scope with
+- App unit tests: `org.homemedia.tv.faststart.*` (decider, fallback state machine, header scope with
   redirects, warm candidates and caps, idle gate, live-edge rule, prefetch cancel).
 - Plugin: `HttpScopeTests` (headers only to the stream host and its redirects, on a real local HTTP server),
   `ServiceTests` (CODECS parsing, expiry).

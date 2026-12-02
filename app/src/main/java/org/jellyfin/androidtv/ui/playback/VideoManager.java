@@ -387,10 +387,10 @@ public class VideoManager {
     }
 
     public void setMediaStreamInfo(ApiClient api, StreamInfo streamInfo) {
-        // Bhullar TV: direct play of a Live TV channel uses a ready Media3 source with scoped headers
-        if (streamInfo instanceof org.bhullar.tv.faststart.DirectStreamInfo) {
+        // Home Media TV: direct play of a Live TV channel uses a ready Media3 source with scoped headers
+        if (streamInfo instanceof org.homemedia.tv.faststart.DirectStreamInfo) {
             try {
-                mExoPlayer.setMediaSource(((org.bhullar.tv.faststart.DirectStreamInfo) streamInfo).getExoSource());
+                mExoPlayer.setMediaSource(((org.homemedia.tv.faststart.DirectStreamInfo) streamInfo).getExoSource());
                 mExoPlayer.prepare();
             } catch (IllegalStateException e) {
                 Timber.e(e, "Unable to set direct source");

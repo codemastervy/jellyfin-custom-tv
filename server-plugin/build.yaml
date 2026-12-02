@@ -1,16 +1,16 @@
 ---
-name: "Bhullar TV Companion"
+name: "Home Media TV Companion"
 guid: "4f8f0f3e-6b0a-4c2e-9a77-b5b1d2a0c7e1"
 version: "1.0.0.0"
 targetAbi: "12.4.0.0"
 framework: "net10.0"
-overview: "Companion for the Bhullar TV app (unofficial, not affiliated with the Jellyfin project)"
+overview: "Companion for the Home Media TV app (unofficial, not affiliated with the Jellyfin project)"
 description: >
   Country rows, theme tokens, TV layout, shared recent channels and fast channel start data
-  for the Bhullar TV Android TV app.
+  for the Home Media TV Android TV app.
 category: "General"
 owner: "codemastervy"
 artifacts:
-  - "Jellyfin.Plugin.BhullarTv.dll"
+  - "Jellyfin.Plugin.HomeMediaTv.dll"
 changelog: >
   First release.

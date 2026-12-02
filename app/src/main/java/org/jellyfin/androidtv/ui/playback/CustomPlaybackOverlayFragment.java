@@ -87,8 +87,8 @@ import timber.log.Timber;
 
 public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGuide, View.OnKeyListener {
     protected VlcPlayerInterfaceBinding binding;
-    // Bhullar TV: number entry, CH+/-, recall, mini guide, starting screen
-    private org.bhullar.tv.livetv.player.LiveTvPlayerHelper bhullarLive;
+    // Home Media TV: number entry, CH+/-, recall, mini guide, starting screen
+    private org.homemedia.tv.livetv.player.LiveTvPlayerHelper homemediaLive;
     private OverlayTvGuideBinding tvGuideBinding;
 
     private RowsSupportFragment mPopupRowsFragment;
@@ -226,20 +226,20 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
             playbackController.init(new VideoManager(requireActivity(), view, helper), this);
         }
 
-        bhullarLive = new org.bhullar.tv.livetv.player.LiveTvPlayerHelper(this, (android.view.ViewGroup) view,
+        homemediaLive = new org.homemedia.tv.livetv.player.LiveTvPlayerHelper(this, (android.view.ViewGroup) view,
                 id -> { switchChannel(id); return kotlin.Unit.INSTANCE; },
                 () -> playbackController != null && playbackController.getCurrentlyPlayingItem() != null ? playbackController.getCurrentlyPlayingItem().getId() : null,
                 () -> playbackController != null && playbackController.isPlaying(),
                 () -> { leanbackOverlayFragment.setShouldShowOverlay(true); leanbackOverlayFragment.showControlsOverlay(true); return kotlin.Unit.INSTANCE; });
-        if (mItemsToPlay.get(0).getType() == org.jellyfin.sdk.model.api.BaseItemKind.TV_CHANNEL) bhullarLive.onChannelStarting(mItemsToPlay.get(0).getId());
+        if (mItemsToPlay.get(0).getType() == org.jellyfin.sdk.model.api.BaseItemKind.TV_CHANNEL) homemediaLive.onChannelStarting(mItemsToPlay.get(0).getId());
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
 
-        if (bhullarLive != null) bhullarLive.destroy();
-        bhullarLive = null;
+        if (homemediaLive != null) homemediaLive.destroy();
+        homemediaLive = null;
         binding = null;
         // To fix race condition in hide timer
         mIsVisible = false;
@@ -400,7 +400,7 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
     private OnBackPressedCallback backPressedCallback = new OnBackPressedCallback(true) {
         @Override
         public void handleOnBackPressed() {
-            if (bhullarLive != null && bhullarLive.consumeBackPress()) return;
+            if (homemediaLive != null && homemediaLive.consumeBackPress()) return;
             if (mPopupPanelVisible) {
                 // back should just hide the popup panel
                 hidePopupPanel();
@@ -486,8 +486,8 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
     private View.OnKeyListener keyListener = new View.OnKeyListener() {
         @Override
         public boolean onKey(View v, int keyCode, KeyEvent event) {
-            if (bhullarLive != null && playbackControllerContainer.getValue().getPlaybackController().isLiveTv()
-                    && bhullarLive.onKey(event, leanbackOverlayFragment.isControlsOverlayVisible(), mGuideVisible || mPopupPanelVisible)) return true;
+            if (homemediaLive != null && playbackControllerContainer.getValue().getPlaybackController().isLiveTv()
+                    && homemediaLive.onKey(event, leanbackOverlayFragment.isControlsOverlayVisible(), mGuideVisible || mPopupPanelVisible)) return true;
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
                 if (!mGuideVisible)
                     leanbackOverlayFragment.setShouldShowOverlay(true);
@@ -655,7 +655,7 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
             if (hideGuide)
                 hideGuide();
         } else {
-            if (bhullarLive != null) bhullarLive.onUpstreamSwitch(id);
+            if (homemediaLive != null) homemediaLive.onUpstreamSwitch(id);
             playbackControllerContainer.getValue().getPlaybackController().stop();
             if (hideGuide)
                 hideGuide();

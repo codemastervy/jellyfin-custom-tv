@@ -1,14 +1,14 @@
-# Bhullar TV
+# Home Media TV
 
 **Unofficial, not affiliated with the Jellyfin project.**
 
-Bhullar TV ("Bhullar Family Media Server" on the TV) is a family build of
+Home Media TV ("Home Media Server" on the TV) is a family build of
 [Jellyfin for Android TV](https://github.com/jellyfin/jellyfin-androidtv) v0.20.1, plus a small companion plugin for
-the Jellyfin 12.4 server. It installs next to the official app (`org.bhullar.tv`).
+the Jellyfin 12.4 server. It installs next to the official app (`org.homemedia.tv`).
 
 What it adds:
 
-- **The web theme on the TV.** The app reads the server's Custom CSS (the "Bhullar Glass" theme) and follows its
+- **The web theme on the TV.** The app reads the server's Custom CSS (the "Glass" theme) and follows its
   colours, corners, focus style, page gradient and logo. See [THEME.md](THEME.md).
 - **Faster Live TV:**
   - Recent and favourite channel rows at the top of Home.
@@ -33,8 +33,8 @@ From the Android TV emulator against a test server.
 | | |
 |---|---|
 | ![Home](docs/screenshots/home.jpg) Home: slideshow and recent channels | ![Live TV](docs/screenshots/live-tv.jpg) Live TV: pill buttons and channel rows |
-| ![Country rows](docs/screenshots/country-rows.jpg) Channel rows per country | ![Guide](docs/screenshots/guide.jpg) Guide in the Bhullar theme |
-| ![Mini guide](docs/screenshots/mini-guide.jpg) Mini guide while watching (OK) | ![Settings](docs/screenshots/settings-bhullar-tv.jpg) Bhullar TV settings |
+| ![Country rows](docs/screenshots/country-rows.jpg) Channel rows per country | ![Guide](docs/screenshots/guide.jpg) Guide in the web theme |
+| ![Mini guide](docs/screenshots/mini-guide.jpg) Mini guide while watching (OK) | ![Settings](docs/screenshots/settings-homemedia-tv.jpg) Home Media TV settings |
 
 ## Install the app on the TV (TCL / Google TV)
 
@@ -43,21 +43,21 @@ From the Android TV emulator against a test server.
    allow Downloader.
 3. In Downloader, open the latest release page,
    `https://github.com/codemastervy/jellyfin-custom-tv/releases/latest`, and download
-   `bhullar-tv-v….-release.apk`. Install it.
-4. Open **Bhullar Family Media Server**. The server address is filled in (`http://192.168.68.51:8096`); change
-   it if you are elsewhere (for example the Tailscale address). Sign in.
+   `homemedia-tv-v….-release.apk`. Install it.
+4. Open **Home Media Server**, enter your Jellyfin server's address (for example `http://192.0.2.10:8096`, or its
+   Tailscale address when you are away from home) and sign in.
 
-After that the app updates itself: **Settings › Bhullar TV › Updates** (also checked daily). The first update
-asks once to allow "install unknown apps" for Bhullar TV.
+After that the app updates itself: **Settings › Home Media TV › Updates** (also checked daily). The first update
+asks once to allow "install unknown apps" for Home Media TV.
 
-From a computer instead: `adb connect <tv-ip>` then `adb install bhullar-tv-v…-release.apk`.
+From a computer instead: `adb connect <tv-ip>` then `adb install homemedia-tv-v…-release.apk`.
 
 ## Install the plugin on the server
 
 1. Jellyfin: **Dashboard › Plugins › Repositories › +**
-   - Name: `Bhullar TV`
+   - Name: `Home Media TV`
    - URL: `https://codemastervy.github.io/jellyfin-custom-tv/manifest.json`
-2. **Dashboard › Plugins › Catalog › Bhullar TV Companion › Install**, then restart Jellyfin.
+2. **Dashboard › Plugins › Catalog › Home Media TV Companion › Install**, then restart Jellyfin.
 3. Settings are on **Dashboard › TV app**.
 
 The plugin only reads the M3U playlist and channel streams. It never changes Jellyfin's own settings or cache.
@@ -67,9 +67,9 @@ The plugin only reads the M3U playlist and channel streams. It never changes Jel
 Needs JDK 21 and the Android SDK; the plugin needs the .NET 10 SDK.
 
 ```
-./gradlew :app:assembleDebug                 # debug APK, installs as "Bhullar TV Debug"
+./gradlew :app:assembleDebug                 # debug APK, installs as "Home Media TV Debug"
 ./gradlew :app:testDebugUnitTest             # app tests
-dotnet test server-plugin/BhullarTv.slnx     # plugin tests
+dotnet test server-plugin/HomeMediaTv.slnx     # plugin tests
 tools/device-tests.sh                        # on-device tests (emulator or TV connected with adb)
 ```
 
@@ -78,7 +78,7 @@ A release build is signed when these environment variables are set: `KEYSTORE_FI
 
 ## Releases
 
-Releases are built by GitHub Actions when you push a tag like `v0.20.1-bhullar.1`. The **Bhullar / Release**
+Releases are built by GitHub Actions when you push a tag like `v0.20.1-homemedia.1`. The **HomeMedia / Release**
 workflow:
 
 - Runs the tests.
@@ -93,7 +93,7 @@ workflow:
 
 ```
 mkdir -p ~/.android-keys
-keytool -genkeypair -v -keystore ~/.android-keys/bhullar-tv.jks -alias bhullar-tv \
+keytool -genkeypair -v -keystore ~/.android-keys/homemedia-tv.jks -alias homemedia-tv \
     -keyalg RSA -keysize 4096 -validity 10000
 ```
 
@@ -103,22 +103,36 @@ Choose a strong password when asked. Back the file up somewhere outside this com
 lands in your shell history:
 
 ```
-base64 -i ~/.android-keys/bhullar-tv.jks | gh secret set KEYSTORE
+base64 -i ~/.android-keys/homemedia-tv.jks | gh secret set KEYSTORE
 gh secret set KEYSTORE_PASSWORD
-gh secret set KEY_ALIAS          # bhullar-tv
+gh secret set KEY_ALIAS          # homemedia-tv
 gh secret set KEY_PASSWORD       # same as the keystore password unless you chose another
 ```
 
 **3. Make the first release:**
 
 ```
-git tag v0.20.1-bhullar.1
-git push origin v0.20.1-bhullar.1
+git tag v0.20.1-homemedia.1
+git push origin v0.20.1-homemedia.1
 ```
 
 **4. Turn on GitHub Pages** (after the first release, which creates the `gh-pages` branch): repo
 **Settings › Pages › Build and deployment › Deploy from a branch › `gh-pages` / root › Save**. The manifest is
 then at `https://codemastervy.github.io/jellyfin-custom-tv/manifest.json`.
+
+## Your own name and icons
+
+The app's name, app ID, icons and the server address prefilled on "Add server" all come from one branding
+folder. `branding/public` is the default and is what GitHub releases use. To make a build with your own name
+(for your own TV), copy that folder somewhere **outside the repo**, edit it, and run:
+
+```
+BRANDING_DIR=/path/to/my-branding tools/build-family.sh <tv-address>
+```
+
+That builds, signs and installs it on the TV over adb. A build with its own app ID installs as a separate app and
+does not update itself from GitHub; Settings › Updates says when a new release is out, and you run the script
+again. Details: [branding/README.md](branding/README.md).
 
 ## Keeping up with upstream
 
