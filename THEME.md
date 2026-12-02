@@ -15,7 +15,7 @@ colours, corner radii, focus style, the page gradient and the logo.
    built-in defaults (`spec/shared/default-theme.json`). The defaults have no logo: the top bar then shows the name
    from the branding folder (`brand_wordmark` + `brand_wordmark_light`).
 
-The app checks at most once an hour and re-reads on start. A newly read theme is used straight away on the live
+The app reads the theme from the server every time it starts (and signs in). A newly read theme is used straight away on the live
 screens below (so a fresh install shows the server's theme within seconds of signing in).
 
 ## How CSS becomes tokens

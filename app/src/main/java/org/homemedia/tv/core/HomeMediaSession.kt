@@ -46,7 +46,7 @@ class HomeMediaSession(
 					plugin.detect(force = true)
 					runCatching { layoutRepository.refresh() }
 					// a newly fetched server theme is used right away (Compose screens redraw; View screens on next start)
-					if (runCatching { themeRepository.refresh() }.getOrDefault(false)) {
+					if (runCatching { themeRepository.refresh(force = true) }.getOrDefault(false)) { // every app start
 						org.homemedia.tv.theme.HomeMediaTheme.tokens = org.homemedia.tv.theme.ThemeRepository.applyOverrides(
 							themeRepository.loadInitial(), layoutRepository.cached().theme,
 						)
