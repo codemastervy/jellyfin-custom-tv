@@ -72,6 +72,22 @@ class BhullarLiveTv(private val fragment: Fragment) : KoinComponent {
 		}
 		container.addView(compose, params)
 		summary?.visibility = View.GONE
+		// Up from the first channel row should land on the pills: Android hands that focus move to the
+		// Home button in the corner instead, so send it to the pills (Down from Home still works normally)
+		if (rowsFrame != null) {
+			val redirect = android.view.ViewTreeObserver.OnGlobalFocusChangeListener { old, new ->
+				if (old != null && new != null && old.isInside(rowsFrame) && !new.isInside(rowsFrame) && !new.isInside(compose)) {
+					compose.post { compose.requestFocus(View.FOCUS_DOWN) } // enters at the first pill
+				}
+			}
+			root.viewTreeObserver.addOnGlobalFocusChangeListener(redirect)
+			root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+				override fun onViewAttachedToWindow(v: View) = Unit
+				override fun onViewDetachedFromWindow(v: View) {
+					v.viewTreeObserver.removeOnGlobalFocusChangeListener(redirect)
+				}
+			})
+		}
 		(rowsFrame?.layoutParams as? RelativeLayout.LayoutParams)?.let {
 			it.addRule(RelativeLayout.BELOW, compose.id)
 			rowsFrame.layoutParams = it
@@ -85,4 +101,13 @@ class BhullarLiveTv(private val fragment: Fragment) : KoinComponent {
 	fun onItemClicked(item: Any?): Boolean = rows.onItemClicked(item)
 
 	fun refresh() = rows.refresh()
+}
+
+private fun View.isInside(ancestor: View): Boolean {
+	var v: View? = this
+	while (v != null) {
+		if (v === ancestor) return true
+		v = v.parent as? View
+	}
+	return false
 }

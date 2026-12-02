@@ -23,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -79,7 +81,10 @@ fun Pill(
 	}
 }
 
-/** Horizontal pill row: left/right moves along, focus is restored to the last pill on re-entry. */
+/**
+ * Horizontal pill row: left/right moves along, focus is restored to the last pill on re-entry, and the
+ * first time it is entered focus goes to the selected pill (or the first one).
+ */
 @Composable
 fun PillRow(
 	items: List<PillItem>,
@@ -88,14 +93,21 @@ fun PillRow(
 	modifier: Modifier = Modifier,
 	contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
+	val entry = remember { FocusRequester() }
+	val entryKey = items.firstOrNull { it.key == selectedKey }?.key ?: items.firstOrNull()?.key
 	LazyRow(
-		modifier = modifier.focusRestorer(),
+		modifier = modifier.focusRestorer(entry),
 		horizontalArrangement = Arrangement.spacedBy(10.dp),
 		contentPadding = contentPadding,
 		verticalAlignment = Alignment.CenterVertically,
 	) {
 		items(items, key = { it.key }) { item ->
-			Pill(item, selected = item.key == selectedKey, onClick = { onClick(item) })
+			Pill(
+				item,
+				selected = item.key == selectedKey,
+				onClick = { onClick(item) },
+				modifier = if (item.key == entryKey) Modifier.focusRequester(entry) else Modifier,
+			)
 		}
 	}
 }
