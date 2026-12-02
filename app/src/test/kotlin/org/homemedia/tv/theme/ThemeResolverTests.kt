@@ -4,6 +4,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.doubles.plusOrMinus
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -57,6 +58,22 @@ class ThemeResolverTests : FunSpec({
 		page.size shouldBe 3
 		// accent-rgb is white in the override, so the first radial stop is translucent white
 		page[0].jsonObject["stops"]!!.jsonArray[0].jsonObject["color"]!!.jsonPrimitive.content shouldBe "#29FFFFFF"
+	}
+
+	test("library tiles get the web's My Media gradients in order, plus the shine on top") {
+		val tokens = ThemeTokens.fromJson(resolveReal())
+		val first = tokens.backgrounds["libraryTile1"]!!.single() as org.homemedia.tv.theme.css.BackgroundLayer.Linear
+		first.angle shouldBe (135.0 plusOrMinus 0.01)
+		first.stops.map { it.color.toHex() } shouldBe listOf("#FFFF3D77", "#FF7B2FF7")
+		val third = tokens.backgrounds["libraryTile3"]!!.single() as org.homemedia.tv.theme.css.BackgroundLayer.Linear
+		third.stops.map { it.color.toHex() } shouldBe listOf("#FF21D4FD", "#FF2152FF")
+		tokens.libraryTiles.size shouldBe 4
+		tokens.backgrounds["libraryTileShine"]!!.single().shouldBeInstanceOf<org.homemedia.tv.theme.css.BackgroundLayer.Radial>()
+	}
+
+	test("without My Media gradients there are no library tiles") {
+		val tokens = ThemeTokens.fromJson(resolver.resolve(listOf(CssParser.parse(":root{--jt-accent:#fff}"))))
+		tokens.libraryTiles shouldBe emptyList()
 	}
 
 	test("output matches the shared golden file used by the plugin tests") {

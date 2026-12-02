@@ -67,7 +67,7 @@ fun Pill(
 			.border(1.dp, if (focused) Color.Transparent else HomeMediaTheme.c(t.color("pillBorder")), shape)
 			.clickable(interactionSource = interaction, indication = null, onClick = onClick)
 			.focusable(interactionSource = interaction)
-			.padding(horizontal = 18.dp, vertical = if (item.icon != null) 8.dp else 7.dp),
+			.padding(horizontal = if (item.icon != null) 18.dp else 14.dp, vertical = if (item.icon != null) 8.dp else 7.dp),
 		contentAlignment = Alignment.Center,
 	) {
 		if (item.icon != null) {
@@ -97,7 +97,7 @@ fun PillRow(
 	val entryKey = items.firstOrNull { it.key == selectedKey }?.key ?: items.firstOrNull()?.key
 	LazyRow(
 		modifier = modifier.focusRestorer(entry),
-		horizontalArrangement = Arrangement.spacedBy(10.dp),
+		horizontalArrangement = Arrangement.spacedBy(8.dp),
 		contentPadding = contentPadding,
 		verticalAlignment = Alignment.CenterVertically,
 	) {

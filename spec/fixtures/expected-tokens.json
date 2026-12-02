@@ -148,6 +148,89 @@
                     }
                 ]
             }
+        ],
+        "libraryTile1": [
+            {
+                "type": "linear",
+                "angle": 135.0,
+                "stops": [
+                    {
+                        "color": "#FFFF3D77",
+                        "pos": 0.0
+                    },
+                    {
+                        "color": "#FF7B2FF7",
+                        "pos": 1.0
+                    }
+                ]
+            }
+        ],
+        "libraryTile2": [
+            {
+                "type": "linear",
+                "angle": 135.0,
+                "stops": [
+                    {
+                        "color": "#FFFF9A3D",
+                        "pos": 0.0
+                    },
+                    {
+                        "color": "#FFFF3D5A",
+                        "pos": 1.0
+                    }
+                ]
+            }
+        ],
+        "libraryTile3": [
+            {
+                "type": "linear",
+                "angle": 135.0,
+                "stops": [
+                    {
+                        "color": "#FF21D4FD",
+                        "pos": 0.0
+                    },
+                    {
+                        "color": "#FF2152FF",
+                        "pos": 1.0
+                    }
+                ]
+            }
+        ],
+        "libraryTile4": [
+            {
+                "type": "linear",
+                "angle": 135.0,
+                "stops": [
+                    {
+                        "color": "#FF2AF598",
+                        "pos": 0.0
+                    },
+                    {
+                        "color": "#FF009EFD",
+                        "pos": 1.0
+                    }
+                ]
+            }
+        ],
+        "libraryTileShine": [
+            {
+                "type": "radial",
+                "cx": 0.2,
+                "cy": 0.0,
+                "rx": 0.9,
+                "ry": 0.7,
+                "stops": [
+                    {
+                        "color": "#47FFFFFF",
+                        "pos": null
+                    },
+                    {
+                        "color": "#00000000",
+                        "pos": 0.6
+                    }
+                ]
+            }
         ]
     },
     "rings": {

@@ -8,7 +8,7 @@
 #   BRANDING_DIR        private branding folder (default ~/Projects/family-tv-branding), see branding/README.md
 #   KEYSTORE_FILE       signing keystore (default ~/.android-keys/homemedia-tv.jks)
 #   SIGNING_KEY_ALIAS   key alias (default homemedia-tv)
-#   KEYSTORE_PASSWORD, SIGNING_KEY_PASSWORD   asked for when not set
+#   KEYSTORE_PASSWORD, SIGNING_KEY_PASSWORD   read from <keystore>.password if present, else asked for
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -17,6 +17,9 @@ export KEYSTORE_FILE="${KEYSTORE_FILE:-$HOME/.android-keys/homemedia-tv.jks}"
 export SIGNING_KEY_ALIAS="${SIGNING_KEY_ALIAS:-homemedia-tv}"
 [ -f "$BRANDING_DIR/branding.properties" ] || { echo "no branding.properties in $BRANDING_DIR" >&2; exit 1; }
 [ -f "$KEYSTORE_FILE" ] || { echo "keystore not found: $KEYSTORE_FILE (README › Releases › One-time setup)" >&2; exit 1; }
+# password: KEYSTORE_PASSWORD, else a file next to the keystore (<name>.password, mode 600), else ask
+pwfile="${KEYSTORE_FILE%.jks}.password"
+if [ -z "${KEYSTORE_PASSWORD:-}" ] && [ -f "$pwfile" ]; then KEYSTORE_PASSWORD="$(cat "$pwfile")"; fi
 if [ -z "${KEYSTORE_PASSWORD:-}" ]; then read -rsp "Keystore password: " KEYSTORE_PASSWORD; echo; fi
 export KEYSTORE_PASSWORD
 export SIGNING_KEY_PASSWORD="${SIGNING_KEY_PASSWORD:-$KEYSTORE_PASSWORD}"

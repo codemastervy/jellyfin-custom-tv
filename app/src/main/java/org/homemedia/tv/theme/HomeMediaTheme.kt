@@ -1,6 +1,9 @@
 package org.homemedia.tv.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -12,12 +15,13 @@ import org.jellyfin.androidtv.ui.base.Shapes
 import org.jellyfin.androidtv.ui.base.Typography
 
 /**
- * Process-wide theme state. [tokens] are loaded once at startup (cache or built-in default) and
+ * Process-wide theme state. [tokens] are loaded at startup (cache or built-in default), replaced when a newer
+ * server theme is fetched, and
  * [enabled] reflects the "HomeMedia" app theme choice; upstream themes keep upstream Compose colours.
  */
 object HomeMediaTheme {
-	@Volatile
-	var tokens: ThemeTokens? = null
+	/** Snapshot state, so Compose screens redraw when a newer server theme arrives. */
+	var tokens: ThemeTokens? by mutableStateOf(null)
 
 	@Volatile
 	var enabled: Boolean = true

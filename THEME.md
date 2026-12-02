@@ -12,9 +12,11 @@ colours, corner radii, focus style, the page gradient and the logo.
    theme `@import`s one level deep. Font hosts (fonts.googleapis.com and similar) are skipped, because Inter
    is bundled.
 3. If nothing can be read, the app uses the **last good result** (cached on disk), and failing that the
-   built-in defaults (`spec/shared/default-theme.json`).
+   built-in defaults (`spec/shared/default-theme.json`). The defaults have no logo: the top bar then shows the name
+   from the branding folder (`brand_wordmark` + `brand_wordmark_light`).
 
-The app checks at most once an hour and re-reads on start.
+The app checks at most once an hour and re-reads on start. A newly read theme is used straight away on the live
+screens below (so a fresh install shows the server's theme within seconds of signing in).
 
 ## How CSS becomes tokens
 
@@ -41,6 +43,7 @@ The app checks at most once an hour and re-reads on start.
 | Home: featured slideshow | **Live** | Compose |
 | Channel cards in Recent / Favourite / country rows (Home, Live TV, Favorites) | **Live** | Compose cards in Leanback rows |
 | Live TV pill buttons (Programs, Guide, Channels, Recordings, …) | **Live** | Compose |
+| Home "My media" tiles (gradient per position, shine, icon per library type) | **Live** | Compose tiles; gradients from `.section0 .card:nth-child(N) .cardImageContainer` (`libraryTile1…4`, `libraryTileShine`) |
 | Mini guide, number entry box, "Starting channel" screen | **Live** | Compose overlays |
 | Screensaver (NZ clock, backdrops or page gradient) | **Live** | Compose |
 | Home Media TV settings, About, other upstream Compose settings screens | **Live** | Upstream Compose components read the token colour scheme, shapes and typography |

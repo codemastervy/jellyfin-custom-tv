@@ -24,7 +24,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -104,9 +107,10 @@ fun HomeMediaTopBar(selected: String) {
 			.focusRestorer()
 			.focusGroup(),
 		verticalAlignment = Alignment.CenterVertically,
-		horizontalArrangement = Arrangement.spacedBy(16.dp),
+		horizontalArrangement = Arrangement.spacedBy(12.dp),
 	) {
-		Wordmark(Modifier.widthIn(max = 300.dp))
+		// logo capped so Favorites, Live TV and every library pill fit next to it on a 960dp-wide TV
+		Wordmark(Modifier.widthIn(max = 245.dp))
 		PillRow(
 			items = pills,
 			selectedKey = selected,
@@ -122,7 +126,7 @@ fun HomeMediaTopBar(selected: String) {
 				}
 			},
 		)
-		Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+		Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
 			IconButton(onClick = { if (selected != TopBarSection.SEARCH) navigationRepository.navigate(Destinations.search()) }) {
 				Icon(ImageVector.vectorResource(R.drawable.ic_search), contentDescription = stringResource(R.string.lbl_search))
 			}
@@ -167,13 +171,20 @@ fun Wordmark(modifier: Modifier = Modifier) {
 		}
 	}
 	if (logoModel != null) {
-		AsyncImage(model = logoModel, contentDescription = stringResource(R.string.app_name), modifier = modifier.height(30.dp))
+		AsyncImage(model = logoModel, contentDescription = stringResource(R.string.app_name), modifier = modifier.height(26.dp))
 	} else {
+		// no web logo: the branding folder's name, bold part + lighter part (same look as the web logo)
+		val title = HomeMediaTheme.c(tokens.title)
 		Text(
-			text = stringResource(R.string.brand_wordmark),
-			fontSize = 26.sp,
-			fontWeight = FontWeight.ExtraBold,
-			color = HomeMediaTheme.c(tokens.title),
+			text = buildAnnotatedString {
+				withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append(stringResource(R.string.brand_wordmark)) }
+				withStyle(SpanStyle(fontWeight = FontWeight.Medium, color = title.copy(alpha = 0.65f))) {
+					append(stringResource(R.string.brand_wordmark_light))
+				}
+			},
+			fontSize = 22.sp,
+			color = title,
+			maxLines = 1,
 			modifier = modifier,
 		)
 	}

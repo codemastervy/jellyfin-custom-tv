@@ -29,7 +29,13 @@ data class ThemeTokens(
 	val ringWidth: Double,
 	val glowColor: Long,
 	val glowRadius: Double,
+	/** Every resolved background token by name (pageBackground, libraryTile1…4, libraryTileShine, …). */
+	val backgrounds: Map<String, List<BackgroundLayer>> = emptyMap(),
 ) {
+	/** The web's My Media tile gradients in order (libraryTile1, 2, …), stopping at the first missing one. */
+	val libraryTiles: List<List<BackgroundLayer>>
+		get() = generateSequence(1) { it + 1 }.map { backgrounds["libraryTile$it"].orEmpty() }.takeWhile { it.isNotEmpty() }.toList()
+
 	fun color(name: String): Long = colors[name] ?: FALLBACK_COLORS[name] ?: 0xFFFFFFFF
 
 	val accent get() = color("accent")
@@ -87,6 +93,7 @@ data class ThemeTokens(
 				ringWidth = ring?.get("width")?.jsonPrimitive?.doubleOrNull ?: 2.0,
 				glowColor = glow?.get("color")?.jsonPrimitive?.contentOrNull?.let(Argb::parseHex)?.value ?: 0x2EFFFFFF,
 				glowRadius = glow?.get("radius")?.jsonPrimitive?.doubleOrNull ?: 32.0,
+				backgrounds = bgs.mapNotNull { (k, v) -> (v as? JsonArray)?.let(::layers)?.takeIf { it.isNotEmpty() }?.let { k to it } }.toMap(),
 			)
 		}
 

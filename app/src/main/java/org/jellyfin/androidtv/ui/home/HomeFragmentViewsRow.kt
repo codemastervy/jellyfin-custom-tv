@@ -19,8 +19,10 @@ class HomeFragmentViewsRow(
 	}
 
 	override fun addToRowsAdapter(context: Context, cardPresenter: CardPresenter, rowsAdapter: MutableObjectAdapter<Row>) {
+		val tiles = org.homemedia.tv.home.LibraryTiles.presenterOrNull(small) // HomeMedia: web-style library tiles
 		val presenter = if (small) smallCardPresenter else largeCardPresenter
-		val rowAdapter = ItemRowAdapter(context, GetUserViewsRequest, presenter, rowsAdapter)
+		val rowAdapter = ItemRowAdapter(context, GetUserViewsRequest, tiles ?: presenter, rowsAdapter)
+		tiles?.positionOf = { rowAdapter.indexOf(it) }
 
 		val header = HeaderItem(context.getString(R.string.lbl_my_media))
 		val row = ListRow(header, rowAdapter)

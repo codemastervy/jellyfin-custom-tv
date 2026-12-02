@@ -45,7 +45,12 @@ class HomeMediaSession(
 					delay(500)
 					plugin.detect(force = true)
 					runCatching { layoutRepository.refresh() }
-					runCatching { themeRepository.refresh() }
+					// a newly fetched server theme is used right away (Compose screens redraw; View screens on next start)
+					if (runCatching { themeRepository.refresh() }.getOrDefault(false)) {
+						org.homemedia.tv.theme.HomeMediaTheme.tokens = org.homemedia.tv.theme.ThemeRepository.applyOverrides(
+							themeRepository.loadInitial(), layoutRepository.cached().theme,
+						)
+					}
 					for (hook in readyHooks) runCatching { hook() }.onFailure { Timber.w(it, "HomeMedia session hook failed") }
 					while (isActive) {
 						delay(LAYOUT_REFRESH_MS)

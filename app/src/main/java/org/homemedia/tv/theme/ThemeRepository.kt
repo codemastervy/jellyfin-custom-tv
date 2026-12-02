@@ -15,7 +15,7 @@ import java.io.File
 /**
  * Loads theme tokens at startup (cache, else the built-in default that matches the current
  * Glass theme) and refreshes them from the server at most once an hour. New tokens are
- * applied on the next app start (THEME.md).
+ * used right away by Compose screens; View-based screens pick them up on the next app start (THEME.md).
  */
 class ThemeRepository(
 	private val context: Context,

@@ -37,7 +37,12 @@
     "badgeBackground":   { "type": "color", "sources": [ { "rule": ".playedIndicator", "prop": "background" }, { "var": "--jt-accent" } ], "default": "#FFFFFFFF" },
     "badgeText":         { "type": "color", "sources": [ { "rule": ".playedIndicator", "prop": "color" } ], "default": "#FF000000" },
     "headerBackground":  { "type": "color", "sources": [ { "rule": ".skinHeader", "prop": "background" } ], "default": "#730A0A0E" },
-    "cardBackground":    { "type": "color", "sources": [ { "rule": ".cardImageContainer.defaultCardBackground", "prop": "background-color" }, { "var": "--jt-bg-2" } ], "default": "#FF0C121C" }
+    "cardBackground":    { "type": "color", "sources": [ { "rule": ".cardImageContainer.defaultCardBackground", "prop": "background-color" }, { "var": "--jt-bg-2" } ], "default": "#FF0C121C" },
+    "libraryTile1":      { "type": "background", "sources": [ { "rule": ".section0 .card:nth-child(1) .cardImageContainer", "prop": "background" } ], "default": null },
+    "libraryTile2":      { "type": "background", "sources": [ { "rule": ".section0 .card:nth-child(2) .cardImageContainer", "prop": "background" } ], "default": null },
+    "libraryTile3":      { "type": "background", "sources": [ { "rule": ".section0 .card:nth-child(3) .cardImageContainer", "prop": "background" } ], "default": null },
+    "libraryTile4":      { "type": "background", "sources": [ { "rule": ".section0 .card:nth-child(4) .cardImageContainer", "prop": "background" } ], "default": null },
+    "libraryTileShine":  { "type": "background", "sources": [ { "rule": ".section0 .cardImageContainer::after", "prop": "background" } ], "default": null }
   },
   "ignored": [ "--jt-footer", "--jt-footer-text", "--jt-mascot-*", "backdrop-filter", "animation", "@keyframes", "@media" ],
   "importSkipHosts": [ "fonts.googleapis.com", "fonts.gstatic.com" ],

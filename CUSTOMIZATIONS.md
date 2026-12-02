@@ -67,6 +67,7 @@ Command to check this list is complete:
 | File | Change | Why |
 |---|---|---|
 | `ui/home/HomeFragment.kt` | `FeaturedSlideshow()` under the top bar, shown while the first row (or the slideshow) has focus | Featured slideshow; the rows get the full screen further down |
+| `ui/home/HomeFragmentViewsRow.kt` | "My media" uses `LibraryTiles.presenterOrNull()` (with the item position) while the HomeMedia theme is active | Library tiles take the web theme's My Media gradients and icons |
 | `ui/home/HomeRowsFragment.kt` | Attaches recent/favourite channel rows (top) and country rows (bottom); `onViewCreated` → `HomeMediaHomeRows.setUp(grid)` (room for the first row title, selected-row tracking); when the channel rows arrive, a selection they pushed down goes back to the top row | Faster channel access from Home |
 | `ui/browsing/BrowseViewFragment.java` | Live TV screen: pill buttons row and our channel rows; first row selected when they arrive | Live TV screen layout from the brief |
 | `ui/playback/CustomPlaybackOverlayFragment.java` | `LiveTvPlayerHelper` gets keys first: digits, CH±, recall, OK = mini guide, starting screen | Faster navigation while watching |
