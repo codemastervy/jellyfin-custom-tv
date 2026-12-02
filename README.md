@@ -26,6 +26,16 @@ The app works without the plugin. The plugin adds per-channel stream headers, th
 (row order, countries, start screen, fast-start settings, screensaver, theme), Recent synced across TVs, and a
 status table of the TVs that are on.
 
+## Screenshots
+
+From the Android TV emulator against a test server.
+
+| | |
+|---|---|
+| ![Home](docs/screenshots/home.jpg) Home: slideshow and recent channels | ![Live TV](docs/screenshots/live-tv.jpg) Live TV: pill buttons and channel rows |
+| ![Country rows](docs/screenshots/country-rows.jpg) Channel rows per country | ![Guide](docs/screenshots/guide.jpg) Guide in the Bhullar theme |
+| ![Mini guide](docs/screenshots/mini-guide.jpg) Mini guide while watching (OK) | ![Settings](docs/screenshots/settings-bhullar-tv.jpg) Bhullar TV settings |
+
 ## Install the app on the TV (TCL / Google TV)
 
 1. On the TV: **Settings › System › About › Android TV OS build**, press OK 7 times to turn on developer options.
