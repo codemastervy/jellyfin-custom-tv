@@ -41,5 +41,7 @@ val homemediaModule = module {
 		}
 	}
 	single { org.homemedia.tv.core.ScreensaverSync(get(), get(), get()) }
+	single { org.homemedia.tv.dvdmenu.DvdMenuClient(get(), get()) }
+	single { org.homemedia.tv.dvdmenu.DvdMenuPlayback(get(), get()).also { org.homemedia.tv.dvdmenu.DvdMenuPlayback.instance = it } }
 	single { org.homemedia.tv.core.HomeMediaBackground(androidContext(), get(), get(), get(), get(), get()) }
 }

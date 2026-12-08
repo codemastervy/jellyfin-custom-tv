@@ -798,6 +798,7 @@ public class FullDetailsFragment extends Fragment implements RecordingIndicatorV
                 }
             });
             mDetailsOverviewRow.addAction(playButton);
+            org.homemedia.tv.dvdmenu.DvdMenuDetails.addButton(this, mDetailsOverviewRow, mBaseItem, buttonSize, playButton); // Home Media: DVD Menus
 
             if (isSeries && !isStarted) {
                 FullDetailsFragmentHelperKt.getNextUpEpisode(this, nextUpEpisode -> {

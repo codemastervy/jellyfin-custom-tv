@@ -402,6 +402,7 @@ public class PlaybackController implements PlaybackControllerNotifiable {
         }
         // use original value if new one isn't available
         mCurrentPosition = newPos != -1 ? newPos : mCurrentPosition;
+        if (!isLiveTv && getCurrentlyPlayingItem() != null) org.homemedia.tv.dvdmenu.DvdMenuPlayback.hookPosition(getCurrentlyPlayingItem().getId(), mCurrentPosition);
     }
 
     public void play(long position) {
@@ -542,6 +543,11 @@ public class PlaybackController implements PlaybackControllerNotifiable {
                 }
             }
         }
+        // Home Media: tracks chosen in a DVD disc menu win over language preferences
+        Integer discAudio = videoQueueManager.getValue().getDiscAudioStreamIndex();
+        Integer discSubtitle = videoQueueManager.getValue().getDiscSubtitleStreamIndex();
+        if (discAudio != null) internalOptions.setAudioStreamIndex(discAudio);
+        if (discSubtitle != null) internalOptions.setSubtitleStreamIndex(discSubtitle);
         if (!isLiveTv && currentMediaSource != null) {
             internalOptions.setMediaSourceId(currentMediaSource.getId());
         }
@@ -680,6 +686,8 @@ public class PlaybackController implements PlaybackControllerNotifiable {
             // No saved preference, use server default
             mCurrentOptions.setSubtitleStreamIndex(defaultSubtitleIndex);
         }
+        Integer discSubtitleIndex = videoQueueManager.getValue().getDiscSubtitleStreamIndex();
+        if (discSubtitleIndex != null) mCurrentOptions.setSubtitleStreamIndex(discSubtitleIndex < 0 ? null : discSubtitleIndex); // Home Media: DVD menu
         setDefaultAudioIndex(response);
         Timber.i("default audio index set to %s remote default %s", mDefaultAudioIndex, response.getMediaSource().getDefaultAudioStreamIndex());
         Timber.i("default sub index set to %s remote default %s", mCurrentOptions.getSubtitleStreamIndex(), response.getMediaSource().getDefaultSubtitleStreamIndex());
@@ -787,6 +795,11 @@ public class PlaybackController implements PlaybackControllerNotifiable {
     }
 
     private void setDefaultAudioIndex(StreamInfo info) {
+        Integer discAudioIndex = videoQueueManager.getValue().getDiscAudioStreamIndex(); // Home Media: DVD menu
+        if (discAudioIndex != null) {
+            mDefaultAudioIndex = discAudioIndex;
+            return;
+        }
         if (mDefaultAudioIndex != -1)
             return;
 
@@ -896,6 +909,7 @@ public class PlaybackController implements PlaybackControllerNotifiable {
             if (getCurrentlyPlayingItem() != null && mCurrentStreamInfo != null) {
                 Long mbPos = mCurrentPosition * 10000;
                 reportingHelper.getValue().reportStopped(mFragment, getCurrentlyPlayingItem(), mCurrentStreamInfo, mbPos);
+                org.homemedia.tv.dvdmenu.DvdMenuPlayback.hookStopped(getCurrentlyPlayingItem().getId(), mCurrentPosition);
             }
             clearPlaybackSessionOptions();
         }

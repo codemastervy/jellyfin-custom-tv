@@ -486,6 +486,7 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
     private View.OnKeyListener keyListener = new View.OnKeyListener() {
         @Override
         public boolean onKey(View v, int keyCode, KeyEvent event) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && org.homemedia.tv.dvdmenu.DvdMenuPlayback.hookKey(keyCode, event.getRepeatCount())) return true; // Home Media: DVD menu
             if (homemediaLive != null && playbackControllerContainer.getValue().getPlaybackController().isLiveTv()
                     && homemediaLive.onKey(event, leanbackOverlayFragment.isControlsOverlayVisible(), mGuideVisible || mPopupPanelVisible)) return true;
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
@@ -691,6 +692,8 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         );
 
+        org.homemedia.tv.dvdmenu.DvdMenuPlayback.hookAttach(this::closePlayer); // Home Media: DVD menu can close the player
+
         if (mAudioManager.requestAudioFocus(mAudioFocusChanged, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
             Timber.e("Unable to get audio focus");
             Utils.showToast(requireContext(), R.string.msg_cannot_play_time);
@@ -701,6 +704,7 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
     @Override
     public void onPause() {
         super.onPause();
+        org.homemedia.tv.dvdmenu.DvdMenuPlayback.hookAttach(null);
         if (mItemsToPlay == null || mItemsToPlay.isEmpty()) return;
 
         setPlayPauseActionState(0);
