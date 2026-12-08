@@ -74,6 +74,10 @@ Command to check this list is complete:
 | `ui/playback/CustomPlaybackOverlayFragment.java` | `LiveTvPlayerHelper` gets keys first: digits, CH±, recall, OK = mini guide, starting screen | Faster navigation while watching |
 | `ui/playback/PlaybackController.java` | Live TV branch: `HomeMediaLiveStart.start(…)` with the unchanged upstream start as the fallback `Runnable`; player errors during a direct start fall back instead of retrying; `stop()` tells `HomeMediaLiveStart` | Direct play with fallback after the dashboard time, default 8 s (condition C3) |
 | `ui/playback/VideoManager.java` | `setMediaStreamInfo`: a `DirectStreamInfo` goes straight to `setMediaSource` + `prepare` | Plays the channel's own stream with scoped headers |
+| `ui/itemdetail/FullDetailsFragment.java` | After Play: `DvdMenuDetails.addButton(…)` (hidden "Disc menu" button, shown when the DVD Menus plugin has a menu for the movie; Play opens it when that is the user's server setting) | DVD menus (feature/dvd-menus) |
+| `ui/playback/VideoQueueManager.kt` | Disc stream fields (`setDiscStreams`, reset with every new queue) | The audio/subtitle tracks a disc menu chose |
+| `ui/playback/PlaybackController.java` | Disc audio/subtitle indexes win in `buildExoPlayerOptions`, `startItem` and `setDefaultAudioIndex`; `refreshCurrentPosition` and `stop()` tell `DvdMenuPlayback` the position | Disc menu tracks; the server's libdvdnav follows the real movie position |
+| `ui/playback/CustomPlaybackOverlayFragment.java` | `DvdMenuPlayback.hookKey` gets keys first (Menu/Guide/long-press Back → disc menu, only while a disc title plays); `onResume`/`onPause` attach the player's close action | Back to the disc menu from the movie; the disc can end a title by itself |
 
 ## CI
 

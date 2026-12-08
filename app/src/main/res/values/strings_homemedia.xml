@@ -9,6 +9,7 @@
     <string name="homemedia_add_favourite" translatable="false">Add to favourites</string>
     <string name="homemedia_remove_favourite" translatable="false">Remove from favourites</string>
     <string name="homemedia_recent_channels" translatable="false">Recent channels</string>
+    <string name="homemedia_disc_menu" translatable="false">Disc menu</string>
     <string name="homemedia_favourite_channels" translatable="false">Favourite channels</string>
     <string name="homemedia_see_all" translatable="false">See all</string>
     <string name="homemedia_starting_channel" translatable="false">Starting channel…</string>
