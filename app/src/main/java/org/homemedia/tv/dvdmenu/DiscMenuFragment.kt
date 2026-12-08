@@ -2,6 +2,7 @@ package org.homemedia.tv.dvdmenu
 
 import android.graphics.BitmapFactory
 import android.media.MediaCodecList
+import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.LayoutInflater
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import org.jellyfin.androidtv.ui.base.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -78,8 +80,8 @@ class DiscMenuFragment : Fragment() {
 	private var player: ExoPlayer? = null
 	private var sessionId: String? = null
 	private var state by mutableStateOf<DvdState?>(null)
-	private var highlighted by mutableStateOf(0)
-	private var flash by mutableStateOf(0)
+	private var highlighted by mutableIntStateOf(0)
+	private var flash by mutableIntStateOf(0)
 	private var message by mutableStateOf<String?>("Loading the disc menu…")
 	private val images = mutableStateMapOf<String, ImageBitmap>()
 	private var loadedClip: String? = null
@@ -205,8 +207,13 @@ class DiscMenuFragment : Fragment() {
 	}
 
 	private fun preferMpeg2(): Boolean = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any { info ->
-		!info.isEncoder && info.isHardwareAccelerated && info.supportedTypes.any { it.equals("video/mpeg2", true) }
+		!info.isEncoder && isHardware(info) && info.supportedTypes.any { it.equals("video/mpeg2", true) }
 	}
+
+	// isHardwareAccelerated is Android 10+; older systems name their software decoders OMX.google.* / c2.android.*
+	private fun isHardware(info: android.media.MediaCodecInfo): Boolean =
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) info.isHardwareAccelerated
+		else !info.name.startsWith("OMX.google.", true) && !info.name.startsWith("c2.android.", true)
 
 	private fun showMenu(m: DvdMenu, old: DvdMenu?) {
 		message = null
