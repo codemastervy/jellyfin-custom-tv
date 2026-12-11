@@ -1,9 +1,11 @@
 version: 2
+# Routine version updates are off (limit 0); Dependabot security fixes still open PRs.
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     groups:
       actions:
         patterns: ['*']
@@ -11,11 +13,12 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
   - package-ecosystem: nuget
     directory: /server-plugin
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     ignore:
       # must match the Jellyfin server version the plugin targets
       - dependency-name: 'Jellyfin.*'
