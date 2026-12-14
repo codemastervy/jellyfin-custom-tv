@@ -36,6 +36,8 @@ jobs:
         if: ${{ env.UP_TO_DATE != '1' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          # gh prefers a remote named upstream, so without this it would act on jellyfin-androidtv.
+          GH_REPO: ${{ github.repository }}
         run: |
           if gh issue list --state open --search "in:title \"Upstream $LATEST\"" --json number --jq '.[0].number' | grep -q .; then
             echo "SKIP=1" >> "$GITHUB_ENV"
@@ -69,6 +71,8 @@ jobs:
         if: ${{ env.UP_TO_DATE != '1' && env.SKIP != '1' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          # gh prefers a remote named upstream, so without this it would act on jellyfin-androidtv.
+          GH_REPO: ${{ github.repository }}
         run: |
           {
             echo "jellyfin-androidtv **$LATEST** is out: https://github.com/jellyfin/jellyfin-androidtv/releases/tag/$LATEST"
