@@ -103,14 +103,17 @@ class CardPresenter(
 				val item by _item.collectAsState()
 				val focused by _focused.collectAsState()
 
-				CardViewHolderContent(
-					item = item,
-					focused = focused,
-					showInfo = showInfo,
-					imageType = imageType,
-					staticHeight = staticHeight,
-					uniformAspect = uniformAspect,
-				)
+				androidx.compose.foundation.layout.Box {
+					CardViewHolderContent(
+						item = item,
+						focused = focused,
+						showInfo = showInfo,
+						imageType = imageType,
+						staticHeight = staticHeight,
+						uniformAspect = uniformAspect,
+					)
+					org.homemedia.tv.look.CardLabels(item?.baseItem, androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.TopEnd)) // HomeMedia: poster labels
+				}
 			}
 
 			_focused.value = view.isFocused

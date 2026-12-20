@@ -80,6 +80,23 @@
     </div>
 
     <div class="verticalSection">
+        <h3 class="sectionTitle">Look</h3>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btLkMediaBar"><span>Featured media bar on Home</span></label>
+        <div class="selectContainer"><select is="emby-select" id="btLkLayout" label="Media bar layout"><option value="FullBleed">Full-bleed</option><option value="Card">Card</option><option value="Minimal">Minimal</option></select></div>
+        <div class="selectContainer"><select is="emby-select" id="btLkSource" label="Media bar shows"><option value="Random">Random</option><option value="NewReleases">New releases</option><option value="RecentlyAdded">Recently added</option><option value="Favourites">Favourites</option></select></div>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btLkNew"><span>New releases source and NEW labels</span></label>
+        <div class="inputContainer"><input is="emby-input" type="number" id="btLkNewMovie" min="1" max="365" label="A movie is NEW for this many days after it was added"></div>
+        <div class="inputContainer"><input is="emby-input" type="number" id="btLkNewPremiere" min="1" max="365" label="…or, while unplayed, this many days after its premiere"></div>
+        <div class="inputContainer"><input is="emby-input" type="number" id="btLkNewEpisode" min="1" max="365" label="An unplayed episode is NEW for this many days after it was added"></div>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btLkLabels"><span>Poster labels (4K, Dolby Vision, HDR, Atmos)</span></label>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btLkSeasonal"><span>Seasonal row (Christmas, Halloween, Diwali, Valentine's, Easter) from the library</span></label>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btLkOled"><span>Offer OLED true black on the TVs</span></label>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btLkOledDefault"><span>TVs start in OLED true black</span></label>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btLkTrailer"><span>Muted trailer preview in the media bar (experimental, local trailers only)</span></label>
+        <div class="fieldDescription">Seasonal row: a holiday shows when at least 6 titles match its genres, tags or words in the title or overview. Tag titles in Jellyfin (for example "diwali") to add them.</div>
+    </div>
+
+    <div class="verticalSection">
         <h3 class="sectionTitle">Theme</h3>
         <div class="selectContainer">
             <select is="emby-select" id="btThemeMode" label="Look">
@@ -199,6 +216,19 @@
             $('btBackground').value = l.Theme.Background || '';
             $('btLogo').value = l.Theme.LogoUrl || '';
             $('btRepo').value = c.ReleaseRepository || '';
+            var lk = l.Look || {};
+            $('btLkMediaBar').checked = lk.MediaBar !== false;
+            $('btLkLayout').value = lk.MediaBarLayout || 'FullBleed';
+            $('btLkSource').value = lk.MediaBarSource || 'Random';
+            $('btLkNew').checked = lk.NewReleases !== false;
+            $('btLkNewMovie').value = lk.NewMovieDays || 14;
+            $('btLkNewPremiere').value = lk.NewPremiereDays || 30;
+            $('btLkNewEpisode').value = lk.NewEpisodeDays || 7;
+            $('btLkLabels').checked = lk.PosterLabels !== false;
+            $('btLkSeasonal').checked = lk.SeasonalRow !== false;
+            $('btLkOled').checked = lk.OledAvailable !== false;
+            $('btLkOledDefault').checked = !!lk.OledDefault;
+            $('btLkTrailer').checked = !!lk.TrailerPreview;
             renderRows();
             renderCountries();
             Dashboard.hideLoadingMsg();
@@ -253,6 +283,19 @@
         l.FastStart.WarmupTimeoutSeconds = num('btFallback', 8);
         l.Screensaver.IdleMinutes = num('btIdle', 5);
         l.Screensaver.ShowClock = $('btClock').checked;
+        l.Look = l.Look || {};
+        l.Look.MediaBar = $('btLkMediaBar').checked;
+        l.Look.MediaBarLayout = $('btLkLayout').value;
+        l.Look.MediaBarSource = $('btLkSource').value;
+        l.Look.NewReleases = $('btLkNew').checked;
+        l.Look.NewMovieDays = num('btLkNewMovie', 14);
+        l.Look.NewPremiereDays = num('btLkNewPremiere', 30);
+        l.Look.NewEpisodeDays = num('btLkNewEpisode', 7);
+        l.Look.PosterLabels = $('btLkLabels').checked;
+        l.Look.SeasonalRow = $('btLkSeasonal').checked;
+        l.Look.OledAvailable = $('btLkOled').checked;
+        l.Look.OledDefault = $('btLkOledDefault').checked;
+        l.Look.TrailerPreview = $('btLkTrailer').checked;
         l.Theme.Mode = $('btThemeMode').value;
         l.Theme.Accent = $('btAccent').value.trim() || null;
         l.Theme.Background = $('btBackground').value.trim() || null;

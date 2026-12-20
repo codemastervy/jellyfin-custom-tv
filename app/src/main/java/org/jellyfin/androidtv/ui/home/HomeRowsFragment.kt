@@ -142,6 +142,7 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 				notificationsRow.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
 				nowPlaying.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
 				for (row in rows) row.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
+				@Suppress("UNCHECKED_CAST") org.homemedia.tv.look.SeasonalHomeRow.attach(lifecycleScope, adapter as MutableObjectAdapter<Row>, cardPresenter) // HomeMedia
 				if (currentUser.policy?.enableLiveTvAccess == true) {
 					@Suppress("UNCHECKED_CAST")
 					val homemediaAdapter = adapter as MutableObjectAdapter<Row>
