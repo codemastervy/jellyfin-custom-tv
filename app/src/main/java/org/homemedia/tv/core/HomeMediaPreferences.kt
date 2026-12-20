@@ -35,6 +35,12 @@ class HomeMediaPreferences(context: Context) : SharedPreferenceStore(
 		/** "" = follow the dashboard, "off" = never on this TV. */
 		val trailerPreview = stringPreference("trailer_preview", "")
 		val setupDoneFor = stringPreference("setup_done_for", "")
+		/** JSON map row title → RowStyle name; missing = dashboard default. */
+		val rowStyles = stringPreference("row_styles", "{}")
+		/** Home row titles seen on this TV (newline separated), for the settings list. */
+		val rowStyleTitles = stringPreference("row_style_titles", "")
+		/** "" = dashboard default, else DetailStyle name. */
+		val detailStyle = stringPreference("detail_style", "")
 
 		// Internal state
 		val themeFetchedAt = longPreference("theme_fetched_at", 0)

@@ -81,9 +81,10 @@ object Destinations {
 		}
 
 	// Item details
-	fun itemDetails(item: UUID) = fragmentDestination<FullDetailsFragment> {
-		putString("ItemId", item.toString())
-	}
+	fun itemDetails(item: UUID) = org.homemedia.tv.details.DetailStyles.destinationOrNull(item) // HomeMedia: detail style
+		?: fragmentDestination<FullDetailsFragment> {
+			putString("ItemId", item.toString())
+		}
 
 	// TODO only pass item id instead of complete JSON to browsing destinations
 	fun channelDetails(item: UUID, channel: UUID, programInfo: BaseItemDto) =

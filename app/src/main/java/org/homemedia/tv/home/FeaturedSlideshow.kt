@@ -159,6 +159,7 @@ fun FeaturedSlideshow(modifier: Modifier = Modifier) {
 				.clip(shape).background(HomeMediaTheme.c(t.color("bg2"))).onFocusChanged { focused = it.hasFocus },
 		) {
 			AsyncImage(model = backdrop, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+			org.homemedia.tv.look.TrailerPreview(item, focused)
 			Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color(0xE6000000), 0.55f to Color(0x80000000), 1f to Color.Transparent)))
 			Column(
 				modifier = Modifier.fillMaxHeight().widthIn(max = 640.dp).padding(start = 28.dp, top = 22.dp, bottom = 18.dp),
@@ -181,6 +182,7 @@ fun FeaturedSlideshow(modifier: Modifier = Modifier) {
 		) {
 			Box(Modifier.fillMaxHeight().aspectRatio(16f / 9f).clip(shape).background(HomeMediaTheme.c(t.color("bg2")))) {
 				AsyncImage(model = backdrop, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+				org.homemedia.tv.look.TrailerPreview(item, focused)
 				dots(Modifier.align(Alignment.BottomCenter))
 			}
 			Column(Modifier.fillMaxHeight().padding(vertical = 8.dp), verticalArrangement = Arrangement.SpaceBetween) {
