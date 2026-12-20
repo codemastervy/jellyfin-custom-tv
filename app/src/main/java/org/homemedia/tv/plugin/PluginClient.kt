@@ -74,4 +74,13 @@ open class PluginClient(
 		val json = HomeMediaJson.encodeToString(serializer, body)
 		return http.postJson(HomeMediaHttp.join(base, "HomeMediaTv/$path"), json, HomeMediaHttp.authHeaders(api)).status in 200..299
 	}
+
+	/** POST JSON and decode the reply (null on any failure). */
+	open suspend fun <B, T> postFor(path: String, bodySerializer: KSerializer<B>, body: B, serializer: KSerializer<T>): T? {
+		val base = api.baseUrl ?: return null
+		if (!isPresent) return null
+		val result = http.postJson(HomeMediaHttp.join(base, "HomeMediaTv/$path"), HomeMediaJson.encodeToString(bodySerializer, body), HomeMediaHttp.authHeaders(api))
+		if (result.status !in 200..299 || result.body == null) return null
+		return runCatching { HomeMediaJson.decodeFromString(serializer, result.body!!) }.getOrNull()
+	}
 }

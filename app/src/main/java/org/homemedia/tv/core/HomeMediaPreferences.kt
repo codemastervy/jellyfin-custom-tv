@@ -27,6 +27,14 @@ class HomeMediaPreferences(context: Context) : SharedPreferenceStore(
 		val slideshowEnabled = booleanPreference("slideshow_enabled", true)
 		val autoUpdateCheck = booleanPreference("auto_update_check", true)
 		val countriesUrl = stringPreference("countries_url", DEFAULT_COUNTRIES_URL)
+		/** Look: "" = the dashboard default. */
+		val mediaBarLayout = stringPreference("media_bar_layout", "")
+		val mediaBarSource = stringPreference("media_bar_source", "")
+		/** "" = dashboard default, "on"/"off". */
+		val oled = stringPreference("oled", "")
+		/** "" = follow the dashboard, "off" = never on this TV. */
+		val trailerPreview = stringPreference("trailer_preview", "")
+		val setupDoneFor = stringPreference("setup_done_for", "")
 
 		// Internal state
 		val themeFetchedAt = longPreference("theme_fetched_at", 0)

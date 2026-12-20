@@ -71,7 +71,10 @@ class ThemeRepository(
 			runCatching { serverCss() }.getOrNull() ?: runCatching { pluginCopy() }.getOrNull()
 
 		/** Apply the admin's manual theme overrides (plugin "TV app" page) on top of web tokens. */
-		fun applyOverrides(tokens: ThemeTokens, settings: ThemeSettings?): ThemeTokens {
+		fun applyOverrides(tokens: ThemeTokens, settings: ThemeSettings?, oled: Boolean = org.homemedia.tv.look.EffectiveLook.current().oled): ThemeTokens =
+			manual(tokens, settings).let { if (oled) org.homemedia.tv.look.Oled.apply(it) else it }
+
+		private fun manual(tokens: ThemeTokens, settings: ThemeSettings?): ThemeTokens {
 			if (settings == null || settings.mode != "manual") return tokens
 			val colors = tokens.colors.toMutableMap()
 			settings.accent?.let(::parseUserColor)?.let { accent ->

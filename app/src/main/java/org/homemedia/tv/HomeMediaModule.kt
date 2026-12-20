@@ -24,6 +24,7 @@ val homemediaModule = module {
 	single { PluginClient(get(), get()) }
 	single { ThemeRepository(androidContext(), get(), get(), get(), get()) }
 	single { LayoutRepository(androidContext(), get(), get()) }
+	single { org.homemedia.tv.look.PosterLabels(get()) }
 	single { HomeMediaSession(get(), get(), get(), get()) }
 	single { ChannelRepository(get()) }
 	single { CountryRepository(androidContext(), get(), get(), get()) }
