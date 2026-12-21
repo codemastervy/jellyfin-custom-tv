@@ -1,3 +1,4 @@
+using Jellyfin.Plugin.HomeMediaTv.Discovery;
 using MediaBrowser.Model.Plugins;
 
 namespace Jellyfin.Plugin.HomeMediaTv.Configuration;
@@ -23,4 +24,7 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>Gets or sets the GitHub repository used for app updates ("owner/name").</summary>
     public string ReleaseRepository { get; set; } = "codemastervy/jellyfin-custom-tv";
+
+    /// <summary>Gets or sets the keys and addresses for MDBList, TMDB, Radarr, Sonarr and Seerr (admin only).</summary>
+    public ServiceSettings Services { get; set; } = new();
 }
