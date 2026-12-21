@@ -407,6 +407,43 @@ public class FamilyController : ControllerBase
         return Json(rows.Where(r => r.ItemIds.Count > 0).ToList());
     }
 
+    /// <summary>A kids library within the age limit: Movies and Shows rows, A to Z, at most 400 each.</summary>
+    /// <param name="libraryId">One of the kids libraries.</param>
+    /// <returns>Rows.</returns>
+    [HttpGet("Kids/Library/{libraryId:guid}")]
+    public ActionResult KidsLibrary([FromRoute] Guid libraryId)
+    {
+        var s = Switches;
+        var user = CurrentUser;
+        if (!s.KidsMode || user == null || !s.KidsLibraries.Contains(libraryId.ToString("N")))
+        {
+            return NotFound();
+        }
+
+        var max = MaxScore(s);
+        var rows = new List<KidsRow>();
+        foreach (var (kind, title) in new[] { (BaseItemKind.Movie, "Movies"), (BaseItemKind.Series, "Shows") })
+        {
+            var ids = _library.GetItemList(new InternalItemsQuery(user)
+                {
+                    Recursive = true,
+                    IncludeItemTypes = new[] { kind },
+                    OrderBy = new[] { (ItemSortBy.SortName, SortOrder.Ascending) },
+                    AncestorIds = new[] { libraryId },
+                    IsVirtualItem = false,
+                    Limit = 2000,
+                })
+                .Where(i => KidsFilter.Allowed(i.InheritedParentalRatingValue, max, s.KidsBlockUnrated))
+                .Take(400).Select(i => i.Id.ToString("N")).ToList();
+            if (ids.Count > 0)
+            {
+                rows.Add(new KidsRow(kind == BaseItemKind.Movie ? "movies" : "shows", title, ids));
+            }
+        }
+
+        return Json(rows);
+    }
+
     private int? MaxScore(FamilySettings s) => _localization.GetRatingScore(s.KidsMaxRating, null)?.Score;
 
     private bool Allowed(BaseItem item, FamilySettings s, int? max)

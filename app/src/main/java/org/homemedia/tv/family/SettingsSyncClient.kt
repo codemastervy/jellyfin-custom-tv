@@ -31,6 +31,7 @@ object SettingsSyncClient {
 		HomeMediaPreferences.ratingsOnTv, HomeMediaPreferences.chartRowsOnTv, HomeMediaPreferences.smartSearchOnTv,
 		HomeMediaPreferences.ratingScale, HomeMediaPreferences.skipButtonStyle, HomeMediaPreferences.cinemaMode,
 		HomeMediaPreferences.dualSubsOnTv, HomeMediaPreferences.recordingsManagerOnTv,
+		HomeMediaPreferences.dualSubsSize, HomeMediaPreferences.dualSubsColour, HomeMediaPreferences.dualSubsPlace,
 	).associate { it.key to (it to it.defaultValue.toString()) }
 
 	private fun view(reply: SettingsReply, useTv: Boolean): Map<String, SyncedValue> {

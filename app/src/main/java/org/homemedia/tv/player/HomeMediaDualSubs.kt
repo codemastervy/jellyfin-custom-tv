@@ -58,6 +58,19 @@ object HomeMediaDualSubs {
 		return on(koin.getOrNull<LayoutRepository>()?.cached()?.player, koin.get<HomeMediaPreferences>()[HomeMediaPreferences.dualSubsOnTv])
 	}
 
+	/** The second subtitle's look: text size in sp, colour, and whether it sits at the top or just above the first. Pure. */
+	data class Look(val sizeSp: Float, val colour: Int, val top: Boolean)
+
+	val sizes = listOf("Small", "Medium", "Large")
+	val colours = listOf("White", "Yellow", "Cyan")
+	val places = listOf("Top", "AboveFirst")
+
+	fun look(size: String, colour: String, place: String) = Look(
+		sizeSp = when (size) { "Small" -> 18f; "Large" -> 28f; else -> 22f },
+		colour = when (colour) { "Yellow" -> 0xFFFFEB3B.toInt(); "Cyan" -> 0xFF80DEEA.toInt(); else -> Color.WHITE },
+		top = place != "AboveFirst",
+	)
+
 	/** Text subtitle streams of the source (bitmap subtitles such as PGS can't be the second track). */
 	fun textStreams(streams: List<MediaStream>?): List<MediaStream> =
 		streams.orEmpty().filter { it.type == MediaStreamType.SUBTITLE && it.isTextSubtitleStream }
@@ -130,9 +143,11 @@ object HomeMediaDualSubs {
 
 	private fun attach(activity: Activity) {
 		val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
+		val prefs = GlobalContext.get().get<HomeMediaPreferences>()
+		val look = look(prefs[HomeMediaPreferences.dualSubsSize], prefs[HomeMediaPreferences.dualSubsColour], prefs[HomeMediaPreferences.dualSubsPlace])
 		val tv = TextView(activity).apply {
-			setTextColor(Color.WHITE)
-			setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+			setTextColor(look.colour)
+			setTextSize(TypedValue.COMPLEX_UNIT_SP, look.sizeSp)
 			gravity = Gravity.CENTER_HORIZONTAL
 			setShadowLayer(6f, 0f, 2f, Color.BLACK)
 			setBackgroundColor(Color.argb(110, 0, 0, 0))
@@ -145,8 +160,11 @@ object HomeMediaDualSubs {
 				override fun onViewDetachedFromWindow(v: View) { if (view === v) reset() }
 			})
 		}
-		val params = FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
-			topMargin = (activity.resources.displayMetrics.heightPixels * 0.05).toInt()
+		val gravity = (if (look.top) Gravity.TOP else Gravity.BOTTOM) or Gravity.CENTER_HORIZONTAL
+		val params = FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, gravity).apply {
+			val h = activity.resources.displayMetrics.heightPixels
+			// above the first subtitle: clear of the bottom ~22% where the normal subtitles sit
+			if (look.top) topMargin = (h * 0.05).toInt() else bottomMargin = (h * 0.22).toInt()
 		}
 		content.addView(tv, params)
 		view = tv

@@ -340,6 +340,36 @@ fun HomeMediaSettingsScreen() {
 		}
 
 		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.dualSubsSize)
+			ListButton(
+				headingContent = { Text("Second subtitle size") },
+				captionContent = { Text(value) },
+				onClick = { value = c.next(org.homemedia.tv.player.HomeMediaDualSubs.sizes, value) },
+				modifier = Modifier.focusKey("homemedia_dual_subs_size"),
+			)
+		}
+
+		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.dualSubsColour)
+			ListButton(
+				headingContent = { Text("Second subtitle colour") },
+				captionContent = { Text(value) },
+				onClick = { value = c.next(org.homemedia.tv.player.HomeMediaDualSubs.colours, value) },
+				modifier = Modifier.focusKey("homemedia_dual_subs_colour"),
+			)
+		}
+
+		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.dualSubsPlace)
+			ListButton(
+				headingContent = { Text("Second subtitle position") },
+				captionContent = { Text(if (value == "AboveFirst") "Just above the first subtitle" else "Top of the screen") },
+				onClick = { value = c.next(org.homemedia.tv.player.HomeMediaDualSubs.places, value) },
+				modifier = Modifier.focusKey("homemedia_dual_subs_place"),
+			)
+		}
+
+		item {
 			var value by rememberPreference(prefs, HomeMediaPreferences.cinemaMode)
 			ListButton(
 				headingContent = { Text("Cinema Mode") },

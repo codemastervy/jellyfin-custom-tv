@@ -50,7 +50,7 @@ class FamilyLogicTests : FunSpec({
 		KidsMode.active(local = false, server = FamilySettings(kidsMode = true), pluginPresent = true) shouldBe false
 	}
 
-	test("Kids Mode top bar: no Live TV, Top rated or Calendar, and only the kids libraries") {
+	test("Kids Mode top bar: no Favorites, Live TV, Top rated or Calendar, and only the kids libraries") {
 		val kidsLib = UUID.randomUUID()
 		val views = listOf(
 			BaseItemDto(id = UUID.randomUUID(), type = BaseItemKind.COLLECTION_FOLDER, name = "Live TV", collectionType = CollectionType.LIVETV),
@@ -59,9 +59,19 @@ class FamilyLogicTests : FunSpec({
 		)
 		val features = FeaturesInfo(ratings = true, calendar = true)
 		val kids = FamilySettings(kidsMode = true, kidsLibraries = listOf(kidsLib.toString().replace("-", "")))
-		topBarPills(views, "Favorites", "Live TV", features, kids).map { it.label } shouldBe listOf("Favorites", "Kids")
-		topBarPills(views, "Favorites", "Live TV", features, kids.copy(kidsHideLiveTv = false, kidsLibraries = emptyList())).map { it.label } shouldBe listOf("Favorites", "Live TV")
+		topBarPills(views, "Favorites", "Live TV", features, kids).map { it.label } shouldBe listOf("Kids")
+		topBarPills(views, "Favorites", "Live TV", features, kids.copy(kidsHideLiveTv = false, kidsLibraries = emptyList())).map { it.label } shouldBe listOf("Live TV")
 		topBarPills(views, "Favorites", "Live TV", features).size shouldBe 6
+	}
+
+	test("PIN pad keys") {
+		PinPad.press("12", "3") shouldBe "123"
+		PinPad.press("123", "del") shouldBe "12"
+		PinPad.press("123", "clear") shouldBe ""
+		PinPad.press("12345678", "9") shouldBe "12345678"
+		PinPad.press("12", "x") shouldBe "12"
+		PinPad.dots("") shouldBe "–"
+		PinPad.dots("123") shouldBe "●●●"
 	}
 
 	test("family settings parse from the layout with defaults") {

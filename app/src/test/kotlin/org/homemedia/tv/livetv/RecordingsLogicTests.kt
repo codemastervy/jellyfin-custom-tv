@@ -24,6 +24,15 @@ class RecordingsLogicTests : FunSpec({
 		RecordingsLogic.size(1536L * 1024 * 1024) shouldBe "1.5 GB"
 	}
 
+	test("series recording padding text") {
+		RecordingsLogic.minutes(null) shouldBe "off"
+		RecordingsLogic.minutes(0) shouldBe "off"
+		RecordingsLogic.minutes(300) shouldBe "5 min"
+		RecordingsLogic.minutes(90) shouldBe "2 min"
+		RecordingsLogic.padding(120, 600) shouldBe "starts 2 min early, ends 10 min late"
+		RecordingsLogic.padding(0, null) shouldBe null
+	}
+
 	test("selection toggles") {
 		RecordingsLogic.toggle(emptySet(), "a") shouldBe setOf("a")
 		RecordingsLogic.toggle(setOf("a", "b"), "a") shouldBe setOf("b")
