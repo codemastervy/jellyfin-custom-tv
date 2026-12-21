@@ -65,4 +65,4 @@ parental controls (Dashboard › Users); the dashboard's Family section says the
 | Kids Mode: highest age rating | PG |
 | Kids Mode: block titles with no age rating | on |
 | Kids Mode: hide Live TV / hide Search | on / on |
-| Kids Mode libraries | none ticked (all) |
+| Kids Mode libraries | none ticked (Home rows from all libraries, no library tabs) |
