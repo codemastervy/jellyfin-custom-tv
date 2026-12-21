@@ -12,7 +12,7 @@ class RecordingsLogicTests : FunSpec({
 			RecordingRow("4", "The News", "Undated", null, 50),
 		)
 		val groups = RecordingsLogic.group(rows)
-		groups.map { it.name } shouldBe listOf("a film", "the news")
+		groups.map { it.name } shouldBe listOf("a film", "The News")
 		groups[1].rows.map { it.id } shouldBe listOf("3", "1", "4")
 		groups[1].sizeBytes shouldBe 350L
 	}

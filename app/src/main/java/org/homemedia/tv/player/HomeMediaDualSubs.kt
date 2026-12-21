@@ -37,7 +37,7 @@ import timber.log.Timber
 object HomeMediaDualSubs {
 	const val MENU_ID = -2
 
-	private val handler = Handler(Looper.getMainLooper())
+	private val handler by lazy { Handler(Looper.getMainLooper()) }
 	private var view: TextView? = null
 	private var cues: List<VttCue> = emptyList()
 	private var itemId: String? = null
