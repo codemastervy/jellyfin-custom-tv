@@ -1,6 +1,6 @@
 # Phase 2 report: Ratings and discovery
 
-Status: built and in review (PR 13). Not released yet; the version bump, release and TV check follow once it's merged.
+Released as v0.20.1-homemedia.2 (PR 13; plugin 1.2001.2.0).
 
 ## Done
 - **Ratings:** MDBList (IMDb, Rotten Tomatoes critics and audience, Metacritic, Letterboxd, Trakt) and TMDB ratings,
@@ -42,9 +42,13 @@ Status: built and in review (PR 13). Not released yet; the version bump, release
 ## Checked
 - Plugin: 197 unit tests, including recorded MDBList, TMDB, Radarr and Sonarr replies, the cache lifetime and
   daily limit, per-user rating files, the Radarr/Sonarr and Seerr allow-lists, and 48 Smart Search sentences.
-- App: unit tests for the rating scales, calendar grouping (Pacific/Auckland), feature switches and replies; built
-  and tested by CI.
-- Not checked yet: the TV and emulator run, and live MDBList/TMDB/Radarr/Sonarr calls with your keys.
+- App: unit tests for the rating scales, calendar grouping (Pacific/Auckland), feature switches and replies. CI build,
+  unit tests, detekt and Android Lint all pass.
+- Not checked: the TV and the TV emulator. This phase was built in a cloud session that can't reach your TV, your
+  server or an Android emulator. Everything new stays switched off or idle until keys are set, and the old plugin
+  simply returns no features, so Home, Live TV and playback take the same paths as before. Please check on the TV:
+  Home rows, a recent channel start, CH+, number entry, the mini guide and a DVD menu title.
+- Not checked: live MDBList/TMDB/Radarr/Sonarr calls with your keys (tested against recorded replies).
 
 ## Dashboard (Plugins › Home Media TV Companion)
 | Switch | Default |
