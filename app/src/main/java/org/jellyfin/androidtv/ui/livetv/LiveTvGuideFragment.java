@@ -115,6 +115,7 @@ public class LiveTvGuideFragment extends Fragment implements LiveTvGuide, View.O
         guideRowWidthPerMinPx = Utils.convertDpToPixel(requireContext(), GUIDE_ROW_WIDTH_PER_MIN_DP);
 
         LiveTvGuideBinding binding = LiveTvGuideBinding.inflate(getLayoutInflater(), container, false);
+        org.homemedia.tv.look.Oled.guide(binding.getRoot(), binding.channelScroller, binding.programVScroller, binding.timelineHScroller, binding.displayDate); // HomeMedia: OLED black
 
         mDisplayDate = binding.displayDate;
         mTitle = binding.title;

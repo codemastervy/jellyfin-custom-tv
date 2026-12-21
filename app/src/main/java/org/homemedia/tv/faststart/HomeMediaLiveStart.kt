@@ -58,7 +58,10 @@ object HomeMediaLiveStart : KoinComponent {
 		requestedChannel = item.id.toString()
 		requestedDirect = false
 		val enabled = runCatching { layoutRepository.effective.directPlay }.getOrDefault(true)
-		if (!enabled) {
+		// stall recovery asked for the server path for this channel's next start
+		val serverOnce = org.homemedia.tv.livetv.timeshift.LiveTvExtras.serverOnceFor == item.id.toString()
+		if (serverOnce) org.homemedia.tv.livetv.timeshift.LiveTvExtras.serverOnceFor = null
+		if (!enabled || serverOnce) {
 			upstream.run()
 			return
 		}

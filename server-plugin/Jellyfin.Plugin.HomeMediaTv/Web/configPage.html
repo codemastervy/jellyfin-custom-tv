@@ -111,6 +111,10 @@
         <div class="inputContainer"><input is="emby-input" type="number" id="btPlPrerolls" min="0" max="3" label="Pre-rolls before a movie"></div>
         <div class="inputContainer"><input is="emby-input" type="number" id="btPlTrailers" min="0" max="3" label="Trailers of unwatched movies before a movie"></div>
         <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btPlRecordings"><span>Recordings manager on the TV</span></label>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btPlTimeshift"><span>Pause and rewind live channels that play straight from their stream (experimental; uses the TV's storage)</span></label>
+        <div class="inputContainer"><input is="emby-input" type="number" id="btPlTimeshiftMin" min="1" max="120" label="Rewind up to this many minutes"></div>
+        <div class="inputContainer"><input is="emby-input" type="number" id="btPlTimeshiftMb" min="256" max="8192" label="Buffer size on the TV (MB)"></div>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btPlStall"><span>Restart a stalled live channel automatically (experimental)</span></label>
     </div>
 
     <div class="verticalSection">
@@ -446,6 +450,10 @@
             $('btPlPrerolls').value = pl.CinemaPrerolls == null ? 1 : pl.CinemaPrerolls;
             $('btPlTrailers').value = pl.CinemaTrailers == null ? 1 : pl.CinemaTrailers;
             $('btPlRecordings').checked = pl.RecordingsManager !== false;
+            $('btPlTimeshift').checked = !!pl.Timeshift;
+            $('btPlTimeshiftMin').value = pl.TimeshiftMinutes || 30;
+            $('btPlTimeshiftMb').value = pl.TimeshiftCacheMb || 1024;
+            $('btPlStall').checked = !!pl.StallRecovery;
             var fm = l.Family || {};
             $('btFmSync').checked = !!fm.SettingsSync;
             $('btFmPins').checked = fm.ProfilePins !== false;
@@ -605,6 +613,10 @@
         l.Player.CinemaPrerolls = num('btPlPrerolls', 1);
         l.Player.CinemaTrailers = num('btPlTrailers', 1);
         l.Player.RecordingsManager = $('btPlRecordings').checked;
+        l.Player.Timeshift = $('btPlTimeshift').checked;
+        l.Player.TimeshiftMinutes = num('btPlTimeshiftMin', 30);
+        l.Player.TimeshiftCacheMb = num('btPlTimeshiftMb', 1024);
+        l.Player.StallRecovery = $('btPlStall').checked;
         l.Family = l.Family || {};
         l.Family.SettingsSync = $('btFmSync').checked;
         l.Family.ProfilePins = $('btFmPins').checked;

@@ -36,22 +36,38 @@ object ProfilePin {
 		}
 	}
 
+	private suspend fun choose(context: Context, title: String, items: List<String>): Int? =
+		kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+			var done = false
+			val dialog = android.app.AlertDialog.Builder(context)
+				.setTitle(title)
+				.setItems(items.toTypedArray()) { _, which -> if (!done) { done = true; cont.resumeWith(Result.success(which)) } }
+				.setOnCancelListener { if (!done) { done = true; cont.resumeWith(Result.success(null)) } }
+				.create()
+			cont.invokeOnCancellation { runCatching { dialog.dismiss() } }
+			dialog.show()
+		}
+
 	/** Settings: set, change or remove this user's PIN. Returns a line to show. */
 	suspend fun manage(context: Context): String? {
 		val plugin = Family.plugin() ?: return "The server doesn't have the Home Media TV Companion plugin."
 		val status = Family.pinStatus() ?: return "Couldn't reach the server."
 		if (!status.enabled) return "Profile PINs are switched off on the server."
-		val current = if (status.hasPin) PinPad.ask(context, "Current PIN", "Enter your PIN to change it. Leave the new PIN empty to remove it.") ?: return null else null
-		val next = PinPad.ask(context, if (status.hasPin) "New PIN (empty to remove)" else "New PIN", "4 to 8 digits") ?: return null
-		if (next.isEmpty() && current != null) {
-			val r = plugin.postFor("Pin/Delete", PinBody.serializer(), PinBody(current = current), PinCheck.serializer())
-			return when {
-				r == null -> "Couldn't reach the server."
-				r.ok -> "PIN removed."
-				r.lockedForSeconds > 0 -> Family.lockedText(r.lockedForSeconds)
-				else -> "That PIN isn't right."
+		var current: String? = null
+		if (status.hasPin) {
+			val remove = choose(context, "Profile PIN", listOf("Change my PIN", "Remove my PIN")) ?: return null
+			current = PinPad.ask(context, "Current PIN") ?: return null
+			if (remove == 1) {
+				val r = plugin.postFor("Pin/Delete", PinBody.serializer(), PinBody(current = current), PinCheck.serializer())
+				return when {
+					r == null -> "Couldn't reach the server."
+					r.ok -> "PIN removed."
+					r.lockedForSeconds > 0 -> Family.lockedText(r.lockedForSeconds)
+					else -> "That PIN isn't right."
+				}
 			}
 		}
+		val next = PinPad.ask(context, "New PIN", "4 to 8 digits") ?: return null
 		if (!LocalPin.valid(next)) return "A PIN is 4 to 8 digits."
 		val again = PinPad.ask(context, "New PIN again") ?: return null
 		if (again != next) return "The PINs don't match."

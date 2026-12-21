@@ -25,6 +25,24 @@ object RecordingsLogic {
 		return if (mb >= 1024) String.format(Locale.ROOT, "%.1f GB", mb / 1024) else String.format(Locale.ROOT, "%.0f MB", mb)
 	}
 
+	/** "Keep up to" choices (0 = all). */
+	val keepChoices = listOf(0, 1, 3, 5, 10, 20)
+
+	/** Start-early / end-late choices in seconds. */
+	val paddingChoices = listOf(0, 60, 120, 300, 600, 900, 1800)
+
+	/** "5 min", "off". */
+	fun minutes(seconds: Int?): String = if (seconds == null || seconds <= 0) "off" else "${(seconds + 59) / 60} min"
+
+	/** "starts 2 min early, ends 5 min late", or null when there's no padding. */
+	fun padding(pre: Int?, post: Int?): String? {
+		val parts = listOfNotNull(
+			pre?.takeIf { it > 0 }?.let { "starts ${minutes(it)} early" },
+			post?.takeIf { it > 0 }?.let { "ends ${minutes(it)} late" },
+		)
+		return parts.takeIf { it.isNotEmpty() }?.joinToString(", ")
+	}
+
 	/** Toggles one id in a selection. */
 	fun toggle(selected: Set<String>, id: String): Set<String> = if (id in selected) selected - id else selected + id
 }

@@ -42,7 +42,7 @@ import java.util.concurrent.atomic.AtomicLong
  */
 @OptIn(UnstableApi::class)
 class WarmManager(
-	context: Context,
+	private val context: Context,
 	private val recent: RecentChannelsStore,
 	private val channels: ChannelRepository,
 	private val layout: LayoutRepository,
@@ -153,6 +153,8 @@ class WarmManager(
 	 */
 	fun cachingFactory(scope: HeaderScope): DataSource.Factory {
 		val network = OkHttpDataSource.Factory(ScopedHttp.clientFor(scope))
+		// pause and rewind (off by default): playlists keep the older segments, segments go to the bigger buffer
+		org.homemedia.tv.livetv.timeshift.LiveTvExtras.factoryOrNull(context, network)?.let { return it }
 		val cached = CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory(network)
 			.setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
 		return DataSource.Factory { PlaylistBypassDataSource(network.createDataSource(), cached.createDataSource()) }

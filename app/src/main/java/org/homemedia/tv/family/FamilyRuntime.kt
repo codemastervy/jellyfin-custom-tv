@@ -14,15 +14,39 @@ import kotlinx.serialization.builtins.ListSerializer
 import timber.log.Timber
 import kotlin.coroutines.resume
 
-/** Server messages and settings sync while the main screen is open: on each resume, then every 2 minutes. */
+/** Server messages and settings sync while the main screen is open: on each resume, then every 2 minutes; a changed setting is sent after 5 s. */
 object FamilyRuntime {
 	private const val INTERVAL_MS = 120_000L
+	private const val SYNC_DELAY_MS = 5_000L
 	private var job: Job? = null
+	private var syncJob: Job? = null
 	private val shown = mutableSetOf<String>()
+	private var listening = false
+
+	// held strongly: SharedPreferences keeps only weak references to its listeners
+	private val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+		val synced = key != null && (key in SettingsSyncClient.registry || "up.$key" in SettingsSyncClient.registry)
+		if (!synced || SettingsSyncClient.applying || Family.settings()?.settingsSync != true) return@OnSharedPreferenceChangeListener
+		// a setting changed on this TV: send it after 5 s (more changes in that time go together)
+		syncJob?.cancel()
+		syncJob = androidx.lifecycle.ProcessLifecycleOwner.get().lifecycleScope.launch {
+			delay(SYNC_DELAY_MS)
+			runCatching { SettingsSyncClient.sync() }.onFailure { Timber.w(it, "Settings sync") }
+		}
+	}
+
+	private fun listen(activity: Activity) {
+		if (listening) return
+		listening = true
+		val app = activity.applicationContext
+		app.getSharedPreferences("homemedia", android.content.Context.MODE_PRIVATE).registerOnSharedPreferenceChangeListener(listener)
+		androidx.preference.PreferenceManager.getDefaultSharedPreferences(app).registerOnSharedPreferenceChangeListener(listener)
+	}
 
 	/** Called from HomeMediaActivityWatcher when the main activity resumes. */
 	fun onMainResumed(activity: Activity) {
 		val owner = activity as? LifecycleOwner ?: return
+		listen(activity)
 		job?.cancel()
 		job = owner.lifecycleScope.launch {
 			KidsMode.active()

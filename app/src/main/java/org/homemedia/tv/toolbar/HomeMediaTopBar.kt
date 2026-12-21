@@ -79,7 +79,8 @@ fun topBarPills(
 	features: org.homemedia.tv.discovery.FeaturesInfo = org.homemedia.tv.discovery.FeaturesInfo(),
 	kids: org.homemedia.tv.family.FamilySettings? = null,
 ): List<PillItem> = buildList {
-	add(PillItem(TopBarSection.FAVORITES, favoritesLabel))
+	// Kids Mode: Favourites are a row on the Kids Mode Home instead (within the age limit)
+	if (kids == null) add(PillItem(TopBarSection.FAVORITES, favoritesLabel))
 	if (views.any { it.collectionType == CollectionType.LIVETV } && kids?.kidsHideLiveTv != true) add(PillItem(TopBarSection.LIVE_TV, liveTvLabel))
 	// Kids Mode: no Top rated or Calendar, and only the kids libraries
 	if (kids == null && (features.ratings || features.personalRatings)) add(PillItem(org.homemedia.tv.discovery.RatedGridFragment.SECTION, "Top rated"))
@@ -146,7 +147,10 @@ fun HomeMediaTopBar(selected: String) {
 					TopBarSection.LIVE_TV -> views.firstOrNull { it.collectionType == CollectionType.LIVETV }
 						?.let { ItemLauncherHelper.launchUserView(context, it) }
 
-					else -> views.firstOrNull { it.id.toString() == pill.key }?.let { ItemLauncherHelper.launchUserView(context, it) }
+					else -> views.firstOrNull { it.id.toString() == pill.key }?.let {
+						if (kids != null) navigationRepository.navigate(org.homemedia.tv.family.KidsLibraryFragment.destination(it.id.toString(), it.name.orEmpty()))
+						else ItemLauncherHelper.launchUserView(context, it)
+					}
 				}
 			},
 		)

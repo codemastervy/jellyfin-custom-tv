@@ -340,6 +340,36 @@ fun HomeMediaSettingsScreen() {
 		}
 
 		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.dualSubsSize)
+			ListButton(
+				headingContent = { Text("Second subtitle size") },
+				captionContent = { Text(value) },
+				onClick = { value = c.next(org.homemedia.tv.player.HomeMediaDualSubs.sizes, value) },
+				modifier = Modifier.focusKey("homemedia_dual_subs_size"),
+			)
+		}
+
+		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.dualSubsColour)
+			ListButton(
+				headingContent = { Text("Second subtitle colour") },
+				captionContent = { Text(value) },
+				onClick = { value = c.next(org.homemedia.tv.player.HomeMediaDualSubs.colours, value) },
+				modifier = Modifier.focusKey("homemedia_dual_subs_colour"),
+			)
+		}
+
+		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.dualSubsPlace)
+			ListButton(
+				headingContent = { Text("Second subtitle position") },
+				captionContent = { Text(if (value == "AboveFirst") "Just above the first subtitle" else "Top of the screen") },
+				onClick = { value = c.next(org.homemedia.tv.player.HomeMediaDualSubs.places, value) },
+				modifier = Modifier.focusKey("homemedia_dual_subs_place"),
+			)
+		}
+
+		item {
 			var value by rememberPreference(prefs, HomeMediaPreferences.cinemaMode)
 			ListButton(
 				headingContent = { Text("Cinema Mode") },
@@ -347,6 +377,28 @@ fun HomeMediaSettingsScreen() {
 				trailingContent = { Checkbox(checked = value != "off") },
 				onClick = { value = if (value == "off") "" else "off" },
 				modifier = Modifier.focusKey("homemedia_cinema"),
+			)
+		}
+
+		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.timeshiftOnTv)
+			ListButton(
+				headingContent = { Text("Pause and rewind live channels") },
+				captionContent = { Text("Play/Pause, Rewind and Fast-forward on the remote, when the server has it on") },
+				trailingContent = { Checkbox(checked = value) },
+				onClick = { value = !value },
+				modifier = Modifier.focusKey("homemedia_timeshift"),
+			)
+		}
+
+		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.stallRecoveryOnTv)
+			ListButton(
+				headingContent = { Text("Restart stalled channels") },
+				captionContent = { Text("When a channel freezes, try again, then switch to the server, when the server has it on") },
+				trailingContent = { Checkbox(checked = value) },
+				onClick = { value = !value },
+				modifier = Modifier.focusKey("homemedia_stall_recovery"),
 			)
 		}
 

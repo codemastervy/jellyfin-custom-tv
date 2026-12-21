@@ -110,6 +110,39 @@ private suspend fun load(api: ApiClient): ManagerData = withContext(Dispatchers.
 	ManagerData(RecordingsLogic.group(recordings.map { it.toRow(zone) }), timers.sortedBy { it.startDate }, series.sortedBy { it.name.orEmpty().lowercase() })
 }
 
+/** Keep up to, start early, end late, or stop. Calls back with the changed timer, or null to stop the series. */
+private fun seriesMenu(context: Context, st: SeriesTimerInfoDto, onChange: (SeriesTimerInfoDto?) -> Unit) {
+	val keep = RecordingsLogic.keepChoices
+	val early = RecordingsLogic.paddingChoices
+	val late = RecordingsLogic.paddingChoices
+	val items = arrayOf(
+		"Keep: " + (st.keepUpTo?.takeIf { it > 0 }?.let { "up to $it" } ?: "all"),
+		"Start early: " + RecordingsLogic.minutes(st.prePaddingSeconds),
+		"End late: " + RecordingsLogic.minutes(st.postPaddingSeconds),
+		"Stop this series recording",
+	)
+	AlertDialog.Builder(context)
+		.setTitle(st.name.orEmpty())
+		.setItems(items) { _, which ->
+			when (which) {
+				0 -> pick(context, "Keep how many?", keep.map { if (it == 0) "All" else "Up to $it" }) { onChange(st.copy(keepUpTo = keep[it])) }
+				1 -> pick(context, "Start early", early.map { RecordingsLogic.minutes(it) }) { onChange(st.copy(prePaddingSeconds = early[it])) }
+				2 -> pick(context, "End late", late.map { RecordingsLogic.minutes(it) }) { onChange(st.copy(postPaddingSeconds = late[it])) }
+				else -> confirm(context, "Stop recording ${st.name.orEmpty()}? Recordings already made stay.", "Stop series") { onChange(null) }
+			}
+		}
+		.setNegativeButton(android.R.string.cancel, null)
+		.show()
+}
+
+private fun pick(context: Context, title: String, labels: List<String>, onPick: (Int) -> Unit) {
+	AlertDialog.Builder(context)
+		.setTitle(title)
+		.setItems(labels.toTypedArray()) { _, which -> onPick(which) }
+		.setNegativeButton(android.R.string.cancel, null)
+		.show()
+}
+
 private fun confirm(context: Context, message: String, action: String, onYes: () -> Unit) {
 	AlertDialog.Builder(context)
 		.setMessage(message)
@@ -188,10 +221,22 @@ private fun RecordingsManagerScreen() {
 			if (d.series.isEmpty()) item(key = "no-series") { Note("No series recordings.") }
 			items(d.series, key = { "s-" + it.id }) { st ->
 				val keep = st.keepUpTo?.takeIf { it > 0 }?.let { "Keeps $it" } ?: "Keeps all"
-				ManagerRow(st.name.orEmpty(), listOfNotNull(st.channelName?.takeIf { st.recordAnyChannel != true }, if (st.recordAnyChannel == true) "Any channel" else null, keep).joinToString("  ·  "), if (canManage) "Cancel" else null, Modifier) {
+				val padding = RecordingsLogic.padding(st.prePaddingSeconds, st.postPaddingSeconds)
+				ManagerRow(st.name.orEmpty(), listOfNotNull(st.channelName?.takeIf { st.recordAnyChannel != true }, if (st.recordAnyChannel == true) "Any channel" else null, keep, padding).joinToString("  ·  "), if (canManage) "Change" else null, Modifier) {
 					val id = st.id ?: return@ManagerRow
-					if (canManage) confirm(context, "Stop recording ${st.name.orEmpty()}? Recordings already made stay.", "Stop series") {
-						scope.launch { withContext(Dispatchers.IO) { runCatching { api.liveTvApi.cancelSeriesTimer(id) } }; reload++ }
+					if (!canManage) return@ManagerRow
+					seriesMenu(context, st) { change ->
+						scope.launch {
+							withContext(Dispatchers.IO) {
+								runCatching {
+									when (change) {
+										null -> api.liveTvApi.cancelSeriesTimer(id)
+										else -> api.liveTvApi.updateSeriesTimer(id, change)
+									}
+								}.onFailure { Timber.w(it, "Series recording change") }
+							}
+							reload++
+						}
 					}
 				}
 			}

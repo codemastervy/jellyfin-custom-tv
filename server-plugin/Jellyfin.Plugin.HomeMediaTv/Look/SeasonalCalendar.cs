@@ -45,7 +45,11 @@ public record SeasonalCandidate(string Name, string? Overview, IReadOnlyList<str
 /// <summary>Which holiday is active, and what in the library matches it. Pure; unit-tested.</summary>
 public static class SeasonalCalendar
 {
-    /// <summary>Gets the built-in holidays. Diwali dates (Lakshmi Puja) are listed per year.</summary>
+    /// <summary>Keys of built-in holidays added after the first release; saved holiday lists get them once.</summary>
+    public static readonly string[] AddedLater = { "holi", "lunar-new-year", "eid" };
+
+    /// <summary>Gets the built-in holidays. Diwali (Lakshmi Puja), Holi, Lunar New Year and Eid al-Fitr
+    /// (Umm al-Qura; local dates can differ by a day) are listed per year.</summary>
     /// <returns>Holidays.</returns>
     public static List<SeasonalHoliday> BuiltIn() => new()
     {
@@ -54,6 +58,9 @@ public static class SeasonalCalendar
         new() { Key = "diwali", Title = "Diwali", Anchor = "2026-11-08,2027-10-29,2028-10-17,2029-11-05,2030-10-26,2031-11-14,2032-11-02,2033-10-22,2034-11-10,2035-10-30,2036-10-19", DaysBefore = 10, DaysAfter = 3, Tags = { "diwali", "deepavali" }, Keywords = { "diwali", "deepavali", "festival of lights" } },
         new() { Key = "valentines", Title = "Valentine's Day", Anchor = "02-14", DaysBefore = 7, Genres = { "Romance" }, Tags = { "valentine" }, Keywords = { "valentine" } },
         new() { Key = "easter", Title = "Easter", Anchor = "easter", DaysBefore = 7, DaysAfter = 1, Tags = { "easter" }, Keywords = { "easter", "bunny" } },
+        new() { Key = "holi", Title = "Holi", Anchor = "2026-03-03,2027-03-22,2028-03-11,2029-03-01,2030-03-20,2031-03-09,2032-03-27,2033-03-16,2034-03-05,2035-03-24,2036-03-12", DaysBefore = 7, DaysAfter = 2, Tags = { "holi" }, Keywords = { "holi", "festival of colours", "festival of colors" } },
+        new() { Key = "lunar-new-year", Title = "Lunar New Year", Anchor = "2026-02-17,2027-02-06,2028-01-26,2029-02-13,2030-02-03,2031-01-23,2032-02-11,2033-01-31,2034-02-19,2035-02-08,2036-01-28", DaysBefore = 7, DaysAfter = 7, Tags = { "lunar new year", "chinese new year" }, Keywords = { "lunar new year", "chinese new year", "spring festival" } },
+        new() { Key = "eid", Title = "Eid al-Fitr", Anchor = "2026-03-20,2027-03-09,2028-02-26,2029-02-14,2030-02-04,2031-01-24,2032-01-14,2033-01-02,2033-12-23,2034-12-12,2035-12-01,2036-11-19", DaysBefore = 3, DaysAfter = 3, Tags = { "eid", "ramadan" }, Keywords = { "eid", "ramadan" } },
     };
 
     /// <summary>The first enabled holiday whose window contains the date.</summary>

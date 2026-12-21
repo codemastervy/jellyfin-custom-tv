@@ -91,6 +91,12 @@ class PlayerLogicTests : FunSpec({
 		HomeMediaDualSubs.on(null, true) shouldBe false
 	}
 
+	test("second subtitle look") {
+		HomeMediaDualSubs.look("Large", "Yellow", "AboveFirst") shouldBe HomeMediaDualSubs.Look(28f, 0xFFFFEB3B.toInt(), top = false)
+		HomeMediaDualSubs.look("nope", "nope", "Top").sizeSp shouldBe 22f
+		HomeMediaDualSubs.look("Small", "White", "Top").top shouldBe true
+	}
+
 	test("player settings parse from the plugin's layout JSON, with defaults for missing keys") {
 		val s = HomeMediaJson.decodeFromString(PlayerSettings.serializer(), """{"cinemaMode":true,"segmentDefaults":{"Intro":"SKIP"},"stallRecovery":true}""")
 		s.cinemaMode shouldBe true

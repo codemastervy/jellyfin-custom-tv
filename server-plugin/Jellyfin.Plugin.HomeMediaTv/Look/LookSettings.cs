@@ -69,6 +69,14 @@ public class LookSettings
         NewPremiereDays = Math.Clamp(NewPremiereDays, 1, 365);
         NewEpisodeDays = Math.Clamp(NewEpisodeDays, 1, 365);
         Holidays ??= SeasonalCalendar.BuiltIn();
+        foreach (var added in SeasonalCalendar.BuiltIn().Where(h => SeasonalCalendar.AddedLater.Contains(h.Key)))
+        {
+            if (!Holidays.Any(h => h.Key == added.Key))
+            {
+                Holidays.Add(added);
+            }
+        }
+
         return this;
     }
 

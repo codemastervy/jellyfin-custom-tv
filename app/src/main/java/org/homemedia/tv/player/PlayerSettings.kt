@@ -14,4 +14,8 @@ data class PlayerSettings(
 	val cinemaPrerolls: Int = 1,
 	val cinemaTrailers: Int = 1,
 	val recordingsManager: Boolean = true,
+	val timeshift: Boolean = false,
+	val timeshiftMinutes: Int = 30,
+	val timeshiftCacheMb: Int = 1024,
+	val stallRecovery: Boolean = false,
 )

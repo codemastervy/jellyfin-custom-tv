@@ -89,6 +89,7 @@ class LiveTvPlayerHelper(
 	/** @return true if the key was handled here. */
 	fun onKey(event: KeyEvent, controlsVisible: Boolean, upstreamPanelVisible: Boolean): Boolean {
 		if (event.action != KeyEvent.ACTION_DOWN) return false
+		if (org.homemedia.tv.livetv.timeshift.LiveTvExtras.onKey(event)) return true
 		val action = LiveTvKeyMap.map(
 			event.keyCode,
 			event.repeatCount,

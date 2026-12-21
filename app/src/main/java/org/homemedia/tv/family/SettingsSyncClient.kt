@@ -4,7 +4,9 @@ import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import org.homemedia.tv.core.HomeMediaPreferences
 import org.homemedia.tv.plugin.HomeMediaJson
+import org.jellyfin.androidtv.preference.UserPreferences
 import org.jellyfin.preference.Preference
+import org.jellyfin.preference.store.PreferenceStore
 import org.koin.core.context.GlobalContext
 import timber.log.Timber
 
@@ -17,13 +19,16 @@ data class SyncPlan(
 )
 
 /**
- * Settings sync per user through the plugin (off by default). The Home Media TV settings listed in [registry] go
+ * Settings sync per user through the plugin (off by default). The settings listed in [registry] (Home Media TV's,
+ * plus upstream's subtitle look and skip actions) go
  * to the user's "all" profile (or "tv" when "Use a TV profile" is on); per key, the newest change wins. Admin
  * defaults fill keys nobody has set; admin pushes are applied once. Device-only state (Kids Mode, caches) never syncs.
  */
 object SettingsSyncClient {
-	/** Synced settings: key → (preference, default as text). */
-	val registry: Map<String, Pair<Preference<*>, String>> = listOf<Preference<*>>(
+	/** Where a synced setting lives: this app's own settings, or upstream's user settings (keys start with "up."). */
+	enum class Store { HOME_MEDIA, UPSTREAM }
+
+	private val homeMedia = listOf<Preference<*>>(
 		HomeMediaPreferences.startScreen, HomeMediaPreferences.numberEntryDelayMs, HomeMediaPreferences.directPlay,
 		HomeMediaPreferences.showCountryRowsOnHome, HomeMediaPreferences.slideshowEnabled, HomeMediaPreferences.autoUpdateCheck,
 		HomeMediaPreferences.mediaBarLayout, HomeMediaPreferences.mediaBarSource, HomeMediaPreferences.oled,
@@ -31,7 +36,20 @@ object SettingsSyncClient {
 		HomeMediaPreferences.ratingsOnTv, HomeMediaPreferences.chartRowsOnTv, HomeMediaPreferences.smartSearchOnTv,
 		HomeMediaPreferences.ratingScale, HomeMediaPreferences.skipButtonStyle, HomeMediaPreferences.cinemaMode,
 		HomeMediaPreferences.dualSubsOnTv, HomeMediaPreferences.recordingsManagerOnTv,
-	).associate { it.key to (it to it.defaultValue.toString()) }
+		HomeMediaPreferences.dualSubsSize, HomeMediaPreferences.dualSubsColour, HomeMediaPreferences.dualSubsPlace,
+	)
+
+	/** Upstream's subtitle look and skip actions. */
+	private val upstream = listOf<Preference<*>>(
+		UserPreferences.subtitlesTextSize, UserPreferences.subtitlesTextColor, UserPreferences.subtitlesBackgroundColor,
+		UserPreferences.subtitleTextStrokeColor, UserPreferences.subtitlesTextWeight, UserPreferences.subtitlesOffsetPosition,
+		UserPreferences.mediaSegmentActions,
+	)
+
+	/** Synced settings: key → (store, preference, default as text). */
+	val registry: Map<String, Triple<Store, Preference<*>, String>> =
+		homeMedia.associate { it.key to Triple(Store.HOME_MEDIA, it, it.defaultValue.toString()) } +
+			upstream.associate { "up." + it.key to Triple(Store.UPSTREAM, it, it.defaultValue.toString()) }
 
 	private fun view(reply: SettingsReply, useTv: Boolean): Map<String, SyncedValue> {
 		val all = reply.profiles["all"].orEmpty()
@@ -94,31 +112,43 @@ object SettingsSyncClient {
 	private val snapshotSerializer = MapSerializer(String.serializer(), SyncedValue.serializer())
 
 	@Suppress("UNCHECKED_CAST")
-	private fun read(prefs: HomeMediaPreferences, pref: Preference<*>): String = prefs[pref as Preference<Any>].toString()
+	private fun read(prefs: PreferenceStore<*, *>, pref: Preference<*>): String = prefs[pref as Preference<Any>].toString()
 
 	@Suppress("UNCHECKED_CAST")
-	private fun write(prefs: HomeMediaPreferences, pref: Preference<*>, value: String) {
+	private fun write(prefs: PreferenceStore<*, *>, pref: Preference<*>, value: String) {
 		when (pref.defaultValue) {
 			is Boolean -> prefs[pref as Preference<Boolean>] = value.toBooleanStrictOrNull() ?: return
 			is Int -> prefs[pref as Preference<Int>] = value.toIntOrNull() ?: return
 			is Long -> prefs[pref as Preference<Long>] = value.toLongOrNull() ?: return
+			is Float -> prefs[pref as Preference<Float>] = value.toFloatOrNull() ?: return
 			is String -> prefs[pref as Preference<String>] = value
 		}
 	}
+
+	/** True while a sync writes settings, so the change listener doesn't send them straight back. */
+	@Volatile var applying = false
+		private set
 
 	/** One sync with the server; quiet when it's off or the server can't be reached. */
 	suspend fun sync() {
 		if (Family.settings()?.settingsSync != true) return
 		val koin = GlobalContext.getOrNull() ?: return
 		val prefs = koin.get<HomeMediaPreferences>()
+		val user = koin.get<UserPreferences>()
+		fun store(s: Store): PreferenceStore<*, *> = if (s == Store.UPSTREAM) user else prefs
 		val plugin = Family.plugin() ?: return
 		val reply = plugin.get("Settings", SettingsReply.serializer()) ?: return
-		val local = registry.mapValues { (_, p) -> read(prefs, p.first) }
-		val defaults = registry.mapValues { it.value.second }
+		val local = registry.mapValues { (_, p) -> read(store(p.first), p.second) }
+		val defaults = registry.mapValues { it.value.third }
 		val snapshot = runCatching { HomeMediaJson.decodeFromString(snapshotSerializer, prefs[HomeMediaPreferences.syncSnapshot]) }.getOrDefault(emptyMap())
 		val useTv = prefs[HomeMediaPreferences.syncUseTvProfile]
 		val plan = plan(local, defaults, snapshot, reply, useTv, prefs[HomeMediaPreferences.syncPushVersion], System.currentTimeMillis())
-		for ((key, value) in plan.apply) registry[key]?.let { write(prefs, it.first, value) }
+		applying = true
+		try {
+			for ((key, value) in plan.apply) registry[key]?.let { write(store(it.first), it.second, value) }
+		} finally {
+			applying = false
+		}
 		if (plan.send.isNotEmpty()) {
 			val ok = plugin.post("Settings", SettingsBody.serializer(), SettingsBody(if (useTv) "tv" else "all", plan.send))
 			if (!ok) {
