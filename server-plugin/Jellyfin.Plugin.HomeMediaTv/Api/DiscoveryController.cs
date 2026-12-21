@@ -196,6 +196,7 @@ public class DiscoveryController : ControllerBase
     /// <param name="itemId">Item.</param>
     /// <returns>204.</returns>
     [HttpDelete("MyRatings/{itemId}")]
+    [HttpPost("MyRatings/{itemId}/Delete")]
     public ActionResult DeleteMyRating([FromRoute] Guid itemId)
     {
         if (CurrentUser is not { } u)
