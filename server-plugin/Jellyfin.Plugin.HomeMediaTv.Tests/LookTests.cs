@@ -50,8 +50,22 @@ public class LookTests
     [InlineData("2027-02-10", "valentines")]
     [InlineData("2027-03-25", "easter")]
     [InlineData("2027-06-01", null)]
+    [InlineData("2027-02-03", "lunar-new-year")]
+    [InlineData("2028-03-08", "holi")]
+    [InlineData("2027-03-08", "eid")]
+    [InlineData("2036-11-18", "eid")]
+    [InlineData("2033-12-22", "christmas")]
     public void Active_holiday(string date, string? key) =>
         Assert.Equal(key, SeasonalCalendar.Active(SeasonalCalendar.BuiltIn(), DateOnly.Parse(date, System.Globalization.CultureInfo.InvariantCulture))?.Key);
+
+    [Fact]
+    public void Saved_holiday_lists_get_the_new_built_ins_once()
+    {
+        var look = new LookSettings { Holidays = new() { new SeasonalHoliday { Key = "christmas", Title = "Christmas", Anchor = "12-25", Enabled = false } } }.Normalize();
+        Assert.Equal(new[] { "christmas", "holi", "lunar-new-year", "eid" }, look.Holidays!.Select(h => h.Key));
+        Assert.False(look.Holidays[0].Enabled);
+        Assert.Equal(4, look.Normalize().Holidays!.Count);
+    }
 
     [Fact]
     public void Window_crosses_new_year()
