@@ -1,5 +1,6 @@
 using Jellyfin.Plugin.HomeMediaTv.Discovery;
 using Jellyfin.Plugin.HomeMediaTv.Look;
+using Jellyfin.Plugin.HomeMediaTv.Player;
 
 namespace Jellyfin.Plugin.HomeMediaTv.Configuration;
 
@@ -147,6 +148,9 @@ public class TvLayout
     /// <summary>Gets or sets the Discovery switches (ratings, charts, calendar, Smart Search). No keys.</summary>
     public DiscoverySettings Discovery { get; set; } = new();
 
+    /// <summary>Gets or sets the Player and Live TV switches.</summary>
+    public PlayerSettings Player { get; set; } = new();
+
     /// <summary>Gets or sets a value indicating whether each TV may override settings.</summary>
     public bool AllowTvOverrides { get; set; } = true;
 
@@ -195,6 +199,7 @@ public class TvLayout
         Theme ??= new ThemeSettings();
         Look = (Look ?? new LookSettings()).Normalize();
         Discovery = (Discovery ?? new DiscoverySettings()).Normalize();
+        Player = (Player ?? new PlayerSettings()).Normalize();
         return this;
     }
 }
