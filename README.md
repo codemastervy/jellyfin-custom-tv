@@ -31,6 +31,8 @@ What it adds:
   dashboard, and settings that follow each user to their other TVs. See [docs/reports/phase-4.md](docs/reports/phase-4.md).
 - No analytics, tracking or crash reporting.
 
+What's still to come is in [docs/UPCOMING_FEATURES.md](docs/UPCOMING_FEATURES.md).
+
 The app works without the plugin. The plugin adds per-channel stream headers, the admin "TV app" page
 (row order, countries, start screen, fast-start settings, screensaver, theme), Recent synced across TVs, and a
 status table of the TVs that are on.
