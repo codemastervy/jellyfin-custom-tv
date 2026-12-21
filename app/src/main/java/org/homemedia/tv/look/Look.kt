@@ -97,6 +97,13 @@ object NewLabel {
 object Oled {
 	private val BLACK = 0xFF000000
 
+	/** Upstream hook (LiveTvGuideFragment): the older guide screen's panels go true black too when OLED is on. */
+	@JvmStatic
+	fun guide(vararg panels: android.view.View?) {
+		if (!EffectiveLook.current().oled) return
+		for (panel in panels) panel?.setBackgroundColor(android.graphics.Color.BLACK)
+	}
+
 	fun apply(t: ThemeTokens): ThemeTokens {
 		val colors = t.colors.toMutableMap()
 		for (k in listOf("bg1", "bg2", "bg3")) colors[k] = BLACK
