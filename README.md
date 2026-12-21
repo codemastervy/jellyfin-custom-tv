@@ -20,6 +20,10 @@ What it adds:
   top channels warm, and falls back to the normal Jellyfin path within 8 s if anything goes wrong. See
   [FASTSTART.md](FASTSTART.md).
 - A featured slideshow on Home, a screensaver with a New Zealand clock, and in-app updates.
+- **Ratings and discovery (with the plugin):** IMDb, Rotten Tomatoes, Metacritic and TMDB ratings on the details
+  screens, your own ratings, a Top rated screen, chart rows (trending, popular, IMDb Top), a calendar of upcoming
+  Radarr and Sonarr releases, Smart Search for plain sentences, and optional Seerr requests. The plugin holds every
+  key and makes every outside call; the TV never does. See [docs/reports/phase-2.md](docs/reports/phase-2.md).
 - No analytics, tracking or crash reporting.
 
 The app works without the plugin. The plugin adds per-channel stream headers, the admin "TV app" page
@@ -142,6 +146,10 @@ steps. [CUSTOMIZATIONS.md](CUSTOMIZATIONS.md) lists every upstream file we chang
 ## Credits and licence
 
 Based on [Jellyfin for Android TV](https://github.com/jellyfin/jellyfin-androidtv) by the Jellyfin contributors.
+
+Feature ideas from [Moonfin](https://github.com/Moonfin-Client) (no Moonfin code is used; everything here is written
+fresh) and the media bar concept from MakD's Jellyfin Media Bar. Ratings come from [MDBList](https://mdblist.com) and
+[TMDB](https://www.themoviedb.org); this product uses the TMDB API but is not endorsed or certified by TMDB.
 Jellyfin and its logo belong to the Jellyfin project; this app is not made, checked or supported by them.
 
 Licensed under the GNU General Public License v2.0, like upstream (see [LICENSE](LICENSE)). The Inter font is
