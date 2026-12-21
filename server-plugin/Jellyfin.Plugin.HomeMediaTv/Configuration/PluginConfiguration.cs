@@ -27,4 +27,7 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>Gets or sets the keys and addresses for MDBList, TMDB, Radarr, Sonarr and Seerr (admin only).</summary>
     public ServiceSettings Services { get; set; } = new();
+
+    /// <summary>Gets or sets the Cinema Mode pre-roll folder on the server (read only; admin only, never sent to the TV).</summary>
+    public string CinemaFolder { get; set; } = string.Empty;
 }

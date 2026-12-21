@@ -97,6 +97,23 @@
     </div>
 
     <div class="verticalSection">
+        <h3 class="sectionTitle">Player and Live TV</h3>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btPlDual"><span>Second subtitle track (text subtitles only)</span></label>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btPlSeg"><span>Skip extras: "Skip after 3 s", button styles, and "Next episode" on credits</span></label>
+        <div class="selectContainer"><select is="emby-select" id="btPlSkipStyle" label="Skip button style"><option value="Pill">Small pill, bottom right</option><option value="Large">Large, centred</option><option value="Text">Text only</option></select></div>
+        <div class="selectContainer"><select is="emby-select" class="bt-seg" data-t="Intro" label="Intro: default on TVs that haven't chosen"><option value="">(TV decides)</option><option value="NOTHING">Do nothing</option><option value="SKIP">Skip</option><option value="ASK_TO_SKIP">Ask to skip</option><option value="SKIP_AFTER_COUNTDOWN">Skip after 3 s</option></select></div>
+        <div class="selectContainer"><select is="emby-select" class="bt-seg" data-t="Outro" label="Outro: default on TVs that haven't chosen"><option value="">(TV decides)</option><option value="NOTHING">Do nothing</option><option value="SKIP">Skip</option><option value="ASK_TO_SKIP">Ask to skip</option><option value="SKIP_AFTER_COUNTDOWN">Skip after 3 s</option></select></div>
+        <div class="selectContainer"><select is="emby-select" class="bt-seg" data-t="Preview" label="Preview: default on TVs that haven't chosen"><option value="">(TV decides)</option><option value="NOTHING">Do nothing</option><option value="SKIP">Skip</option><option value="ASK_TO_SKIP">Ask to skip</option><option value="SKIP_AFTER_COUNTDOWN">Skip after 3 s</option></select></div>
+        <div class="selectContainer"><select is="emby-select" class="bt-seg" data-t="Recap" label="Recap: default on TVs that haven't chosen"><option value="">(TV decides)</option><option value="NOTHING">Do nothing</option><option value="SKIP">Skip</option><option value="ASK_TO_SKIP">Ask to skip</option><option value="SKIP_AFTER_COUNTDOWN">Skip after 3 s</option></select></div>
+        <div class="selectContainer"><select is="emby-select" class="bt-seg" data-t="Commercial" label="Commercial: default on TVs that haven't chosen"><option value="">(TV decides)</option><option value="NOTHING">Do nothing</option><option value="SKIP">Skip</option><option value="ASK_TO_SKIP">Ask to skip</option><option value="SKIP_AFTER_COUNTDOWN">Skip after 3 s</option></select></div>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btPlCinema"><span>Cinema Mode: pre-rolls and trailers before a movie (experimental)</span></label>
+        <div class="inputContainer"><input is="emby-input" type="text" id="btPlCinemaFolder" label="Pre-roll folder on the server (read only; mp4, mkv, ts, m4v)"></div>
+        <div class="inputContainer"><input is="emby-input" type="number" id="btPlPrerolls" min="0" max="3" label="Pre-rolls before a movie"></div>
+        <div class="inputContainer"><input is="emby-input" type="number" id="btPlTrailers" min="0" max="3" label="Trailers of unwatched movies before a movie"></div>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btPlRecordings"><span>Recordings manager on the TV</span></label>
+    </div>
+
+    <div class="verticalSection">
         <h3 class="sectionTitle">Ratings and discovery</h3>
         <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btDcRatings"><span>MDBList and TMDB ratings on detail screens and as sort options (needs a key below)</span></label>
         <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btDcPersonal"><span>Personal ratings (each user rates titles on the TV)</span></label>
@@ -328,6 +345,16 @@
             $('btLkOled').checked = lk.OledAvailable !== false;
             $('btLkOledDefault').checked = !!lk.OledDefault;
             $('btLkTrailer').checked = !!lk.TrailerPreview;
+            var pl = l.Player || {};
+            $('btPlDual').checked = pl.DualSubtitles !== false;
+            $('btPlSeg').checked = pl.SegmentExtras !== false;
+            $('btPlSkipStyle').value = pl.SkipButtonStyle || 'Pill';
+            page.querySelectorAll('.bt-seg').forEach(function (el) { el.value = (pl.SegmentDefaults || {})[el.dataset.t] || ''; });
+            $('btPlCinema').checked = !!pl.CinemaMode;
+            $('btPlCinemaFolder').value = c.CinemaFolder || '';
+            $('btPlPrerolls').value = pl.CinemaPrerolls == null ? 1 : pl.CinemaPrerolls;
+            $('btPlTrailers').value = pl.CinemaTrailers == null ? 1 : pl.CinemaTrailers;
+            $('btPlRecordings').checked = pl.RecordingsManager !== false;
             var dc = l.Discovery || {};
             $('btDcRatings').checked = dc.Ratings !== false;
             $('btDcPersonal').checked = dc.PersonalRatings !== false;
@@ -435,6 +462,17 @@
         l.Look.OledAvailable = $('btLkOled').checked;
         l.Look.OledDefault = $('btLkOledDefault').checked;
         l.Look.TrailerPreview = $('btLkTrailer').checked;
+        l.Player = l.Player || {};
+        l.Player.DualSubtitles = $('btPlDual').checked;
+        l.Player.SegmentExtras = $('btPlSeg').checked;
+        l.Player.SkipButtonStyle = $('btPlSkipStyle').value;
+        l.Player.SegmentDefaults = {};
+        page.querySelectorAll('.bt-seg').forEach(function (el) { if (el.value) l.Player.SegmentDefaults[el.dataset.t] = el.value; });
+        l.Player.CinemaMode = $('btPlCinema').checked;
+        config.CinemaFolder = $('btPlCinemaFolder').value.trim();
+        l.Player.CinemaPrerolls = num('btPlPrerolls', 1);
+        l.Player.CinemaTrailers = num('btPlTrailers', 1);
+        l.Player.RecordingsManager = $('btPlRecordings').checked;
         l.Discovery = l.Discovery || {};
         l.Discovery.Ratings = $('btDcRatings').checked;
         l.Discovery.PersonalRatings = $('btDcPersonal').checked;

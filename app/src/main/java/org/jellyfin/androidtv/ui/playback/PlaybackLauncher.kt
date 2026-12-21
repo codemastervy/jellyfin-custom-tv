@@ -63,7 +63,10 @@ class PlaybackLauncher(
 				val destination = Destinations.videoPlayerNew(position)
 				navigationRepository.navigate(destination, replace)
 			} else {
-				val destination = Destinations.videoPlayer(position)
+				// HomeMedia: Cinema Mode pre-rolls play first, then open the player
+				val prerolls = org.homemedia.tv.player.HomeMediaCinema.takePrerolls()
+				val destination = if (prerolls.isNotEmpty()) org.homemedia.tv.player.CinemaPrerollFragment.destination(prerolls, position)
+				else Destinations.videoPlayer(position)
 				navigationRepository.navigate(destination, replace)
 			}
 		}

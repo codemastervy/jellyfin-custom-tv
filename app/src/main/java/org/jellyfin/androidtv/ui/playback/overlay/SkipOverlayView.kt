@@ -16,7 +16,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -77,6 +79,26 @@ class SkipOverlayView @JvmOverloads constructor(
 	private val _currentPosition = MutableStateFlow(Duration.ZERO)
 	private val _targetPosition = MutableStateFlow<Duration?>(null)
 	private val _skipUiEnabled = MutableStateFlow(true)
+	// HomeMedia: skip extras
+	private val _countdown = MutableStateFlow(false)
+	private val _nextEpisode = MutableStateFlow(false)
+
+	/** Skip by itself after a short countdown (Back cancels). */
+	var countdown: Boolean
+		get() = _countdown.value
+		set(value) {
+			_countdown.value = value
+		}
+
+	/** The button reads "Next episode" and OK plays it. */
+	var nextEpisode: Boolean
+		get() = _nextEpisode.value
+		set(value) {
+			_nextEpisode.value = value
+		}
+
+	/** Called when the countdown ends. */
+	var onAutoSkip: Runnable? = null
 
 	var currentPosition: Duration
 		get() = _currentPosition.value
@@ -127,12 +149,43 @@ class SkipOverlayView @JvmOverloads constructor(
 			derivedStateOf { visible }
 		}
 
+		val countdown by _countdown.collectAsState()
+		val nextEpisode by _nextEpisode.collectAsState()
+		var countdownLeft by remember(targetPosition) { mutableStateOf<Int?>(null) }
+
 		// Auto hide
 		LaunchedEffect(skipUiEnabled, targetPosition) {
 			delay(MediaSegmentRepository.AskToSkipAutoHideDuration)
 			_targetPosition.value = null
 		}
 
-		SkipOverlayComposable(visible)
+		// HomeMedia: countdown, then skip by itself (Back clears the target and so cancels it)
+		LaunchedEffect(targetPosition, countdown) {
+			if (!countdown || targetPosition == null) {
+				countdownLeft = null
+				return@LaunchedEffect
+			}
+			for (left in org.homemedia.tv.player.HomeMediaSegments.COUNTDOWN_SECONDS downTo 1) {
+				// the controls or a menu opened, or the segment ended: no skip
+				if (!this@SkipOverlayView.visible) {
+					countdownLeft = null
+					return@LaunchedEffect
+				}
+				countdownLeft = left
+				delay(1000)
+			}
+			countdownLeft = null
+			if (this@SkipOverlayView.visible) onAutoSkip?.run()
+		}
+
+		if (org.homemedia.tv.player.HomeMediaSegments.extrasOn()) {
+			org.homemedia.tv.player.HomeMediaSkipButton(
+				visible = visible,
+				style = org.homemedia.tv.player.HomeMediaSegments.style(),
+				label = org.homemedia.tv.player.HomeMediaSegments.label(nextEpisode, countdownLeft),
+			)
+		} else {
+			SkipOverlayComposable(visible)
+		}
 	}
 }

@@ -177,6 +177,7 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = VlcPlayerInterfaceBinding.inflate(inflater, container, false);
+        binding.skipOverlay.setOnAutoSkip(this::homemediaSkipNow); // HomeMedia: skip countdown
         binding.textClock.setVideoPlayer(true);
 
         // inject the RowsSupportFragment in the popup container
@@ -240,6 +241,7 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
 
         if (homemediaLive != null) homemediaLive.destroy();
         homemediaLive = null;
+        org.homemedia.tv.player.HomeMediaDualSubs.clear(); // HomeMedia
         binding = null;
         // To fix race condition in hide timer
         mIsVisible = false;
@@ -506,9 +508,7 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
 
                     // Hide with seek
                     if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER) {
-                        playbackControllerContainer.getValue().getPlaybackController().seek(binding.skipOverlay.getTargetPositionMs(), true);
-                        leanbackOverlayFragment.setShouldShowOverlay(false);
-                        if (binding != null) clearSkipOverlay();
+                        homemediaSkipNow(); // HomeMedia: seek, or "Next episode" on credits
                         return true;
                     }
                 }
@@ -1294,6 +1294,20 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
 
     public void clearSkipOverlay() {
         binding.skipOverlay.setTargetPositionMs(null);
+    }
+
+    // HomeMedia: OK on the skip button, or the end of its countdown
+    private void homemediaSkipNow() {
+        if (binding == null) return;
+        PlaybackController playbackController = playbackControllerContainer.getValue().getPlaybackController();
+        if (binding.skipOverlay.getNextEpisode() && playbackController.hasNextItem()) {
+            playbackController.next();
+        } else {
+            Long target = binding.skipOverlay.getTargetPositionMs();
+            if (target != null) playbackController.seek(target, true);
+        }
+        leanbackOverlayFragment.setShouldShowOverlay(false);
+        if (binding != null) clearSkipOverlay();
     }
 
     private void prepareChapterAdapter() {

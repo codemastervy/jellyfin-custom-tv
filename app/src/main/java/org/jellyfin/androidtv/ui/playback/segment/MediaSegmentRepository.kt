@@ -83,6 +83,9 @@ class MediaSegmentRepositoryImpl(
 		// Always return no action for unsupported types
 		if (!MediaSegmentRepository.SupportedTypes.contains(type)) return MediaSegmentAction.NOTHING
 
+		// HomeMedia: the dashboard's default applies until this TV changes its skip settings
+		val chosen = userPreferences[UserPreferences.mediaSegmentActions] != UserPreferences.mediaSegmentActions.defaultValue
+		if (!chosen) org.homemedia.tv.player.HomeMediaSegments.adminDefault(type)?.let { return it }
 		return mediaTypeActions.getOrDefault(type, MediaSegmentAction.NOTHING)
 	}
 
@@ -95,11 +98,11 @@ class MediaSegmentRepositoryImpl(
 	}
 
 	override fun getMediaSegmentAction(segment: MediaSegmentDto): MediaSegmentAction {
-		val action = getDefaultSegmentTypeAction(segment.type)
+		val action = org.homemedia.tv.player.HomeMediaSegments.effective(getDefaultSegmentTypeAction(segment.type)) // HomeMedia
 		// Skip the skip action if timespan is too short
 		if (action == MediaSegmentAction.SKIP && segment.duration < MediaSegmentRepository.SkipMinDuration) return MediaSegmentAction.NOTHING
 		// Skip the ask to skip action if timespan is too short
-		if (action == MediaSegmentAction.ASK_TO_SKIP && segment.duration < MediaSegmentRepository.AskToSkipMinDuration) return MediaSegmentAction.NOTHING
+		if ((action == MediaSegmentAction.ASK_TO_SKIP || action == MediaSegmentAction.SKIP_AFTER_COUNTDOWN) && segment.duration < MediaSegmentRepository.AskToSkipMinDuration) return MediaSegmentAction.NOTHING
 		return action
 	}
 

@@ -68,7 +68,7 @@ Command to check this list is complete:
 |---|---|---|
 | `ui/home/HomeFragment.kt` | `FeaturedSlideshow()` under the top bar, shown while the first row (or the slideshow) has focus | Featured slideshow; the rows get the full screen further down |
 | `ui/home/HomeFragmentViewsRow.kt` | "My media" uses `LibraryTiles.presenterOrNull()` (with the item position) while the HomeMedia theme is active | Library tiles take the web theme's My Media gradients and icons |
-| `ui/home/HomeFragmentLiveTVRow.kt` | Uses `HomeLiveTvButtons.adapterOrNull()` while the HomeMedia theme is active | Home's Live TV row shows the web's pills (Programs, Guide, Channels, Recordings, Schedule, Series) |
+| `ui/home/HomeFragmentLiveTVRow.kt` | Uses `HomeLiveTvButtons.adapterOrNull()` while the HomeMedia theme is active | Home's Live TV row shows the web's pills (Programs, Guide, Channels, Recordings, Manage when the recordings manager is on, Schedule, Series) |
 | `ui/presentation/CardPresenter.kt` | Card content wrapped in a `Box` with `CardLabels(item.baseItem)` top-right | Poster labels (NEW, 4K, DV, HDR, Atmos) |
 | `ui/navigation/Destinations.kt` | `itemDetails` asks `DetailStyles.destinationOrNull` first (Spotlight / Quick Look), upstream details otherwise | Detail screen styles |
 | `ui/home/HomeRowsFragment.kt` | `SetupWizard.maybeShow()`, `HomeRowStyles.install(…)` (per-row card styles), `SeasonalHomeRow.attach(…)` and `ChartHomeRows.attach(…)` (chart rows) after the upstream rows; `ChartHomeRows.onItemClicked` in the click listeners (cards of titles not in the library); attaches recent/favourite channel rows (top) and country rows (bottom); `onViewCreated` → `HomeMediaHomeRows.setUp(grid)` (room for the first row title, selected-row tracking); when the channel rows arrive, a selection they pushed down goes back to the top row; `HomeLiveTvButtons.onClick` handles the Programs and Channels pills first | Faster channel access from Home |
@@ -81,6 +81,15 @@ Command to check this list is complete:
 | `ui/playback/VideoQueueManager.kt` | Disc stream fields (`setDiscStreams`, reset with every new queue) | The audio/subtitle tracks a disc menu chose |
 | `ui/playback/PlaybackController.java` | Disc audio/subtitle indexes win in `buildExoPlayerOptions`, `startItem` and `setDefaultAudioIndex`; `refreshCurrentPosition` and `stop()` tell `DvdMenuPlayback` the position | Disc menu tracks; the server's libdvdnav follows the real movie position |
 | `ui/playback/CustomPlaybackOverlayFragment.java` | `DvdMenuPlayback.hookKey` gets keys first (Menu/Guide/long-press Back → disc menu, only while a disc title plays); `onResume`/`onPause` attach the player's close action | Back to the disc menu from the movie; the disc can end a title by itself |
+| `ui/playback/segment/MediaSegmentAction.kt` | New `SKIP_AFTER_COUNTDOWN` action ("Skip after 3 seconds") | Segment skipping extras (Phase 3) |
+| `ui/playback/segment/MediaSegmentRepository.kt` | The dashboard's segment defaults apply until this TV changes its skip settings; `HomeMediaSegments.effective(…)` turns the countdown into "Ask to skip" when the extras are off; the countdown keeps the 3 s minimum | Admin defaults for skipping |
+| `ui/playback/PlaybackControllerHelper.kt` | `SKIP_AFTER_COUNTDOWN` shows the skip button with a countdown; credits offer "Next episode" when there is one | Segment skipping extras |
+| `ui/playback/CustomPlaybackOverlayFragmentHelper.kt` | `askToSkip(…)` passes the countdown and "Next episode" flags to the skip overlay | Segment skipping extras |
+| `ui/playback/overlay/SkipOverlayView.kt` | Countdown that skips by itself (Back cancels); draws `HomeMediaSkipButton` in the chosen style when the extras are on, upstream's button otherwise | Skip button styles |
+| `ui/playback/CustomPlaybackOverlayFragment.java` | OK on the skip button and the end of the countdown call `homemediaSkipNow()` (seek, or play the next episode); `onDestroyView` clears the second subtitle | Segment skipping extras, two subtitle tracks |
+| `ui/playback/overlay/action/ClosedCaptionsAction.kt` | "Second subtitle…" at the end of the subtitle menu when it's on; it opens `HomeMediaDualSubs.showMenu(…)` | Two subtitle tracks (Phase 3) |
+| `util/sdk/SdkPlaybackHelper.kt` | When Cinema Mode is on, `HomeMediaCinema.intros(…)` replaces the server's intros | Cinema Mode |
+| `ui/playback/PlaybackLauncher.kt` | When Cinema Mode has pre-rolls, `CinemaPrerollFragment` plays them first, then opens the player | Cinema Mode |
 
 ## CI
 
