@@ -109,8 +109,10 @@ fun HomeMediaTopBar(selected: String) {
 	val discovery = koinInject<org.homemedia.tv.discovery.DiscoveryClient>()
 	val features by discovery.features.collectAsState()
 	androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { discovery.refresh() } }
-	val pills = remember(views, features) {
-		topBarPills(views, context.getString(R.string.homemedia_favorites_tab), context.getString(R.string.homemedia_live_tv_tab), features)
+	val favoritesLabel = stringResource(R.string.homemedia_favorites_tab)
+	val liveTvLabel = stringResource(R.string.homemedia_live_tv_tab)
+	val pills = remember(views, features, favoritesLabel, liveTvLabel) {
+		topBarPills(views, favoritesLabel, liveTvLabel, features)
 	}
 	Row(
 		modifier = Modifier

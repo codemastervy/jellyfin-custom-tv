@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -84,7 +85,7 @@ private fun RatedScreen() {
 	val navigation = koinInject<NavigationRepository>()
 	var features by remember { mutableStateOf<FeaturesInfo?>(null) }
 	var sort by remember { mutableStateOf("") }
-	var min by remember { mutableStateOf(0) }
+	var min by remember { mutableIntStateOf(0) }
 	var type by remember { mutableStateOf<String?>(null) }
 	var items by remember { mutableStateOf<List<BaseItemDto>?>(null) }
 	LaunchedEffect(Unit) {
