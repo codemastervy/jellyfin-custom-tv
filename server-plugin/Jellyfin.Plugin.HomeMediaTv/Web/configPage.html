@@ -110,7 +110,6 @@
         <div class="inputContainer"><input is="emby-input" type="text" id="btPlCinemaFolder" label="Pre-roll folder on the server (read only; mp4, mkv, ts, m4v)"></div>
         <div class="inputContainer"><input is="emby-input" type="number" id="btPlPrerolls" min="0" max="3" label="Pre-rolls before a movie"></div>
         <div class="inputContainer"><input is="emby-input" type="number" id="btPlTrailers" min="0" max="3" label="Trailers of unwatched movies before a movie"></div>
-        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btPlStall"><span>Restart a stalled live channel automatically (experimental)</span></label>
         <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btPlRecordings"><span>Recordings manager on the TV</span></label>
     </div>
 
@@ -355,7 +354,6 @@
             $('btPlCinemaFolder').value = c.CinemaFolder || '';
             $('btPlPrerolls').value = pl.CinemaPrerolls == null ? 1 : pl.CinemaPrerolls;
             $('btPlTrailers').value = pl.CinemaTrailers == null ? 1 : pl.CinemaTrailers;
-            $('btPlStall').checked = !!pl.StallRecovery;
             $('btPlRecordings').checked = pl.RecordingsManager !== false;
             var dc = l.Discovery || {};
             $('btDcRatings').checked = dc.Ratings !== false;
@@ -474,7 +472,6 @@
         config.CinemaFolder = $('btPlCinemaFolder').value.trim();
         l.Player.CinemaPrerolls = num('btPlPrerolls', 1);
         l.Player.CinemaTrailers = num('btPlTrailers', 1);
-        l.Player.StallRecovery = $('btPlStall').checked;
         l.Player.RecordingsManager = $('btPlRecordings').checked;
         l.Discovery = l.Discovery || {};
         l.Discovery.Ratings = $('btDcRatings').checked;

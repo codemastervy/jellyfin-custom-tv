@@ -41,6 +41,7 @@ class HomeMediaLiveTv(private val fragment: Fragment) : KoinComponent {
 			add(PillItem("guide", fragment.getString(R.string.homemedia_live_guide), R.drawable.ic_guide))
 			add(PillItem("channels", fragment.getString(R.string.homemedia_live_channels), R.drawable.ic_grid))
 			add(PillItem("recordings", fragment.getString(R.string.homemedia_live_recordings), R.drawable.ic_record))
+			if (RecordingsManagerFragment.on()) add(PillItem("manage", fragment.getString(R.string.homemedia_live_manage), R.drawable.ic_settings))
 			// all six for every user, like the web (Schedule and Series only list recordings)
 			add(PillItem("schedule", fragment.getString(R.string.homemedia_live_schedule), R.drawable.ic_calendar))
 			add(PillItem("series", fragment.getString(R.string.homemedia_live_series), R.drawable.ic_record_series))
@@ -55,6 +56,7 @@ class HomeMediaLiveTv(private val fragment: Fragment) : KoinComponent {
 						"guide" -> navigationRepository.navigate(Destinations.liveTvGuide)
 						"channels" -> navigationRepository.navigate(ChannelGridFragment.all())
 						"recordings" -> navigationRepository.navigate(Destinations.liveTvRecordings)
+						"manage" -> navigationRepository.navigate(RecordingsManagerFragment.destination())
 						"schedule" -> navigationRepository.navigate(Destinations.liveTvSchedule)
 						"series" -> navigationRepository.navigate(Destinations.liveTvSeriesRecordings)
 					}

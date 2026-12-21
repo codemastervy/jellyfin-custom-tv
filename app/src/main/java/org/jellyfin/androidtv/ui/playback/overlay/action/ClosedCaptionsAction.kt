@@ -53,12 +53,14 @@ class ClosedCaptionsAction(
 				}
 
 				setGroupCheckable(0, true, false)
+				if (org.homemedia.tv.player.HomeMediaDualSubs.on()) add(1, org.homemedia.tv.player.HomeMediaDualSubs.MENU_ID, order, context.getString(R.string.homemedia_dual_subs)) // HomeMedia
 			}
 			setOnDismissListener {
 				videoPlayerAdapter.leanbackOverlayFragment.setFading(true)
 				popup = null
 			}
 			setOnMenuItemClickListener { item ->
+				if (item.itemId == org.homemedia.tv.player.HomeMediaDualSubs.MENU_ID) { org.homemedia.tv.player.HomeMediaDualSubs.showMenu(context, view, playbackController); return@setOnMenuItemClickListener true } // HomeMedia
 				playbackController.setSubtitleIndex(item.itemId)
 				true
 			}

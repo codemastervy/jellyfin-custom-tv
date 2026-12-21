@@ -51,6 +51,9 @@ class HomeMediaPreferences(context: Context) : SharedPreferenceStore(
 		val skipButtonStyle = stringPreference("skip_button_style", "")
 		/** "" = follow the dashboard, "off" = never on this TV. */
 		val cinemaMode = stringPreference("cinema_mode", "")
+		/** Player and Live TV: this TV's own switches (the dashboard switch must be on too). */
+		val dualSubsOnTv = booleanPreference("dual_subs_on_tv", true)
+		val recordingsManagerOnTv = booleanPreference("recordings_manager_on_tv", true)
 
 		// Internal state
 		val themeFetchedAt = longPreference("theme_fetched_at", 0)

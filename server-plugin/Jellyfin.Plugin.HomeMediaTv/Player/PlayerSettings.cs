@@ -30,9 +30,6 @@ public class PlayerSettings
     /// <summary>Gets or sets how many trailers from the library play (0–3).</summary>
     public int CinemaTrailers { get; set; } = 1;
 
-    /// <summary>Gets or sets a value indicating whether a stalled live channel is restarted automatically.</summary>
-    public bool StallRecovery { get; set; }
-
     /// <summary>Gets or sets a value indicating whether the recordings manager is shown.</summary>
     public bool RecordingsManager { get; set; } = true;
 

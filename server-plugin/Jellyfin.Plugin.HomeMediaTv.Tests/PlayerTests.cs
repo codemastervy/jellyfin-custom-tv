@@ -26,7 +26,6 @@ public class PlayerTests
         Assert.True(s.SegmentExtras);
         Assert.True(s.RecordingsManager);
         Assert.False(s.CinemaMode);
-        Assert.False(s.StallRecovery);
         Assert.Equal("Pill", s.SkipButtonStyle);
     }
 

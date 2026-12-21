@@ -315,6 +315,52 @@ fun HomeMediaSettingsScreen() {
 			)
 		}
 
+		item { ListSection(headingContent = { Text("Player and Live TV") }) }
+
+		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.skipButtonStyle)
+			val styles = listOf("") + org.homemedia.tv.player.SkipStyle.entries.map { it.name }
+			ListButton(
+				headingContent = { Text("Skip button style") },
+				captionContent = { Text(org.homemedia.tv.player.SkipStyle.entries.firstOrNull { it.name == value }?.label ?: "Server default") },
+				onClick = { value = c.next(styles, value) },
+				modifier = Modifier.focusKey("homemedia_skip_style"),
+			)
+		}
+
+		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.dualSubsOnTv)
+			ListButton(
+				headingContent = { Text("Second subtitle") },
+				captionContent = { Text("Adds \"Second subtitle…\" to the subtitle button, when the server has it on") },
+				trailingContent = { Checkbox(checked = value) },
+				onClick = { value = !value },
+				modifier = Modifier.focusKey("homemedia_dual_subs"),
+			)
+		}
+
+		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.cinemaMode)
+			ListButton(
+				headingContent = { Text("Cinema Mode") },
+				captionContent = { Text("Pre-rolls and trailers before a movie, when the server has it on") },
+				trailingContent = { Checkbox(checked = value != "off") },
+				onClick = { value = if (value == "off") "" else "off" },
+				modifier = Modifier.focusKey("homemedia_cinema"),
+			)
+		}
+
+		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.recordingsManagerOnTv)
+			ListButton(
+				headingContent = { Text("Manage recordings") },
+				captionContent = { Text("A Manage button next to Recordings in Live TV, when the server has it on") },
+				trailingContent = { Checkbox(checked = value) },
+				onClick = { value = !value },
+				modifier = Modifier.focusKey("homemedia_rec_manager"),
+			)
+		}
+
 		item {
 			ListSection(headingContent = { Text("Updates") })
 		}

@@ -83,8 +83,10 @@ class MediaSegmentRepositoryImpl(
 		// Always return no action for unsupported types
 		if (!MediaSegmentRepository.SupportedTypes.contains(type)) return MediaSegmentAction.NOTHING
 
-		// HomeMedia: the dashboard's default applies until this TV picks its own
-		return mediaTypeActions[type] ?: org.homemedia.tv.player.HomeMediaSegments.adminDefault(type) ?: MediaSegmentAction.NOTHING
+		// HomeMedia: the dashboard's default applies until this TV changes its skip settings
+		val chosen = userPreferences[UserPreferences.mediaSegmentActions] != UserPreferences.mediaSegmentActions.defaultValue
+		if (!chosen) org.homemedia.tv.player.HomeMediaSegments.adminDefault(type)?.let { return it }
+		return mediaTypeActions.getOrDefault(type, MediaSegmentAction.NOTHING)
 	}
 
 	override fun setDefaultSegmentTypeAction(type: MediaSegmentType, action: MediaSegmentAction) {

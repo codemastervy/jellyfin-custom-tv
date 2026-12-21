@@ -241,6 +241,7 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
 
         if (homemediaLive != null) homemediaLive.destroy();
         homemediaLive = null;
+        org.homemedia.tv.player.HomeMediaDualSubs.clear(); // HomeMedia
         binding = null;
         // To fix race condition in hide timer
         mIsVisible = false;

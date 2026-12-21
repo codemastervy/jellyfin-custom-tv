@@ -13,6 +13,5 @@ data class PlayerSettings(
 	val cinemaMode: Boolean = false,
 	val cinemaPrerolls: Int = 1,
 	val cinemaTrailers: Int = 1,
-	val stallRecovery: Boolean = false,
 	val recordingsManager: Boolean = true,
 )

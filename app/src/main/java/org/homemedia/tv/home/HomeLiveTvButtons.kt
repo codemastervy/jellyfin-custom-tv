@@ -40,13 +40,15 @@ import org.koin.core.context.GlobalContext
 object HomeLiveTvButtons {
 	const val PROGRAMS = 9001
 	const val CHANNELS = 9002
+	const val MANAGE = 9003
 
-	/** All six, for every user, like the web (Schedule and Series only list recordings). */
-	fun ids(): List<Int> = listOf(
+	/** All six, for every user, like the web (Schedule and Series only list recordings), plus Manage when it's on. */
+	fun ids(manage: Boolean = false): List<Int> = listOfNotNull(
 		PROGRAMS,
 		LiveTvOption.LIVE_TV_GUIDE_OPTION_ID,
 		CHANNELS,
 		LiveTvOption.LIVE_TV_RECORDINGS_OPTION_ID,
+		MANAGE.takeIf { manage },
 		LiveTvOption.LIVE_TV_SCHEDULE_OPTION_ID,
 		LiveTvOption.LIVE_TV_SERIES_OPTION_ID,
 	)
@@ -56,6 +58,7 @@ object HomeLiveTvButtons {
 		LiveTvOption.LIVE_TV_GUIDE_OPTION_ID -> GridButton(id, context.getString(R.string.homemedia_live_guide), R.drawable.ic_guide)
 		CHANNELS -> GridButton(id, context.getString(R.string.homemedia_live_channels), R.drawable.ic_grid)
 		LiveTvOption.LIVE_TV_RECORDINGS_OPTION_ID -> GridButton(id, context.getString(R.string.homemedia_live_recordings), R.drawable.ic_record)
+		MANAGE -> GridButton(id, context.getString(R.string.homemedia_live_manage), R.drawable.ic_settings)
 		LiveTvOption.LIVE_TV_SCHEDULE_OPTION_ID -> GridButton(id, context.getString(R.string.homemedia_live_schedule), R.drawable.ic_calendar)
 		else -> GridButton(id, context.getString(R.string.homemedia_live_series), R.drawable.ic_record_series)
 	}
@@ -64,7 +67,7 @@ object HomeLiveTvButtons {
 	fun adapterOrNull(context: Context): ArrayObjectAdapter? {
 		if (HomeMediaTheme.active == null) return null
 		return ArrayObjectAdapter(PillButtonPresenter()).apply {
-			for (id in ids()) add(button(context, id))
+			for (id in ids(org.homemedia.tv.livetv.RecordingsManagerFragment.on())) add(button(context, id))
 		}
 	}
 
@@ -73,6 +76,7 @@ object HomeLiveTvButtons {
 		val koin = GlobalContext.getOrNull() ?: return false
 		when (id) {
 			CHANNELS -> koin.get<NavigationRepository>().navigate(ChannelGridFragment.all())
+			MANAGE -> koin.get<NavigationRepository>().navigate(org.homemedia.tv.livetv.RecordingsManagerFragment.destination())
 			PROGRAMS -> scope.launch {
 				// the Live TV section opens on its programme rows, like the web's Programs tab
 				koin.get<UserViewsRepository>().views.first()
