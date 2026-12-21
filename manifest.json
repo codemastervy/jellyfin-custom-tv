@@ -1,0 +1,20 @@
+[
+  {
+    "guid": "4f8f0f3e-6b0a-4c2e-9a77-b5b1d2a0c7e1",
+    "versions": [
+      {
+        "version": "1.2001.1.0",
+        "changelog": "First release.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/codemastervy/jellyfin-custom-tv/releases/download/v0.20.1-homemedia.1/homemedia-tv-companion_1.2001.1.0.zip",
+        "checksum": "436c8cc2b03e508b55405603454da60f",
+        "timestamp": "2026-12-21T00:19:20Z"
+      }
+    ],
+    "name": "Home Media TV Companion",
+    "description": "Country rows, theme tokens, TV layout, shared recent channels and fast channel start data for the Home Media TV Android TV app.",
+    "overview": "Companion for the Home Media TV app (unofficial, not affiliated with the Jellyfin project)",
+    "owner": "codemastervy",
+    "category": "General"
+  }
+]
