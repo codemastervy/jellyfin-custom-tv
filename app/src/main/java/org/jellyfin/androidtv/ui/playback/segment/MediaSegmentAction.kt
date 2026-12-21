@@ -22,4 +22,9 @@ enum class MediaSegmentAction(
 	 * segments with a duration of at least 3 seconds to avoid UI flickering.
 	 */
 	ASK_TO_SKIP(R.string.segment_action_ask_to_skip),
+
+	/**
+	 * HomeMedia: show the skip button with a 3 second countdown, then skip unless the user presses Back.
+	 */
+	SKIP_AFTER_COUNTDOWN(R.string.homemedia_segment_action_countdown),
 }

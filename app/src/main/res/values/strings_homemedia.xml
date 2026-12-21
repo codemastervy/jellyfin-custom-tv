@@ -22,4 +22,5 @@
     <string name="homemedia_favorites_tab" translatable="false">Favorites</string>
     <string name="homemedia_live_tv_tab" translatable="false">Live TV</string>
     <string name="homemedia_no_program" translatable="false">No programme info</string>
+    <string name="homemedia_segment_action_countdown">Skip after 3 seconds</string>
 </resources>

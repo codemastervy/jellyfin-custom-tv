@@ -189,6 +189,7 @@ fun PlaybackController.applyMediaSegments(
 			when (action) {
 				MediaSegmentAction.SKIP -> addSkipAction(mediaSegment)
 				MediaSegmentAction.ASK_TO_SKIP -> addAskToSkipAction(mediaSegment)
+				MediaSegmentAction.SKIP_AFTER_COUNTDOWN -> addAskToSkipAction(mediaSegment, countdown = true) // HomeMedia
 				MediaSegmentAction.NOTHING -> Unit
 			}
 		}
@@ -215,10 +216,13 @@ private fun PlaybackController.addSkipAction(mediaSegment: MediaSegmentDto) {
 }
 
 @OptIn(UnstableApi::class)
-private fun PlaybackController.addAskToSkipAction(mediaSegment: MediaSegmentDto) {
+private fun PlaybackController.addAskToSkipAction(mediaSegment: MediaSegmentDto, countdown: Boolean = false) {
 	mVideoManager.mExoPlayer
 		.createMessage { _, _ ->
-			fragment?.askToSkip(mediaSegment.end)
+			// HomeMedia: credits offer "Next episode" when there is one
+			val nextEpisode = mediaSegment.type == org.jellyfin.sdk.model.api.MediaSegmentType.OUTRO &&
+				org.homemedia.tv.player.HomeMediaSegments.extrasOn() && hasNextItem()
+			fragment?.askToSkip(mediaSegment.end, countdown, nextEpisode)
 		}
 		// Segments at position 0 will never be hit by ExoPlayer so we need to add a minimum value
 		.setPosition(mediaSegment.start.inWholeMilliseconds.coerceAtLeast(1))

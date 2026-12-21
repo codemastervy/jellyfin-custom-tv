@@ -47,6 +47,10 @@ class HomeMediaPreferences(context: Context) : SharedPreferenceStore(
 		val smartSearchOnTv = booleanPreference("smart_search_on_tv", true)
 		/** like, stars5 or ten. */
 		val ratingScale = stringPreference("rating_scale", "stars5")
+		/** "" = dashboard default, else SkipStyle name. */
+		val skipButtonStyle = stringPreference("skip_button_style", "")
+		/** "" = follow the dashboard, "off" = never on this TV. */
+		val cinemaMode = stringPreference("cinema_mode", "")
 
 		// Internal state
 		val themeFetchedAt = longPreference("theme_fetched_at", 0)

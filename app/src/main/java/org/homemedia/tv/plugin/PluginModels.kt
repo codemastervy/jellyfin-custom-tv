@@ -91,6 +91,7 @@ data class TvLayout(
 	val theme: ThemeSettings = ThemeSettings(),
 	val allowTvOverrides: Boolean = true,
 	val look: org.homemedia.tv.look.LookSettings = org.homemedia.tv.look.LookSettings(),
+	val player: org.homemedia.tv.player.PlayerSettings = org.homemedia.tv.player.PlayerSettings(),
 ) {
 	companion object {
 		const val ROW_FEATURED = "featured"

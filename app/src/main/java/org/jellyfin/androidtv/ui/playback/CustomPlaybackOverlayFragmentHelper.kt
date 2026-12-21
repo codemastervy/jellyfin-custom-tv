@@ -188,6 +188,9 @@ fun CustomPlaybackOverlayFragment.recordProgram(program: BaseItemDto, isSeries: 
 	}
 }
 
-fun CustomPlaybackOverlayFragment.askToSkip(position: Duration) {
+fun CustomPlaybackOverlayFragment.askToSkip(position: Duration, countdown: Boolean = false, nextEpisode: Boolean = false) {
+	// HomeMedia: countdown and "Next episode"
+	binding.skipOverlay.countdown = countdown
+	binding.skipOverlay.nextEpisode = nextEpisode
 	binding.skipOverlay.targetPosition = position
 }

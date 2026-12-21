@@ -232,6 +232,10 @@ class SdkPlaybackHelper(
 
 			else -> {
 				val parts = getParts(mainItem)
+				// HomeMedia: our Cinema Mode replaces the server intros when it's on
+				if (allowIntros && org.homemedia.tv.player.HomeMediaCinema.on()) {
+					return@withContext org.homemedia.tv.player.HomeMediaCinema.intros(mainItem) + parts
+				}
 				val addIntros = allowIntros && userPreferences[UserPreferences.cinemaModeEnabled]
 
 				if (addIntros) {
