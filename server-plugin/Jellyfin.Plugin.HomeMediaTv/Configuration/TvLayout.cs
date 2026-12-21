@@ -1,3 +1,4 @@
+using Jellyfin.Plugin.HomeMediaTv.Discovery;
 using Jellyfin.Plugin.HomeMediaTv.Look;
 
 namespace Jellyfin.Plugin.HomeMediaTv.Configuration;
@@ -143,6 +144,9 @@ public class TvLayout
     /// <summary>Gets or sets the Look switches and defaults (media bar, rows, labels, details, seasonal, OLED).</summary>
     public LookSettings Look { get; set; } = new();
 
+    /// <summary>Gets or sets the Discovery switches (ratings, charts, calendar, Smart Search). No keys.</summary>
+    public DiscoverySettings Discovery { get; set; } = new();
+
     /// <summary>Gets or sets a value indicating whether each TV may override settings.</summary>
     public bool AllowTvOverrides { get; set; } = true;
 
@@ -190,6 +194,7 @@ public class TvLayout
         Screensaver ??= new ScreensaverSettings();
         Theme ??= new ThemeSettings();
         Look = (Look ?? new LookSettings()).Normalize();
+        Discovery = (Discovery ?? new DiscoverySettings()).Normalize();
         return this;
     }
 }

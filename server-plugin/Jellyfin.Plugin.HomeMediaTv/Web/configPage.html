@@ -97,6 +97,42 @@
     </div>
 
     <div class="verticalSection">
+        <h3 class="sectionTitle">Ratings and discovery</h3>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btDcRatings"><span>MDBList and TMDB ratings on detail screens and as sort options (needs a key below)</span></label>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btDcPersonal"><span>Personal ratings (each user rates titles on the TV)</span></label>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btDcCharts"><span>Chart rows on Home (needs the TMDB key)</span></label>
+        <div id="btDcChartList"></div>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btDcCalendar"><span>Calendar of upcoming Radarr and Sonarr releases</span></label>
+        <div class="inputContainer"><input is="emby-input" type="number" id="btDcCalendarDays" min="1" max="90" label="Calendar shows this many days ahead"></div>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btDcArrAdd"><span>"Add to Radarr/Sonarr" on titles you don't have (experimental). Adding only puts the title on the list; searching stays off.</span></label>
+        <div class="selectContainer"><select is="emby-select" id="btDcArrWho" label="Who may add"><option value="Admins">Admins only</option><option value="Everyone">Everyone</option></select></div>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btDcSmart"><span>Smart Search: plain sentences like "90s comedy with Shah Rukh Khan" (experimental, local rules, no AI)</span></label>
+    </div>
+
+    <div class="verticalSection">
+        <h3 class="sectionTitle">Services and keys</h3>
+        <p class="bt-note">Keys stay in this plugin's settings on the server. They are never sent to the TVs.</p>
+        <div class="inputContainer"><input is="emby-input" type="password" id="btSvMdb" label="MDBList API key" autocomplete="off"></div>
+        <div class="inputContainer"><input is="emby-input" type="number" id="btSvMdbLimit" min="0" max="100000" label="MDBList requests per day (free plan: 1000)"></div>
+        <div class="inputContainer"><input is="emby-input" type="text" id="btSvImdbList" label="IMDb Top chart: an MDBList list as user/list-name (empty hides it)"></div>
+        <div class="inputContainer"><input is="emby-input" type="password" id="btSvTmdb" label="TMDB API key or read access token" autocomplete="off"></div>
+        <div class="inputContainer"><input is="emby-input" type="text" id="btSvRegion" label="TMDB region for popular movies (e.g. NZ)"></div>
+        <div class="inputContainer"><input is="emby-input" type="text" id="btSvRadarrUrl" label="Radarr URL"></div>
+        <div class="inputContainer"><input is="emby-input" type="password" id="btSvRadarrKey" label="Radarr API key" autocomplete="off"></div>
+        <div class="selectContainer"><select is="emby-select" id="btSvRadarrProfile" label="Radarr quality profile for adds"></select></div>
+        <div class="selectContainer"><select is="emby-select" id="btSvRadarrFolder" label="Radarr root folder for adds"></select></div>
+        <div class="inputContainer"><input is="emby-input" type="text" id="btSvSonarrUrl" label="Sonarr URL"></div>
+        <div class="inputContainer"><input is="emby-input" type="password" id="btSvSonarrKey" label="Sonarr API key" autocomplete="off"></div>
+        <div class="selectContainer"><select is="emby-select" id="btSvSonarrProfile" label="Sonarr quality profile for adds"></select></div>
+        <div class="selectContainer"><select is="emby-select" id="btSvSonarrFolder" label="Sonarr root folder for adds"></select></div>
+        <div class="inputContainer"><input is="emby-input" type="text" id="btSvSeerrUrl" label="Seerr URL (empty keeps Seerr hidden)"></div>
+        <div class="inputContainer"><input is="emby-input" type="password" id="btSvSeerrKey" label="Seerr API key" autocomplete="off"></div>
+        <button is="emby-button" type="button" id="btSvTest" class="raised"><span>Save and test connections</span></button>
+        <p id="btSvStatus" class="bt-note"></p>
+        <div class="fieldDescription">If Radarr or Sonarr can't be reached by name (for example http://radarr:7878), the Jellyfin container isn't on the same Docker network. Use the server's IP address instead, like http://192.0.2.10:7878.</div>
+    </div>
+
+    <div class="verticalSection">
         <h3 class="sectionTitle">Theme</h3>
         <div class="selectContainer">
             <select is="emby-select" id="btThemeMode" label="Look">
@@ -192,6 +228,69 @@
         }).catch(function () { });
     }
 
+    var chartIds = ['trending-movies', 'trending-shows', 'popular-movies', 'popular-shows', 'imdb-top'];
+    var chartNames = { 'trending-movies': 'Trending movies (TMDB)', 'trending-shows': 'Trending shows (TMDB)', 'popular-movies': 'Popular movies (TMDB)', 'popular-shows': 'Popular shows (TMDB)', 'imdb-top': 'IMDb Top 250 (MDBList list)' };
+    var chartOrder = [];
+    function renderCharts(enabled) {
+        chartOrder = enabled.concat(chartIds.filter(function (c) { return enabled.indexOf(c) < 0; }));
+        $('btDcChartList').innerHTML = '<ul class="bt-list">' + chartOrder.map(function (c, i) {
+            return '<li><input is="emby-checkbox" type="checkbox" class="bt-chart-on" data-c="' + c + '"' + (enabled.indexOf(c) >= 0 ? ' checked' : '') + '><span class="bt-name">' + esc(chartNames[c] || c) + '</span>' +
+                '<button is="emby-button" type="button" class="bt-move" data-chart-move="' + i + ':-1">▲</button><button is="emby-button" type="button" class="bt-move" data-chart-move="' + i + ':1">▼</button></li>';
+        }).join('') + '</ul>';
+    }
+    function readCharts() {
+        var on = {};
+        page.querySelectorAll('.bt-chart-on').forEach(function (el) { on[el.dataset.c] = el.checked; });
+        return chartOrder.filter(function (c) { return on[c]; });
+    }
+    function setChoices(id, list, selected, byId) {
+        var html = '<option value="">(not set)</option>' + list.map(function (x) {
+            var v = byId ? x.Id : x.Name;
+            return '<option value="' + esc(v) + '"' + (String(v) === String(selected) ? ' selected' : '') + '>' + esc(x.Name) + '</option>';
+        }).join('');
+        $(id).innerHTML = html;
+        $(id).value = selected ? String(selected) : '';
+    }
+    function readServices() {
+        var sv = config.Services = config.Services || {};
+        sv.MdbListKey = $('btSvMdb').value.trim();
+        sv.MdbListDailyLimit = num('btSvMdbLimit', 1000);
+        sv.ImdbTopList = $('btSvImdbList').value.trim();
+        sv.TmdbKey = $('btSvTmdb').value.trim();
+        sv.TmdbRegion = $('btSvRegion').value.trim();
+        sv.RadarrUrl = $('btSvRadarrUrl').value.trim();
+        sv.RadarrKey = $('btSvRadarrKey').value.trim();
+        sv.RadarrQualityProfileId = parseInt($('btSvRadarrProfile').value, 10) || 0;
+        sv.RadarrRootFolder = $('btSvRadarrFolder').value;
+        sv.SonarrUrl = $('btSvSonarrUrl').value.trim();
+        sv.SonarrKey = $('btSvSonarrKey').value.trim();
+        sv.SonarrQualityProfileId = parseInt($('btSvSonarrProfile').value, 10) || 0;
+        sv.SonarrRootFolder = $('btSvSonarrFolder').value;
+        sv.SeerrUrl = $('btSvSeerrUrl').value.trim();
+        sv.SeerrKey = $('btSvSeerrKey').value.trim();
+    }
+    function testServices() {
+        $('btSvStatus').textContent = 'Testing…';
+        ApiClient.getJSON(ApiClient.getUrl('HomeMediaTv/Discovery/Status')).then(function (st) {
+            var sv = config.Services || {};
+            var parts = [];
+            function arr(name, x, profileId, folderId, profile, folder) {
+                if (!x) { parts.push(name + ': not set up'); return; }
+                parts.push(name + ': ' + (x.ok ? 'connected (v' + esc(x.version) + ')' : 'could not connect'));
+                if (x.ok) {
+                    setChoices(profileId, x.profiles || [], profile, true);
+                    setChoices(folderId, x.rootFolders || [], folder, false);
+                }
+            }
+            arr('Radarr', st.radarr, 'btSvRadarrProfile', 'btSvRadarrFolder', sv.RadarrQualityProfileId, sv.RadarrRootFolder);
+            arr('Sonarr', st.sonarr, 'btSvSonarrProfile', 'btSvSonarrFolder', sv.SonarrQualityProfileId, sv.SonarrRootFolder);
+            parts.push('TMDB: ' + (st.tmdb == null ? 'no key' : st.tmdb ? 'key works' : 'key refused'));
+            parts.push('MDBList: ' + (st.mdbList ? st.mdbList.used + ' of ' + st.mdbList.limit + ' requests used today' : 'no key'));
+            parts.push('Seerr: ' + (st.seerr ? 'set up' : 'hidden'));
+            $('btSvStatus').innerHTML = parts.join('<br>');
+        }).catch(function () { $('btSvStatus').textContent = 'The test failed.'; });
+    }
+
     function load() {
         Dashboard.showLoadingMsg();
         ApiClient.getPluginConfiguration(pluginId).then(function (c) {
@@ -229,6 +328,32 @@
             $('btLkOled').checked = lk.OledAvailable !== false;
             $('btLkOledDefault').checked = !!lk.OledDefault;
             $('btLkTrailer').checked = !!lk.TrailerPreview;
+            var dc = l.Discovery || {};
+            $('btDcRatings').checked = dc.Ratings !== false;
+            $('btDcPersonal').checked = dc.PersonalRatings !== false;
+            $('btDcCharts').checked = dc.ChartRows !== false;
+            $('btDcCalendar').checked = dc.Calendar !== false;
+            $('btDcCalendarDays').value = dc.CalendarDays || 30;
+            $('btDcArrAdd').checked = !!dc.ArrAdd;
+            $('btDcArrWho').value = dc.ArrAddWho || 'Admins';
+            $('btDcSmart').checked = !!dc.SmartSearch;
+            renderCharts(dc.Charts || chartIds.slice());
+            var sv = c.Services || {};
+            $('btSvMdb').value = sv.MdbListKey || '';
+            $('btSvMdbLimit').value = sv.MdbListDailyLimit == null ? 1000 : sv.MdbListDailyLimit;
+            $('btSvImdbList').value = sv.ImdbTopList || '';
+            $('btSvTmdb').value = sv.TmdbKey || '';
+            $('btSvRegion').value = sv.TmdbRegion || '';
+            $('btSvRadarrUrl').value = sv.RadarrUrl || '';
+            $('btSvRadarrKey').value = sv.RadarrKey || '';
+            $('btSvSonarrUrl').value = sv.SonarrUrl || '';
+            $('btSvSonarrKey').value = sv.SonarrKey || '';
+            $('btSvSeerrUrl').value = sv.SeerrUrl || '';
+            $('btSvSeerrKey').value = sv.SeerrKey || '';
+            setChoices('btSvRadarrProfile', sv.RadarrQualityProfileId ? [{ Id: sv.RadarrQualityProfileId, Name: 'Profile ' + sv.RadarrQualityProfileId }] : [], sv.RadarrQualityProfileId, true);
+            setChoices('btSvRadarrFolder', sv.RadarrRootFolder ? [{ Id: 0, Name: sv.RadarrRootFolder }] : [], sv.RadarrRootFolder, false);
+            setChoices('btSvSonarrProfile', sv.SonarrQualityProfileId ? [{ Id: sv.SonarrQualityProfileId, Name: 'Profile ' + sv.SonarrQualityProfileId }] : [], sv.SonarrQualityProfileId, true);
+            setChoices('btSvSonarrFolder', sv.SonarrRootFolder ? [{ Id: 0, Name: sv.SonarrRootFolder }] : [], sv.SonarrRootFolder, false);
             renderRows();
             renderCountries();
             Dashboard.hideLoadingMsg();
@@ -239,6 +364,14 @@
     page.addEventListener('pageshow', load);
 
     page.addEventListener('click', function (e) {
+        var cm = e.target.closest('[data-chart-move]');
+        if (cm) {
+            var on = readCharts();
+            var p = cm.dataset.chartMove.split(':');
+            move(chartOrder, +p[0], +p[1]);
+            renderCharts(chartOrder.filter(function (c) { return on.indexOf(c) >= 0; }));
+            return;
+        }
         var b = e.target.closest('button');
         if (!b || !config) return;
         if (b.classList.contains('bt-row-move')) { readLists(); move(config.Layout.HomeRows, +b.dataset.i, +b.dataset.d); renderRows(); }
@@ -264,6 +397,12 @@
     $('btReload').addEventListener('click', function () {
         $('btStatus').textContent = 'Reading the playlist…';
         ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('HomeMediaTv/Channels/Refresh') }).then(loadStatus, loadStatus);
+    });
+
+    $('btSvTest').addEventListener('click', function () {
+        if (!config) return;
+        readServices();
+        ApiClient.updatePluginConfiguration(pluginId, config).then(testServices, testServices);
     });
 
     $('HomeMediaTvForm').addEventListener('submit', function (e) {
@@ -296,6 +435,17 @@
         l.Look.OledAvailable = $('btLkOled').checked;
         l.Look.OledDefault = $('btLkOledDefault').checked;
         l.Look.TrailerPreview = $('btLkTrailer').checked;
+        l.Discovery = l.Discovery || {};
+        l.Discovery.Ratings = $('btDcRatings').checked;
+        l.Discovery.PersonalRatings = $('btDcPersonal').checked;
+        l.Discovery.ChartRows = $('btDcCharts').checked;
+        l.Discovery.Charts = readCharts();
+        l.Discovery.Calendar = $('btDcCalendar').checked;
+        l.Discovery.CalendarDays = num('btDcCalendarDays', 30);
+        l.Discovery.ArrAdd = $('btDcArrAdd').checked;
+        l.Discovery.ArrAddWho = $('btDcArrWho').value;
+        l.Discovery.SmartSearch = $('btDcSmart').checked;
+        readServices();
         l.Theme.Mode = $('btThemeMode').value;
         l.Theme.Accent = $('btAccent').value.trim() || null;
         l.Theme.Background = $('btBackground').value.trim() || null;

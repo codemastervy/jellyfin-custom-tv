@@ -162,6 +162,7 @@ private fun Screen(id: UUID, compact: Boolean, toClassic: () -> Unit) {
 				if (logo == null || compact) Text(title, color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
 				else if (it.type == BaseItemKind.EPISODE) Text(it.name.orEmpty(), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
 				if (meta.isNotEmpty()) Text(meta, color = HomeMediaTheme.c(t.text2), fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
+				org.homemedia.tv.discovery.ItemRatingChips(it.id, Modifier.padding(top = 8.dp))
 				it.overview?.let { o -> Text(o, color = HomeMediaTheme.c(t.text), fontSize = 15.sp, maxLines = if (compact) 6 else 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 10.dp)) }
 				Spacer(Modifier.height(18.dp))
 				Actions(it, nextUp, trailers.firstOrNull(), disc, toClassic)
@@ -217,6 +218,7 @@ private fun Actions(item: BaseItemDto, nextUp: BaseItemDto?, trailer: BaseItemDt
 				}
 			}
 		}
+		org.homemedia.tv.discovery.RateButton(item.id)
 		Pill("More…") { toClassic() }
 	}
 	LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }

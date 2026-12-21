@@ -67,10 +67,20 @@ object TopBarSection {
 	const val LIVE_TV = "livetv"
 }
 
-/** Pills for the top bar: Favorites, Live TV (if the user has it), then one per library in server order. */
-fun topBarPills(views: Collection<BaseItemDto>, favoritesLabel: String, liveTvLabel: String): List<PillItem> = buildList {
+/**
+ * Pills for the top bar: Favorites, Live TV (if the user has it), Top rated and Calendar (when the server has them on),
+ * then one per library in server order.
+ */
+fun topBarPills(
+	views: Collection<BaseItemDto>,
+	favoritesLabel: String,
+	liveTvLabel: String,
+	features: org.homemedia.tv.discovery.FeaturesInfo = org.homemedia.tv.discovery.FeaturesInfo(),
+): List<PillItem> = buildList {
 	add(PillItem(TopBarSection.FAVORITES, favoritesLabel))
 	if (views.any { it.collectionType == CollectionType.LIVETV }) add(PillItem(TopBarSection.LIVE_TV, liveTvLabel))
+	if (features.ratings || features.personalRatings) add(PillItem(org.homemedia.tv.discovery.RatedGridFragment.SECTION, "Top rated"))
+	if (features.calendar) add(PillItem(org.homemedia.tv.discovery.CalendarFragment.SECTION, "Calendar"))
 	for (view in views) {
 		if (view.collectionType == CollectionType.LIVETV) continue
 		add(PillItem(view.id.toString(), view.name.orEmpty()))
@@ -96,8 +106,13 @@ fun HomeMediaTopBar(selected: String) {
 	val views by remember { userViewsRepository.views }.collectAsState(emptyList())
 	val currentUser by remember { userRepository.currentUser.filterNotNull() }.collectAsState(null)
 	val userImage = remember(currentUser) { currentUser?.primaryImage?.getUrl(api) }
-	val pills = remember(views) {
-		topBarPills(views, context.getString(R.string.homemedia_favorites_tab), context.getString(R.string.homemedia_live_tv_tab))
+	val discovery = koinInject<org.homemedia.tv.discovery.DiscoveryClient>()
+	val features by discovery.features.collectAsState()
+	androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { discovery.refresh() } }
+	val favoritesLabel = stringResource(R.string.homemedia_favorites_tab)
+	val liveTvLabel = stringResource(R.string.homemedia_live_tv_tab)
+	val pills = remember(views, features, favoritesLabel, liveTvLabel) {
+		topBarPills(views, favoritesLabel, liveTvLabel, features)
 	}
 	Row(
 		modifier = Modifier
@@ -119,6 +134,8 @@ fun HomeMediaTopBar(selected: String) {
 			onClick = { pill ->
 				when (pill.key) {
 					TopBarSection.FAVORITES -> navigationRepository.navigate(org.homemedia.tv.home.FavoritesFragment.destination())
+					org.homemedia.tv.discovery.RatedGridFragment.SECTION -> if (selected != pill.key) navigationRepository.navigate(org.homemedia.tv.discovery.RatedGridFragment.destination())
+					org.homemedia.tv.discovery.CalendarFragment.SECTION -> if (selected != pill.key) navigationRepository.navigate(org.homemedia.tv.discovery.CalendarFragment.destination())
 					TopBarSection.LIVE_TV -> views.firstOrNull { it.collectionType == CollectionType.LIVETV }
 						?.let { ItemLauncherHelper.launchUserView(context, it) }
 

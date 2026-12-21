@@ -41,6 +41,12 @@ class HomeMediaPreferences(context: Context) : SharedPreferenceStore(
 		val rowStyleTitles = stringPreference("row_style_titles", "")
 		/** "" = dashboard default, else DetailStyle name. */
 		val detailStyle = stringPreference("detail_style", "")
+		/** Ratings and discovery: this TV's own switches (the dashboard switch must be on too). */
+		val ratingsOnTv = booleanPreference("ratings_on_tv", true)
+		val chartRowsOnTv = booleanPreference("chart_rows_on_tv", true)
+		val smartSearchOnTv = booleanPreference("smart_search_on_tv", true)
+		/** like, stars5 or ten. */
+		val ratingScale = stringPreference("rating_scale", "stars5")
 
 		// Internal state
 		val themeFetchedAt = longPreference("theme_fetched_at", 0)

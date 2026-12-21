@@ -20,7 +20,12 @@ Unofficial, not affiliated with the Jellyfin project.
   App: the Jellyfin server API; /Branding/Css and its theme @imports; the countries JSON URL;
        the GitHub Releases API and release APK download; channel stream URLs (direct play / preload).
   Plugin: theme @import CSS; the GitHub Releases API; the M3U tuner playlist URL configured in Jellyfin
-          (read-only, for countries and #EXTVLCOPT headers); channel stream URLs (fast-start checks).
+          (read-only, for countries and #EXTVLCOPT headers); channel stream URLs (fast-start checks);
+          api.mdblist.com, api.themoviedb.org and image.tmdb.org (ratings, charts, images cached on disk);
+          the Radarr, Sonarr and Seerr URLs set on the dashboard (allow-listed calls only; see Arr/ArrClient.cs).
+- API keys (MDBList, TMDB, Radarr, Sonarr, Seerr) live only in the plugin configuration, never in the layout or the APK.
+- Radarr/Sonarr adds only put a title on the list: searching stays off, and no indexer, download-client,
+  command or release endpoint is ever called.
 - Per-channel #EXTVLCOPT headers are only ever sent to that channel's stream host and its redirect targets.
 - No analytics, tracking or ads. ACRA crash reporting stays disabled.
 - No blur effects and no animated gradients (TVs are slow).
