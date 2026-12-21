@@ -24,6 +24,11 @@ What it adds:
   screens, your own ratings, a Top rated screen, chart rows (trending, popular, IMDb Top), a calendar of upcoming
   Radarr and Sonarr releases, Smart Search for plain sentences, and optional Seerr requests. The plugin holds every
   key and makes every outside call; the TV never does. See [docs/reports/phase-2.md](docs/reports/phase-2.md).
+- **Player and Live TV (with the plugin):** skip after 3 seconds, skip button styles, "Next episode" on credits,
+  Cinema Mode pre-rolls, a second subtitle track and a recordings manager. See
+  [docs/reports/phase-3.md](docs/reports/phase-3.md).
+- **Family (with the plugin):** profile PINs on the user picker, Kids Mode with an age limit, messages from the
+  dashboard, and settings that follow each user to their other TVs. See [docs/reports/phase-4.md](docs/reports/phase-4.md).
 - No analytics, tracking or crash reporting.
 
 The app works without the plugin. The plugin adds per-channel stream headers, the admin "TV app" page
