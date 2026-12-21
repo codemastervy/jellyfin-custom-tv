@@ -114,6 +114,39 @@
     </div>
 
     <div class="verticalSection">
+        <h3 class="sectionTitle">Family and sync</h3>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btFmSync"><span>Sync each user's TV settings through this plugin (experimental)</span></label>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btFmPins"><span>Profile PINs on the TV's user picker (no effect until a user sets one)</span></label>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btFmMessages"><span>Show server messages on the TVs</span></label>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btFmKids"><span>Kids Mode can be switched on on the TVs (experimental)</span></label>
+        <div class="selectContainer"><select is="emby-select" id="btFmKidsRating" label="Kids Mode: highest age rating"></select></div>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btFmKidsUnrated"><span>Kids Mode: block titles with no age rating</span></label>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btFmKidsLive"><span>Kids Mode: hide Live TV</span></label>
+        <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btFmKidsSearch"><span>Kids Mode: hide Search</span></label>
+        <div class="fieldDescription">Kids Mode libraries (none ticked = all):</div>
+        <div id="btFmKidsLibs"></div>
+        <div class="fieldDescription">Kids Mode and PINs lock the TV app's screens on one TV. For a lock the server enforces, make a separate Jellyfin user for the children with parental controls in Dashboard › Users.</div>
+        <h4>Users with a PIN</h4>
+        <div id="btFmPinUsers"></div>
+        <h4>Messages</h4>
+        <div class="inputContainer"><input is="emby-input" type="text" id="btMsgTitle" maxlength="120" label="Title"></div>
+        <div class="inputContainer"><textarea is="emby-textarea" id="btMsgText" rows="3" maxlength="2000" label="Message"></textarea></div>
+        <div class="selectContainer"><select is="emby-select" id="btMsgSeverity" label="Kind"><option value="info">Information</option><option value="warning">Warning</option><option value="urgent">Urgent</option></select></div>
+        <div class="selectContainer"><select is="emby-select" id="btMsgUser" label="Send to"><option value="">Everyone</option></select></div>
+        <div class="inputContainer"><input is="emby-input" type="number" id="btMsgHours" min="0" max="8760" label="Stop showing after this many hours (0 = never)"></div>
+        <button is="emby-button" type="button" class="raised" id="btMsgSend"><span>Send message</span></button>
+        <div id="btMsgList"></div>
+        <h4>Settings sync: defaults and pushes</h4>
+        <div class="fieldDescription">Defaults apply to users with no value of their own. A push is applied once on each TV, over its own value. One setting per line: key = value (for example detail_style = Spotlight).</div>
+        <div class="inputContainer"><textarea is="emby-textarea" id="btSyDefaults" rows="4" label="Defaults"></textarea></div>
+        <button is="emby-button" type="button" class="raised" id="btSySaveDefaults"><span>Save defaults</span></button>
+        <div class="inputContainer"><textarea is="emby-textarea" id="btSyPush" rows="3" label="Push these values"></textarea></div>
+        <div class="selectContainer"><select is="emby-select" id="btSyPushUser" label="Push to"><option value="">Everyone</option></select></div>
+        <button is="emby-button" type="button" class="raised" id="btSySendPush"><span>Push</span></button>
+        <div id="btSyPushes"></div>
+    </div>
+
+    <div class="verticalSection">
         <h3 class="sectionTitle">Ratings and discovery</h3>
         <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btDcRatings"><span>MDBList and TMDB ratings on detail screens and as sort options (needs a key below)</span></label>
         <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="btDcPersonal"><span>Personal ratings (each user rates titles on the TV)</span></label>
@@ -308,6 +341,64 @@
         }).catch(function () { $('btSvStatus').textContent = 'The test failed.'; });
     }
 
+    function kv(text) {
+        var o = {};
+        text.split('\n').forEach(function (line) {
+            var i = line.indexOf('=');
+            if (i > 0) o[line.substring(0, i).trim()] = line.substring(i + 1).trim();
+        });
+        return o;
+    }
+    function kvText(o) { return Object.keys(o || {}).map(function (k) { return k + ' = ' + o[k]; }).join('\n'); }
+    var users = [];
+    function userName(id) { var u = users.filter(function (x) { return x.Id.replace(/-/g, '') === id; })[0]; return u ? u.Name : id; }
+    function loadFamily(fm) {
+        ApiClient.getJSON(ApiClient.getUrl('Users')).then(function (list) {
+            users = list || [];
+            var opts = '<option value="">Everyone</option>' + users.map(function (u) { return '<option value="' + esc(u.Id.replace(/-/g, '')) + '">' + esc(u.Name) + '</option>'; }).join('');
+            $('btMsgUser').innerHTML = opts;
+            $('btSyPushUser').innerHTML = opts;
+            loadFamilyLists();
+        }).catch(function () { loadFamilyLists(); });
+        ApiClient.getJSON(ApiClient.getUrl('HomeMediaTv/Kids/Ratings')).then(function (r) {
+            var names = (r || []).map(function (x) { return x.Name; });
+            if (names.indexOf(fm.KidsMaxRating) < 0 && fm.KidsMaxRating) names.unshift(fm.KidsMaxRating);
+            $('btFmKidsRating').innerHTML = names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+            $('btFmKidsRating').value = fm.KidsMaxRating || 'PG';
+        }).catch(function () {
+            $('btFmKidsRating').innerHTML = '<option value="' + esc(fm.KidsMaxRating || 'PG') + '">' + esc(fm.KidsMaxRating || 'PG') + '</option>';
+        });
+        ApiClient.getJSON(ApiClient.getUrl('Library/VirtualFolders')).then(function (libs) {
+            var chosen = fm.KidsLibraries || [];
+            $('btFmKidsLibs').innerHTML = (libs || []).map(function (l) {
+                var id = String(l.ItemId || '').replace(/-/g, '');
+                return '<label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" class="bt-kids-lib" data-id="' + esc(id) + '"' + (chosen.indexOf(id) >= 0 ? ' checked' : '') + '><span>' + esc(l.Name) + '</span></label>';
+            }).join('');
+        }).catch(function () { });
+    }
+    function loadFamilyLists() {
+        ApiClient.getJSON(ApiClient.getUrl('HomeMediaTv/Pin/Users')).then(function (list) {
+            $('btFmPinUsers').innerHTML = (list || []).length ? (list || []).map(function (u) {
+                return '<div>' + esc(u.Name) + ' <button is="emby-button" type="button" data-pin-reset="' + esc(u.Id) + '"><span>Remove PIN</span></button></div>';
+            }).join('') : '<div class="fieldDescription">Nobody has set a PIN.</div>';
+        }).catch(function () { });
+        ApiClient.getJSON(ApiClient.getUrl('HomeMediaTv/Messages/All')).then(function (list) {
+            $('btMsgList').innerHTML = (list || []).map(function (m) {
+                var to = m.Users && m.Users.length ? m.Users.map(userName).join(', ') : 'Everyone';
+                return '<div><b>' + esc(m.Title || '(no title)') + '</b> (' + esc(m.Severity) + ', to ' + esc(to) + ', ' + esc(fmtTime(m.At)) + (m.Expires ? ', until ' + esc(fmtTime(m.Expires)) : '') + ', seen on ' + m.Seen + ' TV(s)) ' +
+                    '<button is="emby-button" type="button" data-msg-delete="' + esc(m.Id) + '"><span>Delete</span></button><div>' + esc(m.Text) + '</div></div>';
+            }).join('');
+        }).catch(function () { });
+        ApiClient.getJSON(ApiClient.getUrl('HomeMediaTv/Settings/Admin')).then(function (a) {
+            $('btSyDefaults').value = kvText(a.Defaults);
+            $('btSyPushes').innerHTML = (a.Pushes || []).slice().reverse().map(function (p) {
+                var to = p.Users && p.Users.length ? p.Users.map(userName).join(', ') : 'Everyone';
+                return '<div>Push ' + p.Version + ' to ' + esc(to) + ' (' + esc(fmtTime(p.At)) + '): ' + esc(kvText(p.Values).replace(/\n/g, '; ')) +
+                    ' <button is="emby-button" type="button" data-push-delete="' + p.Version + '"><span>Remove</span></button></div>';
+            }).join('');
+        }).catch(function () { });
+    }
+
     function load() {
         Dashboard.showLoadingMsg();
         ApiClient.getPluginConfiguration(pluginId).then(function (c) {
@@ -355,6 +446,15 @@
             $('btPlPrerolls').value = pl.CinemaPrerolls == null ? 1 : pl.CinemaPrerolls;
             $('btPlTrailers').value = pl.CinemaTrailers == null ? 1 : pl.CinemaTrailers;
             $('btPlRecordings').checked = pl.RecordingsManager !== false;
+            var fm = l.Family || {};
+            $('btFmSync').checked = !!fm.SettingsSync;
+            $('btFmPins').checked = fm.ProfilePins !== false;
+            $('btFmMessages').checked = fm.ServerMessages !== false;
+            $('btFmKids').checked = !!fm.KidsMode;
+            $('btFmKidsUnrated').checked = fm.KidsBlockUnrated !== false;
+            $('btFmKidsLive').checked = fm.KidsHideLiveTv !== false;
+            $('btFmKidsSearch').checked = fm.KidsHideSearch !== false;
+            loadFamily(fm);
             var dc = l.Discovery || {};
             $('btDcRatings').checked = dc.Ratings !== false;
             $('btDcPersonal').checked = dc.PersonalRatings !== false;
@@ -391,6 +491,21 @@
     page.addEventListener('pageshow', load);
 
     page.addEventListener('click', function (e) {
+        var pr = e.target.closest('[data-pin-reset]');
+        if (pr) {
+            if (confirm('Remove this user\'s PIN?')) ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('HomeMediaTv/Pin/' + pr.dataset.pinReset + '/Reset') }).then(loadFamilyLists, loadFamilyLists);
+            return;
+        }
+        var md = e.target.closest('[data-msg-delete]');
+        if (md) {
+            ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('HomeMediaTv/Messages/' + md.dataset.msgDelete + '/Delete') }).then(loadFamilyLists, loadFamilyLists);
+            return;
+        }
+        var pd = e.target.closest('[data-push-delete]');
+        if (pd) {
+            ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('HomeMediaTv/Settings/Push/' + pd.dataset.pushDelete + '/Delete') }).then(loadFamilyLists, loadFamilyLists);
+            return;
+        }
         var cm = e.target.closest('[data-chart-move]');
         if (cm) {
             var on = readCharts();
@@ -404,6 +519,23 @@
         if (b.classList.contains('bt-row-move')) { readLists(); move(config.Layout.HomeRows, +b.dataset.i, +b.dataset.d); renderRows(); }
         if (b.classList.contains('bt-c-move')) { readLists(); move(config.Layout.Countries, +b.dataset.i, +b.dataset.d); renderCountries(); }
         if (b.classList.contains('bt-c-del')) { readLists(); config.Layout.Countries.splice(+b.dataset.i, 1); renderCountries(); }
+    });
+
+    function postJson(path, body) {
+        return ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl(path), data: JSON.stringify(body), contentType: 'application/json' });
+    }
+    $('btMsgSend').addEventListener('click', function () {
+        var u = $('btMsgUser').value;
+        postJson('HomeMediaTv/Messages', { Title: $('btMsgTitle').value, Text: $('btMsgText').value, Severity: $('btMsgSeverity').value, Users: u ? [u] : [], ExpiresHours: parseFloat($('btMsgHours').value) || 0 })
+            .then(function () { $('btMsgTitle').value = ''; $('btMsgText').value = ''; loadFamilyLists(); }, function () { Dashboard.alert('The message needs a title or text.'); });
+    });
+    $('btSySaveDefaults').addEventListener('click', function () {
+        postJson('HomeMediaTv/Settings/Defaults', kv($('btSyDefaults').value)).then(loadFamilyLists, loadFamilyLists);
+    });
+    $('btSySendPush').addEventListener('click', function () {
+        var u = $('btSyPushUser').value;
+        postJson('HomeMediaTv/Settings/Push', { Values: kv($('btSyPush').value), Users: u ? [u] : [] })
+            .then(function () { $('btSyPush').value = ''; loadFamilyLists(); }, function () { Dashboard.alert('Nothing to push: use key = value lines with lower-case keys.'); });
     });
 
     $('btAddCountry').addEventListener('click', function () {
@@ -473,6 +605,17 @@
         l.Player.CinemaPrerolls = num('btPlPrerolls', 1);
         l.Player.CinemaTrailers = num('btPlTrailers', 1);
         l.Player.RecordingsManager = $('btPlRecordings').checked;
+        l.Family = l.Family || {};
+        l.Family.SettingsSync = $('btFmSync').checked;
+        l.Family.ProfilePins = $('btFmPins').checked;
+        l.Family.ServerMessages = $('btFmMessages').checked;
+        l.Family.KidsMode = $('btFmKids').checked;
+        l.Family.KidsMaxRating = $('btFmKidsRating').value || l.Family.KidsMaxRating || 'PG';
+        l.Family.KidsBlockUnrated = $('btFmKidsUnrated').checked;
+        l.Family.KidsHideLiveTv = $('btFmKidsLive').checked;
+        l.Family.KidsHideSearch = $('btFmKidsSearch').checked;
+        l.Family.KidsLibraries = [];
+        page.querySelectorAll('.bt-kids-lib').forEach(function (el) { if (el.checked) l.Family.KidsLibraries.push(el.dataset.id); });
         l.Discovery = l.Discovery || {};
         l.Discovery.Ratings = $('btDcRatings').checked;
         l.Discovery.PersonalRatings = $('btDcPersonal').checked;
