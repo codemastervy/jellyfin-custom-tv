@@ -10,7 +10,7 @@ Released as v0.20.1-homemedia.3 (PR 14; plugin 1.2001.3.0).
   - three **skip button styles**: small pill, large centred, or text only (dashboard default, changeable per TV);
   - **Next episode** on credits: when there's a next episode, the button plays it instead of seeking;
   - **dashboard defaults** per segment type. A TV uses them until someone changes that TV's own skip settings
-    (Settings › Playback › Media segments).
+    (in the TV's playback settings for media segments).
 - **Cinema Mode** (off by default): before a movie that starts from the beginning, up to 3 pre-rolls from a folder
   on the server, then up to 3 trailers of unwatched movies in your library (no higher age rating than the movie).
   Back or OK skips a pre-roll. When it's on, it replaces Jellyfin's own intros so nothing plays twice.
@@ -62,7 +62,7 @@ seek paths on the must-not-break list:
 | Default action per segment type (Intro, Credits, Preview, Recap, Commercial) | not set (the TV's own settings) |
 | Cinema Mode | off |
 | Pre-rolls before a movie / trailers before a movie | 1 / 1 |
-| Cinema Mode folder (Services and keys) | empty |
+| Pre-roll folder on the server | empty |
 | Recordings manager | on |
 
 On the TV, Settings › Home Media TV › Player and Live TV has: skip button style, second subtitle, Cinema Mode and
