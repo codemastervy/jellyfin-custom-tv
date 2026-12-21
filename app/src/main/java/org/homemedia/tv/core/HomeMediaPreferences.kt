@@ -54,6 +54,17 @@ class HomeMediaPreferences(context: Context) : SharedPreferenceStore(
 		/** Player and Live TV: this TV's own switches (the dashboard switch must be on too). */
 		val dualSubsOnTv = booleanPreference("dual_subs_on_tv", true)
 		val recordingsManagerOnTv = booleanPreference("recordings_manager_on_tv", true)
+		/** Family: Kids Mode on this TV, and the local PIN hash that unlocks it (works offline). */
+		val kidsMode = booleanPreference("kids_mode", false)
+		val kidsPinHash = stringPreference("kids_pin_hash", "")
+		val kidsFails = intPreference("kids_fails", 0)
+		val kidsLockouts = intPreference("kids_lockouts", 0)
+		val kidsLockUntil = longPreference("kids_lock_until", 0)
+		/** Settings sync: write to (and read first from) the "tv" profile instead of "all". */
+		val syncUseTvProfile = booleanPreference("sync_use_tv_profile", false)
+		/** Settings sync state: last synced value and time per key (JSON), last applied push. */
+		val syncSnapshot = stringPreference("sync_snapshot", "{}")
+		val syncPushVersion = intPreference("sync_push_version", 0)
 
 		// Internal state
 		val themeFetchedAt = longPreference("theme_fetched_at", 0)

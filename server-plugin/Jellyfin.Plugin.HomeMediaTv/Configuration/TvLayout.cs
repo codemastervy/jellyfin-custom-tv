@@ -151,6 +151,9 @@ public class TvLayout
     /// <summary>Gets or sets the Player and Live TV switches.</summary>
     public PlayerSettings Player { get; set; } = new();
 
+    /// <summary>Gets or sets the Family and sync switches.</summary>
+    public Family.FamilySettings Family { get; set; } = new();
+
     /// <summary>Gets or sets a value indicating whether each TV may override settings.</summary>
     public bool AllowTvOverrides { get; set; } = true;
 
@@ -200,6 +203,7 @@ public class TvLayout
         Look = (Look ?? new LookSettings()).Normalize();
         Discovery = (Discovery ?? new DiscoverySettings()).Normalize();
         Player = (Player ?? new PlayerSettings()).Normalize();
+        Family = (Family ?? new Family.FamilySettings()).Normalize();
         return this;
     }
 }

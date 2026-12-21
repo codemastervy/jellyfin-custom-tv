@@ -71,7 +71,7 @@ Command to check this list is complete:
 | `ui/home/HomeFragmentLiveTVRow.kt` | Uses `HomeLiveTvButtons.adapterOrNull()` while the HomeMedia theme is active | Home's Live TV row shows the web's pills (Programs, Guide, Channels, Recordings, Manage when the recordings manager is on, Schedule, Series) |
 | `ui/presentation/CardPresenter.kt` | Card content wrapped in a `Box` with `CardLabels(item.baseItem)` top-right | Poster labels (NEW, 4K, DV, HDR, Atmos) |
 | `ui/navigation/Destinations.kt` | `itemDetails` asks `DetailStyles.destinationOrNull` first (Spotlight / Quick Look), upstream details otherwise | Detail screen styles |
-| `ui/home/HomeRowsFragment.kt` | `SetupWizard.maybeShow()`, `HomeRowStyles.install(…)` (per-row card styles), `SeasonalHomeRow.attach(…)` and `ChartHomeRows.attach(…)` (chart rows) after the upstream rows; `ChartHomeRows.onItemClicked` in the click listeners (cards of titles not in the library); attaches recent/favourite channel rows (top) and country rows (bottom); `onViewCreated` → `HomeMediaHomeRows.setUp(grid)` (room for the first row title, selected-row tracking); when the channel rows arrive, a selection they pushed down goes back to the top row; `HomeLiveTvButtons.onClick` handles the Programs and Channels pills first | Faster channel access from Home |
+| `ui/home/HomeRowsFragment.kt` | (see also Kids Mode below) `SetupWizard.maybeShow()`, `HomeRowStyles.install(…)` (per-row card styles), `SeasonalHomeRow.attach(…)` and `ChartHomeRows.attach(…)` (chart rows) after the upstream rows; `ChartHomeRows.onItemClicked` in the click listeners (cards of titles not in the library); attaches recent/favourite channel rows (top) and country rows (bottom); `onViewCreated` → `HomeMediaHomeRows.setUp(grid)` (room for the first row title, selected-row tracking); when the channel rows arrive, a selection they pushed down goes back to the top row; `HomeLiveTvButtons.onClick` handles the Programs and Channels pills first | Faster channel access from Home |
 | `ui/search/SearchFragment.kt` | After each result update: `SmartSearchRow.show(…)` adds a "Smart results" row on top | Smart Search (Phase 2) |
 | `ui/browsing/BrowseViewFragment.java` | Live TV screen: pill buttons row and our channel rows; first row selected when they arrive | Live TV screen layout from the brief |
 | `ui/playback/CustomPlaybackOverlayFragment.java` | `LiveTvPlayerHelper` gets keys first: digits, CH±, recall, OK = mini guide, starting screen | Faster navigation while watching |
@@ -90,6 +90,9 @@ Command to check this list is complete:
 | `ui/playback/overlay/action/ClosedCaptionsAction.kt` | "Second subtitle…" at the end of the subtitle menu when it's on; it opens `HomeMediaDualSubs.showMenu(…)` | Two subtitle tracks (Phase 3) |
 | `util/sdk/SdkPlaybackHelper.kt` | When Cinema Mode is on, `HomeMediaCinema.intros(…)` replaces the server's intros | Cinema Mode |
 | `ui/playback/PlaybackLauncher.kt` | When Cinema Mode has pre-rolls, `CinemaPrerollFragment` plays them first, then opens the player | Cinema Mode |
+| `ui/startup/StartupActivity.kt` | `openNextActivity` asks `ProfilePin.gate(…)` first; when it's cancelled the session ends and the user picker shows | Profile PINs (Phase 4) |
+| `ui/home/HomeRowsFragment.kt` | In Kids Mode the upstream sections are skipped and `KidsHome.attach(…)` adds the Kids Mode rows instead | Kids Mode (Phase 4) |
+| `ui/playback/PlaybackLauncher.kt` | In Kids Mode, `KidsMode.intercept(…)` checks the age limit with the server before a video plays | Kids Mode (Phase 4) |
 
 ## CI
 

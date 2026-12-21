@@ -361,6 +361,55 @@ fun HomeMediaSettingsScreen() {
 			)
 		}
 
+		item { ListSection(headingContent = { Text("Family") }) }
+
+		item {
+			val context = androidx.compose.ui.platform.LocalContext.current
+			val scope = androidx.compose.runtime.rememberCoroutineScope()
+			ListButton(
+				headingContent = { Text("Profile PIN") },
+				captionContent = { Text("Set, change or remove the PIN asked for when this user is picked") },
+				onClick = {
+					scope.launch {
+						val line = runCatching { org.homemedia.tv.family.ProfilePin.manage(context) }.getOrElse { "Couldn't reach the server." }
+						if (line != null) android.widget.Toast.makeText(context, line, android.widget.Toast.LENGTH_LONG).show()
+					}
+				},
+				modifier = Modifier.focusKey("homemedia_profile_pin"),
+			)
+		}
+
+		item {
+			val context = androidx.compose.ui.platform.LocalContext.current
+			val scope = androidx.compose.runtime.rememberCoroutineScope()
+			ListButton(
+				headingContent = { Text("Kids Mode") },
+				captionContent = { Text("A simpler Home with the kids libraries and an age limit. Leaving it needs your PIN. Needs the server's Kids Mode switch.") },
+				onClick = {
+					scope.launch {
+						val line = runCatching { org.homemedia.tv.family.KidsMode.enter(context) }.getOrElse { "Couldn't reach the server." }
+						if (line != null) android.widget.Toast.makeText(context, line, android.widget.Toast.LENGTH_LONG).show()
+					}
+				},
+				modifier = Modifier.focusKey("homemedia_kids_mode"),
+			)
+		}
+
+		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.syncUseTvProfile)
+			val scope = androidx.compose.runtime.rememberCoroutineScope()
+			ListButton(
+				headingContent = { Text("Use a TV profile for synced settings") },
+				captionContent = { Text("When the server syncs settings: keep this user's TV settings apart from their other devices") },
+				trailingContent = { Checkbox(checked = value) },
+				onClick = {
+					value = !value
+					scope.launch { runCatching { org.homemedia.tv.family.SettingsSyncClient.sync() } }
+				},
+				modifier = Modifier.focusKey("homemedia_sync_tv_profile"),
+			)
+		}
+
 		item {
 			ListSection(headingContent = { Text("Updates") })
 		}

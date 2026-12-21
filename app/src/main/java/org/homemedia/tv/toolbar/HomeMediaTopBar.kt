@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,13 +77,16 @@ fun topBarPills(
 	favoritesLabel: String,
 	liveTvLabel: String,
 	features: org.homemedia.tv.discovery.FeaturesInfo = org.homemedia.tv.discovery.FeaturesInfo(),
+	kids: org.homemedia.tv.family.FamilySettings? = null,
 ): List<PillItem> = buildList {
 	add(PillItem(TopBarSection.FAVORITES, favoritesLabel))
-	if (views.any { it.collectionType == CollectionType.LIVETV }) add(PillItem(TopBarSection.LIVE_TV, liveTvLabel))
-	if (features.ratings || features.personalRatings) add(PillItem(org.homemedia.tv.discovery.RatedGridFragment.SECTION, "Top rated"))
-	if (features.calendar) add(PillItem(org.homemedia.tv.discovery.CalendarFragment.SECTION, "Calendar"))
+	if (views.any { it.collectionType == CollectionType.LIVETV } && kids?.kidsHideLiveTv != true) add(PillItem(TopBarSection.LIVE_TV, liveTvLabel))
+	// Kids Mode: no Top rated or Calendar, and only the kids libraries
+	if (kids == null && (features.ratings || features.personalRatings)) add(PillItem(org.homemedia.tv.discovery.RatedGridFragment.SECTION, "Top rated"))
+	if (kids == null && features.calendar) add(PillItem(org.homemedia.tv.discovery.CalendarFragment.SECTION, "Calendar"))
 	for (view in views) {
 		if (view.collectionType == CollectionType.LIVETV) continue
+		if (kids != null && !org.homemedia.tv.family.KidsHome.keepLibrary(view.id.toString(), kids)) continue
 		add(PillItem(view.id.toString(), view.name.orEmpty()))
 	}
 }
@@ -111,8 +115,11 @@ fun HomeMediaTopBar(selected: String) {
 	androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { discovery.refresh() } }
 	val favoritesLabel = stringResource(R.string.homemedia_favorites_tab)
 	val liveTvLabel = stringResource(R.string.homemedia_live_tv_tab)
-	val pills = remember(views, features, favoritesLabel, liveTvLabel) {
-		topBarPills(views, favoritesLabel, liveTvLabel, features)
+	val kidsOn by org.homemedia.tv.family.KidsMode.activeFlow.collectAsState()
+	val kids = remember(kidsOn) { org.homemedia.tv.family.KidsMode.settingsIfActive() }
+	val scope = androidx.compose.runtime.rememberCoroutineScope()
+	val pills = remember(views, features, favoritesLabel, liveTvLabel, kids) {
+		topBarPills(views, favoritesLabel, liveTvLabel, features, kids)
 	}
 	Row(
 		modifier = Modifier
@@ -144,13 +151,18 @@ fun HomeMediaTopBar(selected: String) {
 			},
 		)
 		Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-			IconButton(onClick = { if (selected != TopBarSection.SEARCH) navigationRepository.navigate(Destinations.search()) }) {
+			if (kids?.kidsHideSearch != true) IconButton(onClick = { if (selected != TopBarSection.SEARCH) navigationRepository.navigate(Destinations.search()) }) {
 				Icon(ImageVector.vectorResource(R.drawable.ic_search), contentDescription = stringResource(R.string.lbl_search))
 			}
-			IconButton(onClick = { settingsViewModel.show() }) {
+			if (kids != null) {
+				// Kids Mode: no Settings or user switching; this button leaves Kids Mode with the PIN
+				IconButton(onClick = { scope.launch { org.homemedia.tv.family.KidsMode.exit(context) } }) {
+					Icon(ImageVector.vectorResource(R.drawable.ic_logout), contentDescription = stringResource(R.string.homemedia_kids_exit))
+				}
+			} else IconButton(onClick = { settingsViewModel.show() }) {
 				Icon(ImageVector.vectorResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.lbl_settings))
 			}
-			IconButton(
+			if (kids == null) IconButton(
 				onClick = {
 					mediaManager.clearAudioQueue()
 					sessionRepository.destroyCurrentSession()
