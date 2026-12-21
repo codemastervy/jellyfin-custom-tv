@@ -54,6 +54,8 @@ class HomeMediaPreferences(context: Context) : SharedPreferenceStore(
 		/** Player and Live TV: this TV's own switches (the dashboard switch must be on too). */
 		val dualSubsOnTv = booleanPreference("dual_subs_on_tv", true)
 		val recordingsManagerOnTv = booleanPreference("recordings_manager_on_tv", true)
+		val timeshiftOnTv = booleanPreference("timeshift_on_tv", true)
+		val stallRecoveryOnTv = booleanPreference("stall_recovery_on_tv", true)
 		/** Second subtitle look: size (Small/Medium/Large), colour (White/Yellow/Cyan), place (Top/AboveFirst). */
 		val dualSubsSize = stringPreference("dual_subs_size", "Medium")
 		val dualSubsColour = stringPreference("dual_subs_colour", "White")

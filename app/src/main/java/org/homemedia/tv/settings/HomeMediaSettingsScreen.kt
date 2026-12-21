@@ -381,6 +381,28 @@ fun HomeMediaSettingsScreen() {
 		}
 
 		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.timeshiftOnTv)
+			ListButton(
+				headingContent = { Text("Pause and rewind live channels") },
+				captionContent = { Text("Play/Pause, Rewind and Fast-forward on the remote, when the server has it on") },
+				trailingContent = { Checkbox(checked = value) },
+				onClick = { value = !value },
+				modifier = Modifier.focusKey("homemedia_timeshift"),
+			)
+		}
+
+		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.stallRecoveryOnTv)
+			ListButton(
+				headingContent = { Text("Restart stalled channels") },
+				captionContent = { Text("When a channel freezes, try again, then switch to the server, when the server has it on") },
+				trailingContent = { Checkbox(checked = value) },
+				onClick = { value = !value },
+				modifier = Modifier.focusKey("homemedia_stall_recovery"),
+			)
+		}
+
+		item {
 			var value by rememberPreference(prefs, HomeMediaPreferences.recordingsManagerOnTv)
 			ListButton(
 				headingContent = { Text("Manage recordings") },

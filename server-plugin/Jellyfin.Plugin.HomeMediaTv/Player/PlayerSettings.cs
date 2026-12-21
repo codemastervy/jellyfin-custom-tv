@@ -30,6 +30,18 @@ public class PlayerSettings
     /// <summary>Gets or sets how many trailers from the library play (0–3).</summary>
     public int CinemaTrailers { get; set; } = 1;
 
+    /// <summary>Gets or sets a value indicating whether live channels played straight from their stream can be paused and rewound (local buffer, experimental).</summary>
+    public bool Timeshift { get; set; }
+
+    /// <summary>Gets or sets how far back a live channel can be rewound, in minutes (1–120).</summary>
+    public int TimeshiftMinutes { get; set; } = 30;
+
+    /// <summary>Gets or sets the TV's buffer size for pause and rewind, in MB (256–8192).</summary>
+    public int TimeshiftCacheMb { get; set; } = 1024;
+
+    /// <summary>Gets or sets a value indicating whether a stalled live channel is restarted automatically (experimental).</summary>
+    public bool StallRecovery { get; set; }
+
     /// <summary>Gets or sets a value indicating whether the recordings manager is shown.</summary>
     public bool RecordingsManager { get; set; } = true;
 
@@ -43,6 +55,8 @@ public class PlayerSettings
             .ToDictionary(kv => kv.Key, kv => kv.Value);
         CinemaPrerolls = Math.Clamp(CinemaPrerolls, 0, 3);
         CinemaTrailers = Math.Clamp(CinemaTrailers, 0, 3);
+        TimeshiftMinutes = Math.Clamp(TimeshiftMinutes, 1, 120);
+        TimeshiftCacheMb = Math.Clamp(TimeshiftCacheMb, 256, 8192);
         return this;
     }
 }

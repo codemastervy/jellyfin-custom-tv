@@ -899,6 +899,7 @@ public class PlaybackController implements PlaybackControllerNotifiable {
 
     public void stop() {
         org.homemedia.tv.faststart.HomeMediaLiveStart.stop();
+        org.homemedia.tv.livetv.timeshift.LiveTvExtras.detach(); // HomeMedia: Live TV extras
         refreshCurrentPosition();
         Timber.i("stop called at %s", mCurrentPosition);
         stopReportLoop();
@@ -1261,6 +1262,10 @@ public class PlaybackController implements PlaybackControllerNotifiable {
 
             mPlaybackState = PlaybackState.PLAYING;
             interactionTracker.notifyStart(getCurrentlyPlayingItem());
+            // HomeMedia: stall recovery and pause/rewind watch the live channel's player
+            if (isLiveTv && mFragment != null && getCurrentlyPlayingItem() != null) {
+                org.homemedia.tv.livetv.timeshift.LiveTvExtras.attach(mFragment.requireContext(), mVideoManager.mExoPlayer, getCurrentlyPlayingItem().getId().toString(), () -> { stop(); play(mCurrentPosition); });
+            }
             mCurrentTranscodeStartTime = mCurrentStreamInfo.getPlayMethod() == PlayMethod.TRANSCODE ? Instant.now().toEpochMilli() : 0;
             startReportLoop();
         }
