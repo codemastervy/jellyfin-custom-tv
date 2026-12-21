@@ -3,6 +3,14 @@
     "guid": "4f8f0f3e-6b0a-4c2e-9a77-b5b1d2a0c7e1",
     "versions": [
       {
+        "version": "1.2001.5.0",
+        "changelog": "First release.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/codemastervy/jellyfin-custom-tv/releases/download/v0.20.1-homemedia.5/homemedia-tv-companion_1.2001.5.0.zip",
+        "checksum": "f8f98488c6619b1aa42c25b950b8e4d8",
+        "timestamp": "2026-12-21T05:28:38Z"
+      },
+      {
         "version": "1.2001.1.0",
         "changelog": "First release.",
         "targetAbi": "12.4.0.0",
