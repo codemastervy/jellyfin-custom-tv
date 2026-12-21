@@ -93,6 +93,9 @@ Command to check this list is complete:
 | `ui/startup/StartupActivity.kt` | `openNextActivity` asks `ProfilePin.gate(…)` first; when it's cancelled the session ends and the user picker shows | Profile PINs (Phase 4) |
 | `ui/home/HomeRowsFragment.kt` | In Kids Mode the upstream sections are skipped and `KidsHome.attach(…)` adds the Kids Mode rows instead | Kids Mode (Phase 4) |
 | `ui/playback/PlaybackLauncher.kt` | In Kids Mode, `KidsMode.intercept(…)` checks the age limit with the server before a video plays | Kids Mode (Phase 4) |
+| `ui/presentation/MyDetailsOverviewRowPresenter.kt` | After the info row is filled, `ClassicRatings.attach(…)` adds the ratings line | Ratings on the Classic details screen |
+| `ui/livetv/LiveTvGuideFragment.java` | After inflating, `Oled.guide(…)` turns the guide's panels black when OLED black is on | OLED black on the guide |
+| `ui/playback/PlaybackController.java` | `onPrepared` (Live TV) attaches `LiveTvExtras` to the player with a restart action; `stop()` detaches it | Pause/rewind and stall recovery for live channels (both off by default) |
 
 ## CI
 
@@ -100,5 +103,5 @@ Command to check this list is complete:
 |---|---|---|
 | `.github/workflows/app-build.yaml`, `app-lint.yaml`, `app-test.yaml`, `gradlew-validate.yaml` | Branch `master` → `main` | Our default branch |
 | `.github/workflows/app-publish.yaml` | Deleted | It uploads to repo.jellyfin.org; replaced by `homemedia-release.yaml` |
-| `.github/workflows/homemedia-*.yaml`, `.github/dependabot.yml` (new) | Release, plugin tests, weekly upstream check, dependency updates | See README › Releases and UPDATING.md |
+| `.github/workflows/homemedia-*.yaml`, `.github/dependabot.yml` (new) | Release, plugin tests, device tests on an Android TV emulator, weekly upstream check, dependency updates | See README › Releases and UPDATING.md |
 | `.github/workflows/repo-*.yaml` | Unchanged | They only run when the owner is `jellyfin` |

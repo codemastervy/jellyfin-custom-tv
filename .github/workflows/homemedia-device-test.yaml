@@ -47,6 +47,11 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: ./gradlew :app:connectedDebugAndroidTest
+      - name: List the device test results
+        if: always()
+        run: |
+          find app/build/outputs/androidTest-results -name '*.xml' -exec grep -ho '<testcase name="[^"]*" classname="[^"]*"' {} + || true
+          find app/build/outputs/androidTest-results -name '*.xml' -exec grep -c '<failure' {} + || true
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
