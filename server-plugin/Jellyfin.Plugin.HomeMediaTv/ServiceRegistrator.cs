@@ -18,6 +18,7 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<ThemeService>();
         serviceCollection.AddSingleton<ReleaseService>();
         serviceCollection.AddSingleton<HomeMediaTvService>();
+        serviceCollection.AddSingleton<Discovery.DiscoveryService>();
         serviceCollection.AddHostedService(sp => sp.GetRequiredService<HomeMediaTvService>());
     }
 }
