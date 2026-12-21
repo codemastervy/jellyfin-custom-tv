@@ -67,6 +67,7 @@ class SearchFragment : Fragment() {
 
 			viewModel.searchResultsFlow.collect { results ->
 				searchFragmentDelegate.showResults(results)
+				org.homemedia.tv.discovery.SmartSearchRow.show(requireContext(), searchFragmentDelegate.rowsAdapter, query.text) // HomeMedia
 			}
 		}
 

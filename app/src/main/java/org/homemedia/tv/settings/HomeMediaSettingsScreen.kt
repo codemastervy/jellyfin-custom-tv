@@ -267,6 +267,54 @@ fun HomeMediaSettingsScreen() {
 			)
 		}
 
+		item { ListSection(headingContent = { Text("Ratings and discovery") }) }
+
+		item {
+			val discovery = koinInject<org.homemedia.tv.discovery.DiscoveryClient>()
+			var value by rememberPreference(prefs, HomeMediaPreferences.ratingsOnTv)
+			ListButton(
+				headingContent = { Text("Show ratings") },
+				captionContent = { Text("IMDb, Rotten Tomatoes and more on the details screens, when the server has them") },
+				trailingContent = { Checkbox(checked = value) },
+				onClick = { value = !value; discovery.applyLocal() },
+				modifier = Modifier.focusKey("homemedia_ratings_on_tv"),
+			)
+		}
+
+		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.ratingScale)
+			ListButton(
+				headingContent = { Text("My ratings use") },
+				captionContent = { Text(org.homemedia.tv.discovery.RatingScale.of(value).label) },
+				onClick = { value = c.next(org.homemedia.tv.discovery.RatingScale.entries.map { it.key }, org.homemedia.tv.discovery.RatingScale.of(value).key) },
+				modifier = Modifier.focusKey("homemedia_rating_scale"),
+			)
+		}
+
+		item {
+			val discovery = koinInject<org.homemedia.tv.discovery.DiscoveryClient>()
+			var value by rememberPreference(prefs, HomeMediaPreferences.chartRowsOnTv)
+			ListButton(
+				headingContent = { Text("Chart rows on Home") },
+				captionContent = { Text("Trending, popular and top titles, when the server has them") },
+				trailingContent = { Checkbox(checked = value) },
+				onClick = { value = !value; discovery.applyLocal() },
+				modifier = Modifier.focusKey("homemedia_charts_on_tv"),
+			)
+		}
+
+		item {
+			val discovery = koinInject<org.homemedia.tv.discovery.DiscoveryClient>()
+			var value by rememberPreference(prefs, HomeMediaPreferences.smartSearchOnTv)
+			ListButton(
+				headingContent = { Text("Smart Search") },
+				captionContent = { Text("Search with sentences like \"90s comedy with Shah Rukh Khan\", when the server has it on") },
+				trailingContent = { Checkbox(checked = value) },
+				onClick = { value = !value; discovery.applyLocal() },
+				modifier = Modifier.focusKey("homemedia_smart_on_tv"),
+			)
+		}
+
 		item {
 			ListSection(headingContent = { Text("Updates") })
 		}

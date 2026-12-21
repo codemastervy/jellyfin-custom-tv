@@ -1,6 +1,5 @@
 package org.homemedia.tv.look
 
-import androidx.leanback.widget.ArrayObjectAdapter
 import androidx.leanback.widget.HeaderItem
 import androidx.leanback.widget.ListRow
 import androidx.leanback.widget.Presenter
@@ -40,7 +39,8 @@ object SeasonalHomeRow {
 				val items = withContext(Dispatchers.IO) {
 					koin.get<ApiClient>().itemsApi.getItems(ids = ids, fields = ItemRepository.browseFields, enableUserData = true).content.items
 				}.sortedBy { ids.indexOf(it.id) }
-				val rowAdapter = ArrayObjectAdapter(presenter)
+				// MutableObjectAdapter: upstream's click handler casts the row adapter to it
+				val rowAdapter = MutableObjectAdapter<Any>(presenter)
 				items.forEach { rowAdapter.add(BaseItemDtoBaseRowItem(it)) }
 				adapter.add(insertIndex(adapter.size()), ListRow(HeaderItem(info.title), rowAdapter))
 			}.onFailure { Timber.w(it, "Seasonal row") }

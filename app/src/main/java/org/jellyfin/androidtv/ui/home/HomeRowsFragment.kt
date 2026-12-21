@@ -145,6 +145,7 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 				org.homemedia.tv.setup.SetupWizard.maybeShow() // HomeMedia: first-run wizard
 				@Suppress("UNCHECKED_CAST") org.homemedia.tv.look.HomeRowStyles.install(adapter as MutableObjectAdapter<Row>, cardPresenter) // HomeMedia
 				@Suppress("UNCHECKED_CAST") org.homemedia.tv.look.SeasonalHomeRow.attach(lifecycleScope, adapter as MutableObjectAdapter<Row>, cardPresenter) // HomeMedia
+				@Suppress("UNCHECKED_CAST") org.homemedia.tv.discovery.ChartHomeRows.attach(lifecycleScope, adapter as MutableObjectAdapter<Row>, cardPresenter) // HomeMedia
 				if (currentUser.policy?.enableLiveTvAccess == true) {
 					@Suppress("UNCHECKED_CAST")
 					val homemediaAdapter = adapter as MutableObjectAdapter<Row>
@@ -175,6 +176,7 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 			registerListener(ItemViewClickedListener())
 			registerListener(notificationsRow::onItemClicked)
 			registerListener { _, item, _, _ -> homemediaTopRows.onItemClicked(item) }
+			registerListener { _, item, _, _ -> org.homemedia.tv.discovery.ChartHomeRows.onItemClicked(item) } // HomeMedia
 		}
 
 		onItemViewSelectedListener = CompositeSelectedListener().apply {
