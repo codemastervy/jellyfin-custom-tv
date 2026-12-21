@@ -146,3 +146,4 @@ Jellyfin and its logo belong to the Jellyfin project; this app is not made, chec
 
 Licensed under the GNU General Public License v2.0, like upstream (see [LICENSE](LICENSE)). The Inter font is
 under the SIL Open Font License ([third_party/inter/OFL.txt](third_party/inter/OFL.txt)).
+

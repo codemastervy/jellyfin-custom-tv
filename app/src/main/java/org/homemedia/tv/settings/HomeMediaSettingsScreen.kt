@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
 import org.homemedia.tv.core.HomeMediaPreferences
@@ -39,6 +41,18 @@ internal object HomeMediaSettingChoices {
 		StartScreen.LiveTv.name -> "Live TV"
 		StartScreen.LastChannel.name -> "Last channel"
 		else -> "Server default"
+	}
+
+	val mediaBarLayouts = listOf("", "FullBleed", "Card", "Minimal")
+	val mediaBarSources = listOf("", "Random", "NewReleases", "RecentlyAdded", "Favourites")
+	fun lookLabel(value: String, serverDefault: String): String {
+		fun name(v: String) = when (v) {
+			"FullBleed" -> "Full-bleed"
+			"NewReleases" -> "New releases"
+			"RecentlyAdded" -> "Recently added"
+			else -> v
+		}
+		return if (value.isEmpty()) "Server default (${name(serverDefault)})" else name(value)
 	}
 
 	fun delayLabel(value: Int) = if (value < 0) "Server default" else "%.1f s".format(value / 1000f)
@@ -132,6 +146,115 @@ fun HomeMediaSettingsScreen() {
 				trailingContent = { Checkbox(checked = if (allow) slideshow else true) },
 				onClick = { if (allow) slideshow = !slideshow },
 				modifier = Modifier.focusKey("homemedia_slideshow"),
+			)
+		}
+
+		item { ListSection(headingContent = { Text("Look") }) }
+
+		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.mediaBarLayout)
+			ListButton(
+				headingContent = { Text("Media bar layout") },
+				captionContent = { Text(c.lookLabel(value, layout.look.mediaBarLayout)) },
+				onClick = { value = c.next(c.mediaBarLayouts, value) },
+				modifier = Modifier.focusKey("homemedia_mediabar_layout"),
+			)
+		}
+
+		item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.mediaBarSource)
+			val sources = if (layout.look.newReleases) c.mediaBarSources else c.mediaBarSources - "NewReleases"
+			ListButton(
+				headingContent = { Text("Media bar shows") },
+				captionContent = { Text(c.lookLabel(value, layout.look.mediaBarSource)) },
+				onClick = { value = c.next(sources, value) },
+				modifier = Modifier.focusKey("homemedia_mediabar_source"),
+			)
+		}
+
+		item {
+			// live preview of the Look choices, drawn with artwork from this library
+			val barLayout by rememberPreference(prefs, HomeMediaPreferences.mediaBarLayout)
+			val oledPref by rememberPreference(prefs, HomeMediaPreferences.oled)
+			val detailPref by rememberPreference(prefs, HomeMediaPreferences.detailStyle)
+			val rowPref by rememberPreference(prefs, HomeMediaPreferences.rowStyles)
+			val look = org.homemedia.tv.look.EffectiveLook.of(layout.look, barLayout, "", oledPref, "")
+			val previewItems = org.homemedia.tv.setup.rememberPreviewItems()
+			org.homemedia.tv.setup.LookPreview(
+				org.homemedia.tv.setup.PreviewChoice(
+					look.layout,
+					org.homemedia.tv.look.HomeRowStyles.styleFor("*", org.homemedia.tv.look.HomeRowStyles.decode(rowPref), layout.look),
+					org.homemedia.tv.details.DetailStyles.styleOf(detailPref, layout.look),
+					look.oled, look.posterLabels,
+				),
+				previewItems,
+				Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+			)
+		}
+
+		if (layout.look.detailStyles) item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.detailStyle)
+			ListButton(
+				headingContent = { Text("Details screen") },
+				captionContent = { Text(if (value.isEmpty()) "Server default (${layout.look.defaultDetailStyle})" else org.homemedia.tv.details.DetailStyle.entries.firstOrNull { it.name == value }?.label ?: value) },
+				onClick = { value = c.next(listOf("") + org.homemedia.tv.details.DetailStyle.entries.map { it.name }, value) },
+				modifier = Modifier.focusKey("homemedia_detail_style"),
+			)
+		}
+
+		if (layout.look.rowStyles) {
+			val titles = listOf("*") + prefs[HomeMediaPreferences.rowStyleTitles].split('\n').filter { it.isNotBlank() }
+			titles.forEach { title ->
+				item {
+					var json by rememberPreference(prefs, HomeMediaPreferences.rowStyles)
+					val map = org.homemedia.tv.look.HomeRowStyles.decode(json)
+					val current = map[title].orEmpty()
+					ListButton(
+						headingContent = { Text(if (title == "*") "Row style (all rows)" else "Row style: $title") },
+						captionContent = { Text(if (current.isEmpty()) (if (title == "*") "Server default (${layout.look.defaultRowStyle})" else "Same as all rows") else current) },
+						onClick = {
+							val next = c.next(listOf("") + org.homemedia.tv.look.RowStyle.entries.map { it.name }, current)
+							json = org.homemedia.tv.look.HomeRowStyles.encode(if (next.isEmpty()) map - title else map + (title to next))
+						},
+						modifier = Modifier.focusKey("homemedia_row_style_$title"),
+					)
+				}
+			}
+		}
+
+		item {
+			val navigation = koinInject<org.jellyfin.androidtv.ui.navigation.NavigationRepository>()
+			ListButton(
+				headingContent = { Text("Run the setup wizard again") },
+				onClick = { navigation.navigate(org.homemedia.tv.setup.SetupWizard.destination()) },
+				modifier = Modifier.focusKey("homemedia_setup_again"),
+			)
+		}
+
+		if (layout.look.oledAvailable) item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.oled)
+			val themeRepository = koinInject<org.homemedia.tv.theme.ThemeRepository>()
+			ListButton(
+				headingContent = { Text("OLED true black") },
+				captionContent = { Text(c.directLabel(value)) },
+				onClick = {
+					value = c.next(c.directPlay, value)
+					// apply right away (Compose screens redraw; other screens on next start)
+					val on = org.homemedia.tv.look.EffectiveLook.of(layout.look, "", "", value, "").oled
+					org.homemedia.tv.theme.HomeMediaTheme.tokens = org.homemedia.tv.theme.ThemeRepository.applyOverrides(themeRepository.loadInitial(), layout.theme, on)
+				},
+				modifier = Modifier.focusKey("homemedia_oled"),
+			)
+		}
+
+		if (layout.look.trailerPreview) item {
+			var value by rememberPreference(prefs, HomeMediaPreferences.trailerPreview)
+			ListButton(
+				headingContent = { Text("Trailer preview in the media bar") },
+				captionContent = { Text("Muted local trailers after a few seconds of focus") },
+				trailingContent = { Checkbox(checked = value != "off") },
+				onClick = { value = if (value == "off") "" else "off" },
+				modifier = Modifier.focusKey("homemedia_trailer_preview"),
 			)
 		}
 

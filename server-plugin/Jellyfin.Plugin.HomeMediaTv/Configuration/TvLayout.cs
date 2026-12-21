@@ -1,3 +1,5 @@
+using Jellyfin.Plugin.HomeMediaTv.Look;
+
 namespace Jellyfin.Plugin.HomeMediaTv.Configuration;
 
 /// <summary>Screen the app opens into.</summary>
@@ -138,6 +140,9 @@ public class TvLayout
     /// <summary>Gets or sets the theme settings.</summary>
     public ThemeSettings Theme { get; set; } = new();
 
+    /// <summary>Gets or sets the Look switches and defaults (media bar, rows, labels, details, seasonal, OLED).</summary>
+    public LookSettings Look { get; set; } = new();
+
     /// <summary>Gets or sets a value indicating whether each TV may override settings.</summary>
     public bool AllowTvOverrides { get; set; } = true;
 
@@ -184,6 +189,7 @@ public class TvLayout
         FastStart.WarmupTimeoutSeconds = Math.Clamp(FastStart.WarmupTimeoutSeconds, 3, 30);
         Screensaver ??= new ScreensaverSettings();
         Theme ??= new ThemeSettings();
+        Look = (Look ?? new LookSettings()).Normalize();
         return this;
     }
 }
