@@ -117,7 +117,8 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 			if (!isActive) return@launch
 
 			// Actually add the sections
-			for (section in homesections) when (section) {
+			val homemediaKids = org.homemedia.tv.family.KidsMode.active() // HomeMedia: Kids Mode has its own rows
+			if (!homemediaKids) for (section in homesections) when (section) {
 				HomeSectionType.LATEST_MEDIA -> rows.add(helper.loadRecentlyAdded(userViewsRepository.views.first()))
 				HomeSectionType.LIBRARY_TILES_SMALL -> rows.add(HomeFragmentViewsRow(small = false))
 				HomeSectionType.LIBRARY_BUTTONS -> rows.add(HomeFragmentViewsRow(small = true))
@@ -142,6 +143,7 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 				notificationsRow.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
 				nowPlaying.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
 				for (row in rows) row.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
+				if (homemediaKids) { org.homemedia.tv.family.KidsHome.attach(lifecycleScope, adapter as MutableObjectAdapter<Row>, cardPresenter); return@withContext } // HomeMedia
 				org.homemedia.tv.setup.SetupWizard.maybeShow() // HomeMedia: first-run wizard
 				@Suppress("UNCHECKED_CAST") org.homemedia.tv.look.HomeRowStyles.install(adapter as MutableObjectAdapter<Row>, cardPresenter) // HomeMedia
 				@Suppress("UNCHECKED_CAST") org.homemedia.tv.look.SeasonalHomeRow.attach(lifecycleScope, adapter as MutableObjectAdapter<Row>, cardPresenter) // HomeMedia

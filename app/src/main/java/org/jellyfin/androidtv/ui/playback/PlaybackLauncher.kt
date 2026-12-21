@@ -45,6 +45,8 @@ class PlaybackLauncher(
 		shuffle: Boolean = false,
 	) {
 		val isAudio = items.any { it.mediaType == MediaType.AUDIO }
+		// HomeMedia: Kids Mode checks the age limit with the server first
+		if (!isAudio && org.homemedia.tv.family.KidsMode.intercept(context, items) { launch(context, items, position, replace, itemsPosition, shuffle) }) return
 
 		if (isAudio) {
 			mediaManager.playNow(context, items, itemsPosition, shuffle)

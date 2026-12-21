@@ -135,6 +135,8 @@ class StartupActivity : FragmentActivity() {
 		}.launchIn(lifecycleScope)
 
 	private suspend fun openNextActivity() {
+		// HomeMedia: profile PIN before Home; Back signs out to the user picker
+		if (!org.homemedia.tv.family.ProfilePin.gate(this)) { sessionRepository.destroyCurrentSession(); return }
 		val itemId = when {
 			intent.action == Intent.ACTION_VIEW && intent.data != null -> intent.data.toString()
 			else -> intent.getStringExtra(EXTRA_ITEM_ID)

@@ -45,6 +45,7 @@ class HomeMediaActivityWatcher(private val warm: WarmManager) : Application.Acti
 	override fun onActivityResumed(activity: Activity) {
 		if (activity is org.jellyfin.androidtv.ui.browsing.MainActivity && activity is androidx.lifecycle.LifecycleOwner) {
 			activity.lifecycleScope.launch { StartRoute.onMainResumed(activity) }
+			org.homemedia.tv.family.FamilyRuntime.onMainResumed(activity)
 		}
 	}
 	override fun onActivityPaused(activity: Activity) = Unit

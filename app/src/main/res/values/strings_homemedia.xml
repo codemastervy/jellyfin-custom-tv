@@ -24,6 +24,7 @@
     <string name="homemedia_no_program" translatable="false">No programme info</string>
     <string name="homemedia_segment_action_countdown" translatable="false">Skip after 3 seconds</string>
     <string name="homemedia_live_manage" translatable="false">Manage</string>
+    <string name="homemedia_kids_exit" translatable="false">Leave Kids Mode</string>
     <string name="homemedia_dual_subs" translatable="false">Second subtitle…</string>
     <string name="homemedia_dual_subs_none" translatable="false">This video has no text subtitles to show as a second track</string>
     <string name="homemedia_dual_subs_failed" translatable="false">Couldn\'t load the second subtitle</string>
