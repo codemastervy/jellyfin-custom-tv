@@ -123,5 +123,7 @@ class FamilyLogicTests : FunSpec({
 		("kids_pin_hash" in keys) shouldBe false
 		("sync_snapshot" in keys) shouldBe false
 		("detail_style" in keys) shouldBe true
+		("up.subtitles_text_size" in keys) shouldBe true
+		("up.media_segment_actions" in keys) shouldBe true
 	}
 })
