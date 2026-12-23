@@ -241,7 +241,7 @@ public class DiscoveryController : ControllerBase
             return Forbid();
         }
 
-        if (kind is not ("movie" or "show") || !tmdbId.All(char.IsDigit) || tmdbId.Length is 0 or > 12)
+        if (kind is not ("movie" or "show") || !TmdbClient.ValidId(tmdbId))
         {
             return BadRequest();
         }
@@ -289,7 +289,7 @@ public class DiscoveryController : ControllerBase
             return Forbid();
         }
 
-        if (body == null || body.Kind is not ("movie" or "show") || !body.TmdbId.All(char.IsDigit) || body.TmdbId.Length == 0)
+        if (body == null || body.Kind is not ("movie" or "show") || !TmdbClient.ValidId(body.TmdbId))
         {
             return BadRequest();
         }
@@ -376,7 +376,7 @@ public class DiscoveryController : ControllerBase
             return NotFound();
         }
 
-        if (body == null || body.Kind is not ("movie" or "show") || !body.TmdbId.All(char.IsDigit) || body.TmdbId.Length == 0)
+        if (body == null || body.Kind is not ("movie" or "show") || !TmdbClient.ValidId(body.TmdbId))
         {
             return BadRequest();
         }

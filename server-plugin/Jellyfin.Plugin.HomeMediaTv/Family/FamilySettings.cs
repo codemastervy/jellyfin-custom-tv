@@ -24,6 +24,12 @@ public class FamilySettings
     /// <summary>Gets or sets a value indicating whether Kids Mode hides Search.</summary>
     public bool KidsHideSearch { get; set; } = true;
 
+    /// <summary>Gets or sets when Kids Mode may start playing something, "HH:mm" server time (empty = any time).</summary>
+    public string KidsFrom { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets when Kids Mode stops starting anything new, "HH:mm" server time (empty = any time).</summary>
+    public string KidsUntil { get; set; } = string.Empty;
+
     /// <summary>Gets or sets a value indicating whether profile PINs are offered (no effect until a user sets one).</summary>
     public bool ProfilePins { get; set; } = true;
 
@@ -41,6 +47,8 @@ public class FamilySettings
             KidsMaxRating = KidsMaxRating[..32];
         }
 
+        KidsFrom = KidsHours.Clean(KidsFrom);
+        KidsUntil = KidsHours.Clean(KidsUntil);
         return this;
     }
 }

@@ -55,6 +55,10 @@ public class RatingSet
         _ => null,
     };
 
+    /// <summary>A copy that can be changed without touching this one.</summary>
+    /// <returns>Copy.</returns>
+    public RatingSet Copy() => (RatingSet)MemberwiseClone();
+
     /// <summary>Text chips for the TV, best known sources first ("IMDb 7.8", "RT 91%").</summary>
     /// <returns>Chips.</returns>
     public IReadOnlyList<string> Chips()

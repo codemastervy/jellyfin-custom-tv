@@ -3,7 +3,10 @@ using System.Text.Json;
 using Jellyfin.Plugin.HomeMediaTv.Channels;
 using Jellyfin.Plugin.HomeMediaTv.Configuration;
 using Jellyfin.Plugin.HomeMediaTv.Services;
+using Jellyfin.Data;
+using Jellyfin.Database.Implementations.Enums;
 using MediaBrowser.Common.Api;
+using MediaBrowser.Controller.Library;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -21,6 +24,8 @@ public class HomeMediaTvController : ControllerBase
     private readonly ReleaseService _releases;
     private readonly HomeMediaTvState _state;
     private readonly HomeMediaTvService _service;
+    private readonly IUserManager _users;
+    private readonly ILibraryManager _library;
 
     /// <summary>Initializes a new instance of the <see cref="HomeMediaTvController"/> class.</summary>
     /// <param name="channels">Channels.</param>
@@ -28,8 +33,12 @@ public class HomeMediaTvController : ControllerBase
     /// <param name="releases">Releases.</param>
     /// <param name="state">State.</param>
     /// <param name="service">Service.</param>
-    public HomeMediaTvController(ChannelSource channels, ThemeService theme, ReleaseService releases, HomeMediaTvState state, HomeMediaTvService service)
+    /// <param name="users">Users.</param>
+    /// <param name="library">Library.</param>
+    public HomeMediaTvController(ChannelSource channels, ThemeService theme, ReleaseService releases, HomeMediaTvState state, HomeMediaTvService service, IUserManager users, ILibraryManager library)
     {
+        _users = users;
+        _library = library;
         _channels = channels;
         _theme = theme;
         _releases = releases;
@@ -41,14 +50,23 @@ public class HomeMediaTvController : ControllerBase
 
     private string? UserId => User.FindFirst("Jellyfin-UserId")?.Value is { } id && Guid.TryParse(id, out var g) ? g.ToString("N") : null;
 
+    /// <summary>
+    /// The channel when the signed-in user may watch it. Stream addresses and their headers go out through this API, so
+    /// the Live TV permission and hidden channels count here too.
+    /// </summary>
+    private bool MayWatch(string channelId) =>
+        UserId is { } id && Guid.TryParse(channelId, out var channel)
+        && _users.GetUserById(Guid.Parse(id)) is { } user
+        && user.HasPermission(PermissionKind.EnableLiveTvAccess)
+        && _library.GetItemById(channel) is { } item && item.IsVisible(user);
+
     private ContentResult Json<T>(T value) => Content(HomeMediaJson.Serialize(value), MediaTypeNames.Application.Json);
 
     private async Task<T?> ReadBodyAsync<T>()
         where T : class
     {
-        using var reader = new StreamReader(Request.Body);
-        var text = await reader.ReadToEndAsync(HttpContext.RequestAborted).ConfigureAwait(false);
-        return text.Length > 1024 * 1024 ? null : HomeMediaJson.TryDeserialize<T>(text);
+        var text = await BoundedText.ReadAsync(Request.Body, 1024 * 1024, HttpContext.RequestAborted).ConfigureAwait(false);
+        return text == null ? null : HomeMediaJson.TryDeserialize<T>(text);
     }
 
     /// <summary>Plugin version and the latest app release (also used for plugin detection).</summary>
@@ -113,7 +131,19 @@ public class HomeMediaTvController : ControllerBase
         }
 
         var list = await ReadBodyAsync<RecentList>().ConfigureAwait(false);
-        return list == null ? BadRequest() : Json(_state.Recent.Merge(u, list.Channels.Take(RecentStore.Limit)));
+        if (list?.Channels == null)
+        {
+            return BadRequest();
+        }
+
+        // a TV with a wrong clock must not pin its channels to the top for ever
+        var now = HomeMediaTvState.Now();
+        foreach (var c in list.Channels.Where(c => c != null))
+        {
+            c.WatchedAt = Math.Clamp(c.WatchedAt, 0, now);
+        }
+
+        return Json(_state.Recent.Merge(u, list.Channels.Take(RecentStore.Limit)));
     }
 
     /// <summary>TV heartbeat (every 60 s while the app is in front).</summary>
@@ -137,7 +167,7 @@ public class HomeMediaTvController : ControllerBase
     [HttpGet("FastStart/{channelId}")]
     public async Task<ActionResult> GetFastStart([FromRoute] string channelId)
     {
-        if (!Config.Layout.FastStart.DirectPlay)
+        if (!Config.Layout.FastStart.DirectPlay || !MayWatch(channelId))
         {
             return NotFound();
         }
@@ -162,6 +192,11 @@ public class HomeMediaTvController : ControllerBase
         if (report == null)
         {
             return BadRequest();
+        }
+
+        if (!MayWatch(channelId))
+        {
+            return NotFound();
         }
 
         report.ChannelId = channelId;

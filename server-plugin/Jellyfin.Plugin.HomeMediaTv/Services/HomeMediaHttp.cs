@@ -84,7 +84,7 @@ public static class HomeMediaHttp
                         allowedHosts.Add(next.Host);
                     }
 
-                    current = next.ToString();
+                    current = next.AbsoluteUri; // ToString() would undo escapes such as %2B in signed links
                     continue;
                 }
 
@@ -92,15 +92,15 @@ public static class HomeMediaHttp
                 if (response.IsSuccessStatusCode)
                 {
                     await using var stream = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-                    var buffer = new byte[maxBytes];
-                    var read = 0;
+                    using var buffer = new MemoryStream();
+                    var chunk = new byte[Math.Min(maxBytes, 64 * 1024)];
                     int n;
-                    while (read < maxBytes && (n = await stream.ReadAsync(buffer.AsMemory(read, maxBytes - read), ct).ConfigureAwait(false)) > 0)
+                    while (buffer.Length < maxBytes && (n = await stream.ReadAsync(chunk.AsMemory(0, (int)Math.Min(chunk.Length, maxBytes - buffer.Length)), ct).ConfigureAwait(false)) > 0)
                     {
-                        read += n;
+                        buffer.Write(chunk, 0, n);
                     }
 
-                    body = System.Text.Encoding.UTF8.GetString(buffer, 0, read);
+                    body = System.Text.Encoding.UTF8.GetString(buffer.GetBuffer(), 0, (int)buffer.Length);
                 }
 
                 return new FetchResult(code, current, body);

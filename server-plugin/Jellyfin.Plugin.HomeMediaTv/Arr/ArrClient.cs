@@ -127,7 +127,7 @@ public class ArrClient
     /// <returns>Result.</returns>
     public async Task<ArrAddResult> AddAsync(string id, int qualityProfileId, string rootFolder, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(id) || !id.All(char.IsDigit))
+        if (string.IsNullOrWhiteSpace(id) || !id.All(char.IsAsciiDigit))
         {
             return new ArrAddResult(false, false, "This title has no usable id.");
         }

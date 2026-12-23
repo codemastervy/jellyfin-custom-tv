@@ -98,7 +98,7 @@ public static partial class HlsInfo
     }
 
     private static string Resolve(string baseUrl, string reference) =>
-        Uri.TryCreate(new Uri(baseUrl), reference, out var u) ? u.ToString() : reference;
+        Uri.TryCreate(baseUrl, UriKind.Absolute, out var b) && Uri.TryCreate(b, reference, out var u) ? u.AbsoluteUri : reference;
 
     [GeneratedRegex("([A-Z0-9-]+)=(\"([^\"]*)\"|([^,]*))")]
     private static partial Regex AttrRegex();

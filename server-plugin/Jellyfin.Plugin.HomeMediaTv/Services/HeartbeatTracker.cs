@@ -12,6 +12,9 @@ public class HeartbeatTracker
     /// <summary>Activity window.</summary>
     public const long ActiveMs = 2 * 60 * 1000;
 
+    private const int MaxDevices = 200;
+    private const int MaxText = 200;
+
     private readonly Dictionary<string, DeviceStatus> _devices = new();
     private readonly object _lock = new();
 
@@ -22,18 +25,27 @@ public class HeartbeatTracker
     /// <param name="maxWarm">Warm limit from the layout.</param>
     public void Record(Heartbeat beat, string? userId, long now, int maxWarm)
     {
-        if (string.IsNullOrWhiteSpace(beat.DeviceId))
+        if (string.IsNullOrWhiteSpace(beat.DeviceId) || beat.DeviceId.Length > MaxText)
         {
             return;
         }
 
-        beat.WarmChannels = (beat.WarmChannels ?? new List<string>()).Take(Math.Clamp(maxWarm, 0, 5)).ToList();
+        beat.DeviceName = Short(beat.DeviceName);
+        beat.AppVersion = Short(beat.AppVersion);
+        beat.WatchingChannelId = beat.WatchingChannelId is { } w ? Short(w) : null;
+        beat.WarmChannels = (beat.WarmChannels ?? new List<string>()).Where(c => c != null).Take(Math.Clamp(maxWarm, 0, 5)).Select(Short).ToList();
         beat.WarmBytesPerSecond = Math.Max(0, beat.WarmBytesPerSecond);
         lock (_lock)
         {
             _devices[beat.DeviceId] = new DeviceStatus(beat, userId, now);
+            if (_devices.Count > MaxDevices)
+            {
+                _devices.Remove(_devices.MinBy(d => d.Value.ReceivedAt).Key);
+            }
         }
     }
+
+    private static string Short(string? text) => text is null ? string.Empty : text.Length > MaxText ? text[..MaxText] : text;
 
     /// <summary>TVs active now.</summary>
     /// <param name="now">Unix ms.</param>

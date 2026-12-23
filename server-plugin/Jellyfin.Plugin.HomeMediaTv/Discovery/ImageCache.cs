@@ -51,15 +51,20 @@ public partial class ImageCache
 
         var type = file.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ? "image/png" : "image/jpeg";
         var path = Path.Combine(_dir, size + "_" + file);
-        if (File.Exists(path))
+        if (await ReadAsync(path, ct).ConfigureAwait(false) is { } cached)
         {
-            File.SetLastAccessTimeUtc(path, DateTime.UtcNow);
-            return (await File.ReadAllBytesAsync(path, ct).ConfigureAwait(false), type);
+            return (cached, type);
         }
 
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
+            // another request may have fetched it while this one waited
+            if (await ReadAsync(path, ct).ConfigureAwait(false) is { } fetched)
+            {
+                return (fetched, type);
+            }
+
             var reply = await _http.SendAsync(HttpMethod.Get, $"https://image.tmdb.org/t/p/{size}/{file}", null, null, true, ct).ConfigureAwait(false);
             if (!reply.Ok || reply.Bytes is not { Length: > 0 } bytes)
             {
@@ -69,10 +74,12 @@ public partial class ImageCache
             try
             {
                 Directory.CreateDirectory(_dir);
-                await File.WriteAllBytesAsync(path, bytes, ct).ConfigureAwait(false);
+                var tmp = path + "." + Guid.NewGuid().ToString("N") + ".tmp"; // never let a half-written picture be served
+                await File.WriteAllBytesAsync(tmp, bytes, ct).ConfigureAwait(false);
+                File.Move(tmp, path, true);
                 Trim();
             }
-            catch (IOException)
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
                 // serve anyway
             }
@@ -82,6 +89,25 @@ public partial class ImageCache
         finally
         {
             _gate.Release();
+        }
+    }
+
+    private static async Task<byte[]?> ReadAsync(string path, CancellationToken ct)
+    {
+        try
+        {
+            if (!File.Exists(path))
+            {
+                return null;
+            }
+
+            var bytes = await File.ReadAllBytesAsync(path, ct).ConfigureAwait(false);
+            File.SetLastAccessTimeUtc(path, DateTime.UtcNow);
+            return bytes;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null; // trimmed meanwhile, or not readable: fetch it again
         }
     }
 
