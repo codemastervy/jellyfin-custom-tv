@@ -125,4 +125,12 @@ class FastStartLogicTests : FunSpec({
 		scheduler.runAll()
 		started shouldBe listOf("b")
 	}
+
+	test("a redirected stream address is only used while it is fresh") {
+		val info = org.homemedia.tv.plugin.FastStartInfo(channelId = "a", url = "https://tv.example/a.m3u8", finalUrl = "https://cdn.example/a.m3u8?token=1", checkedAt = 1_000)
+		StreamAddress.of(info, 2_000) shouldBe info.finalUrl
+		StreamAddress.of(info, 1_001 + StreamAddress.REDIRECT_LIFE_MS) shouldBe info.url
+		StreamAddress.of(info, 0) shouldBe info.url // the clock was set back
+		StreamAddress.of(info.copy(finalUrl = null), 2_000) shouldBe info.url
+	}
 })

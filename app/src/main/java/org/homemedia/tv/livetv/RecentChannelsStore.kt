@@ -30,13 +30,37 @@ class FileRecentStorage(private val file: File) : RecentStorage {
  * The last [LIMIT] channels watched on this TV, most recent first, persisted across restarts and
  * merged with the per-user list from the companion plugin (/HomeMediaTv/Recent).
  */
-class RecentChannelsStore(private val storage: RecentStorage) {
+class RecentChannelsStore(
+	private val storage: RecentStorage,
+	/** Where another user's list is put away, and who the current list belongs to ("owner"). */
+	private val archive: ((String) -> RecentStorage)? = null,
+) {
 	private val _channels = MutableStateFlow(load())
 	val channels: StateFlow<List<RecentChannel>> = _channels.asStateFlow()
 
-	private fun load(): List<RecentChannel> = storage.read()?.let { text ->
-		runCatching { HomeMediaJson.decodeFromString(RecentList.serializer(), text).channels }.getOrNull()
-	}?.let(::normalize).orEmpty()
+	private fun load(): List<RecentChannel> = storage.read()?.let(::decode).orEmpty()
+
+	private fun decode(text: String): List<RecentChannel> =
+		runCatching { HomeMediaJson.decodeFromString(RecentList.serializer(), text).channels }.getOrNull()?.let(::normalize).orEmpty()
+
+	private fun encode(list: List<RecentChannel>) = HomeMediaJson.encodeToString(RecentList.serializer(), RecentList(list))
+
+	/**
+	 * The signed-in user changed: put the current list away under its owner and bring back [userId]'s, so one
+	 * person's channels don't show up in (or get sent to the server as) somebody else's.
+	 */
+	@Synchronized
+	fun switchUser(userId: String) {
+		val files = archive ?: return
+		val user = key(userId)
+		val owner = files(OWNER).read()?.trim().orEmpty()
+		if (owner == user) return
+		if (owner.isNotEmpty()) {
+			files(owner).write(encode(_channels.value))
+			update(files(user).read()?.let(::decode).orEmpty())
+		}
+		files(OWNER).write(user)
+	}
 
 	@Synchronized
 	fun record(channelId: String, now: Long = System.currentTimeMillis()) {
@@ -60,11 +84,12 @@ class RecentChannelsStore(private val storage: RecentStorage) {
 
 	private fun update(list: List<RecentChannel>) {
 		_channels.value = list
-		storage.write(HomeMediaJson.encodeToString(RecentList.serializer(), RecentList(list)))
+		storage.write(encode(list))
 	}
 
 	companion object {
 		const val LIMIT = 30
+		const val OWNER = "owner"
 
 		fun key(id: String) = id.replace("-", "").lowercase()
 		fun sameId(a: String, b: String) = key(a) == key(b)

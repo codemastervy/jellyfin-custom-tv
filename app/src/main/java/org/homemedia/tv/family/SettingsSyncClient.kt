@@ -3,6 +3,7 @@ package org.homemedia.tv.family
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import org.homemedia.tv.core.HomeMediaPreferences
+import org.homemedia.tv.core.HomeMediaSession
 import org.homemedia.tv.plugin.HomeMediaJson
 import org.jellyfin.androidtv.preference.UserPreferences
 import org.jellyfin.preference.Preference
@@ -109,6 +110,13 @@ object SettingsSyncClient {
 		return SyncPlan(apply, send, snap, version)
 	}
 
+	/**
+	 * Pure: the snapshot to start from when another user signed in on this TV. What is on the TV now was somebody
+	 * else's choice, so nothing counts as changed (and gets sent); the new user's own values and the admin defaults win.
+	 */
+	fun snapshotForNewUser(local: Map<String, String>): Map<String, SyncedValue> = local.mapValues { SyncedValue(it.value, 0) }
+
+	private val versionsSerializer = MapSerializer(String.serializer(), Int.serializer())
 	private val snapshotSerializer = MapSerializer(String.serializer(), SyncedValue.serializer())
 
 	@Suppress("UNCHECKED_CAST")
@@ -140,9 +148,16 @@ object SettingsSyncClient {
 		val reply = plugin.get("Settings", SettingsReply.serializer()) ?: return
 		val local = registry.mapValues { (_, p) -> read(store(p.first), p.second) }
 		val defaults = registry.mapValues { it.value.third }
-		val snapshot = runCatching { HomeMediaJson.decodeFromString(snapshotSerializer, prefs[HomeMediaPreferences.syncSnapshot]) }.getOrDefault(emptyMap())
+		val userId = koin.get<HomeMediaSession>().userId ?: return
+		val owner = prefs[HomeMediaPreferences.syncOwner]
+		val switched = owner.isNotEmpty() && owner != userId
+		val versions = runCatching { HomeMediaJson.decodeFromString(versionsSerializer, prefs[HomeMediaPreferences.syncPushVersions]) }.getOrDefault(emptyMap())
+		val snapshot = if (switched) snapshotForNewUser(local)
+			else runCatching { HomeMediaJson.decodeFromString(snapshotSerializer, prefs[HomeMediaPreferences.syncSnapshot]) }.getOrDefault(emptyMap())
+		val pushVersion = if (switched) versions[userId] ?: 0 else prefs[HomeMediaPreferences.syncPushVersion]
 		val useTv = prefs[HomeMediaPreferences.syncUseTvProfile]
-		val plan = plan(local, defaults, snapshot, reply, useTv, prefs[HomeMediaPreferences.syncPushVersion], System.currentTimeMillis())
+		val plan = plan(local, defaults, snapshot, reply, useTv, pushVersion, System.currentTimeMillis())
+		if (koin.get<HomeMediaSession>().userId != userId) return // somebody else signed in meanwhile
 		applying = true
 		try {
 			for ((key, value) in plan.apply) registry[key]?.let { write(store(it.first), it.second, value) }
@@ -158,5 +173,7 @@ object SettingsSyncClient {
 		}
 		prefs[HomeMediaPreferences.syncSnapshot] = HomeMediaJson.encodeToString(snapshotSerializer, plan.snapshot)
 		prefs[HomeMediaPreferences.syncPushVersion] = plan.pushVersion
+		prefs[HomeMediaPreferences.syncPushVersions] = HomeMediaJson.encodeToString(versionsSerializer, versions + (userId to plan.pushVersion))
+		prefs[HomeMediaPreferences.syncOwner] = userId
 	}
 }

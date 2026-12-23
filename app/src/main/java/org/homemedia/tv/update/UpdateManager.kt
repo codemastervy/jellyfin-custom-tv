@@ -6,11 +6,12 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.isActive
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import org.homemedia.tv.core.HomeMediaHttp
@@ -77,7 +78,8 @@ class UpdateManager(
 		var status = 200
 		val info = fromPlugin ?: http.get(GITHUB_LATEST, mapOf("Accept" to "application/vnd.github+json"))
 			.also { status = it.status }.body?.let(ReleaseParser::fromGithub)
-		prefs[HomeMediaPreferences.lastUpdateCheck] = now
+		// a check that got no answer doesn't count: try again at the next start instead of tomorrow
+		if (status != 0) prefs[HomeMediaPreferences.lastUpdateCheck] = now
 		val offer = UpdatePolicy.offer(info, BuildConfig.VERSION_NAME)
 		_state.value = when {
 			offer != null -> State.Available(offer)
@@ -102,19 +104,29 @@ class UpdateManager(
 					tmp.outputStream().use { out ->
 						val buf = ByteArray(64 * 1024)
 						var done = 0L
-						while (isActive) {
+						while (true) {
+							ensureActive() // leaving half-way must not leave half an APK behind as "ready"
 							val n = input.read(buf)
 							if (n < 0) break
 							out.write(buf, 0, n)
 							done += n
+							check(done <= MAX_APK_BYTES) { "The download is too large" }
 							if (total > 0) _state.value = State.Downloading((done * 100 / total).toInt())
 						}
+						check(total <= 0 || done == total) { "The download stopped early" }
 					}
 				}
 			}
-			tmp.renameTo(apkFile)
+			ApkCheck.problem(context, tmp)?.let { problem ->
+				tmp.delete()
+				error(problem)
+			}
+			check(tmp.renameTo(apkFile)) { "Could not save the download" }
 			_state.value = State.Ready(info)
 			true
+		} catch (e: CancellationException) {
+			_state.value = State.Available(info)
+			throw e
 		} catch (e: Exception) {
 			Timber.w(e, "Update download failed")
 			_state.value = State.Failed(e.message ?: "Download failed")
@@ -143,6 +155,7 @@ class UpdateManager(
 	}
 
 	companion object {
+		private const val MAX_APK_BYTES = 400L * 1024 * 1024
 		const val GITHUB_LATEST = "https://api.github.com/repos/codemastervy/jellyfin-custom-tv/releases/latest"
 	}
 }

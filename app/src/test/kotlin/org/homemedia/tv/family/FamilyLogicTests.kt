@@ -117,6 +117,19 @@ class FamilyLogicTests : FunSpec({
 		again.send shouldBe emptyMap()
 	}
 
+	test("settings sync: another user's values on the TV are never sent as one's own") {
+		val local = mapOf("a" to "somebody", "b" to "false", "c" to "1")
+		val reply = SettingsReply(profiles = mapOf("all" to mapOf("a" to SyncedValue("mine", 5))), defaults = mapOf("c" to "7"))
+		val plan = SettingsSyncClient.plan(local, defaults, SettingsSyncClient.snapshotForNewUser(local), reply, useTv = false, pushVersion = 0, now = 1000)
+		plan.send shouldBe emptyMap()
+		plan.apply shouldBe mapOf("a" to "mine", "c" to "7")
+	}
+
+	test("Kids Mode says when it opens again") {
+		KidsMode.closedText(KidsTime(false, "07:00")) shouldBe "That's all for now. You can watch again from 07:00."
+		KidsMode.closedText(KidsTime(false, "")) shouldBe "That's all for now."
+	}
+
 	test("the synced settings never include device-only state") {
 		val keys = SettingsSyncClient.registry.keys
 		("kids_mode" in keys) shouldBe false

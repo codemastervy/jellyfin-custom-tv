@@ -37,10 +37,11 @@ class HomeMediaBackground(
 	}
 
 	private suspend fun onReady() {
+		push?.cancel()
+		session.userId?.let(recent::switchUser)
 		checkForUpdate()
 		if (!plugin.isPresent) return
 		plugin.get("Recent", RecentList.serializer())?.let { recent.merge(it.channels) }
-		push?.cancel()
 		push = recent.channels.drop(1).onEach { list ->
 			if (plugin.isPresent) plugin.post("Recent", RecentList.serializer(), RecentList(list.take(RecentChannelsStore.LIMIT)))
 		}.launchIn(session.scope)

@@ -101,7 +101,7 @@ class WarmManager(
 	/** Fetch the fresh playlist and cache its newest segments within the per-channel budget. */
 	suspend fun warmChannel(id: String, info: FastStartInfo, maxSegments: Int = Int.MAX_VALUE) = withContext(Dispatchers.IO) {
 		val scope = HeaderScope.forInfo(info)
-		var url = info.finalUrl ?: info.url
+		var url = StreamAddress.of(info, System.currentTimeMillis())
 		if (DirectPlayDecider.containerOf(info) != "hls") return@withContext
 		var fetched = ScopedHttp.get(scope, url) ?: return@withContext
 		var playlist = HlsPlaylist.parse(fetched.body.orEmpty(), fetched.finalUrl)

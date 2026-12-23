@@ -45,6 +45,9 @@ object HomeMediaLiveStart : KoinComponent {
 	/** Max time to wait for stream info before giving up and using the server path. */
 	private const val INFO_TIMEOUT_MS = 1_500L
 
+	/** The start that is still looking up its stream; a newer start or a stop cancels it. */
+	private var pending: kotlinx.coroutines.Job? = null
+	private var postedFallback: Runnable? = null
 	private var attempt: DirectPlayAttempt? = null
 	private var onFallback: Runnable? = null
 	private var requestedAt = 0L
@@ -54,6 +57,7 @@ object HomeMediaLiveStart : KoinComponent {
 	@JvmStatic
 	fun start(owner: LifecycleOwner, item: BaseItemDto, direct: java.util.function.Consumer<StreamInfo>, upstream: Runnable) {
 		cancelWatchdog()
+		cancelPending()
 		requestedAt = SystemClock.uptimeMillis()
 		requestedChannel = item.id.toString()
 		requestedDirect = false
@@ -65,7 +69,7 @@ object HomeMediaLiveStart : KoinComponent {
 			upstream.run()
 			return
 		}
-		owner.lifecycleScope.launch {
+		pending = owner.lifecycleScope.launch {
 			val info = withTimeoutOrNull(INFO_TIMEOUT_MS) { repository.get(item.id) } ?: repository.cached(item.id.toString())
 			val decision = DirectPlayDecider.decide(info, enabled, System.currentTimeMillis())
 			Timber.i("HomeMedia fast start ${item.name}: ${decision.reason}")
@@ -141,13 +145,23 @@ object HomeMediaLiveStart : KoinComponent {
 		if (a != null) scope.launch { repository.markFailed(a.channelId) }
 		onFallback?.let { r ->
 			onFallback = null
+			postedFallback = r
 			handler.post(r)
 		}
+	}
+
+	/** Zapping quickly or leaving the player: an earlier channel must not start afterwards. */
+	private fun cancelPending() {
+		pending?.cancel()
+		pending = null
+		postedFallback?.let(handler::removeCallbacks)
+		postedFallback = null
 	}
 
 	@JvmStatic
 	fun stop() {
 		cancelWatchdog()
+		cancelPending()
 		attempt = null
 		onFallback = null
 	}
@@ -156,7 +170,7 @@ object HomeMediaLiveStart : KoinComponent {
 
 	@OptIn(UnstableApi::class)
 	fun createSource(info: org.homemedia.tv.plugin.FastStartInfo, dataSource: androidx.media3.datasource.DataSource.Factory): MediaSource {
-		val url = info.finalUrl ?: info.url
+		val url = StreamAddress.of(info, System.currentTimeMillis())
 		val mediaItem = MediaItem.Builder().setUri(url).build()
 		return when (DirectPlayDecider.containerOf(info)) {
 			"ts" -> ProgressiveMediaSource.Factory(dataSource).createMediaSource(mediaItem)

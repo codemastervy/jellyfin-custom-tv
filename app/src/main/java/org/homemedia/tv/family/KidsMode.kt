@@ -4,6 +4,8 @@ import android.content.Context
 import android.widget.Toast
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,6 +48,12 @@ object KidsMode {
 	/** The dashboard's Kids Mode settings while Kids Mode is on, else null. */
 	fun settingsIfActive(): FamilySettings? = if (active()) Family.settings() ?: FamilySettings(kidsMode = true) else null
 
+	private const val FILTER_CHUNK = 500
+
+	/** Pure: the message outside the viewing hours. */
+	fun closedText(time: KidsTime): String =
+		if (time.opensAt.isEmpty()) "That's all for now." else "That's all for now. You can watch again from ${time.opensAt}."
+
 	private fun lockState(p: HomeMediaPreferences) =
 		KidsLock.State(p[HomeMediaPreferences.kidsFails], p[HomeMediaPreferences.kidsLockouts], p[HomeMediaPreferences.kidsLockUntil])
 
@@ -69,7 +77,7 @@ object KidsMode {
 		val pin = PinPad.ask(context, "Your PIN", "Kids Mode stays on until this PIN is entered.") ?: return null
 		val check = Family.verify(pin) ?: return "Couldn't reach the server."
 		if (!check.ok) return if (check.lockedForSeconds > 0) Family.lockedText(check.lockedForSeconds) else "That PIN isn't right."
-		p[HomeMediaPreferences.kidsPinHash] = LocalPin.hash(pin)
+		p[HomeMediaPreferences.kidsPinHash] = withContext(Dispatchers.Default) { LocalPin.hash(pin) }
 		saveLock(p, KidsLock.State())
 		p[HomeMediaPreferences.kidsMode] = true
 		active()
@@ -89,7 +97,8 @@ object KidsMode {
 				return
 			}
 			val pin = PinPad.ask(context, "Leave Kids Mode", message ?: "Enter the PIN.") ?: return
-			val ok = hash.isNotEmpty() && LocalPin.matches(pin, hash)
+			// off the main thread: checking a PIN takes a moment on a TV
+			val ok = hash.isNotEmpty() && withContext(Dispatchers.Default) { LocalPin.matches(pin, hash) }
 			val next = KidsLock.afterTry(lockState(p), ok, System.currentTimeMillis())
 			saveLock(p, next)
 			if (ok) {
@@ -111,11 +120,19 @@ object KidsMode {
 	fun intercept(context: Context, items: List<BaseItemDto>, play: Runnable): Boolean {
 		if (bypass || items.isEmpty() || !active()) return false
 		ProcessLifecycleOwner.get().lifecycleScope.launch {
-			val ids = items.map { it.id.toString().replace("-", "") }
+			val time = runCatching { Family.plugin()?.get("Kids/Time", KidsTime.serializer()) }.getOrNull()
+			if (time?.open == false) {
+				Toast.makeText(context, closedText(time), Toast.LENGTH_LONG).show()
+				return@launch
+			}
+			val ids = items.map { it.id.toString().replace("-", "") }.distinct()
 			val allowed = runCatching {
-				Family.plugin()?.postFor("Kids/Filter", IdsBody.serializer(), IdsBody(ids), ListSerializer(String.serializer()))
+				// the server answers for 500 at a time (a shuffled library can be longer)
+				ids.chunked(FILTER_CHUNK).flatMap { part ->
+					Family.plugin()?.postFor("Kids/Filter", IdsBody.serializer(), IdsBody(part), ListSerializer(String.serializer())) ?: error("no answer")
+				}
 			}.onFailure { Timber.w(it, "Kids Mode check") }.getOrNull()
-			if (allowed != null && allowed.containsAll(ids)) {
+			if (allowed != null && allowed.toSet().containsAll(ids)) {
 				bypass = true
 				try {
 					play.run()
