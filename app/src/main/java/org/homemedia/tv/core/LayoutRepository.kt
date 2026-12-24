@@ -34,7 +34,10 @@ class LayoutRepository(
 		_layout.value = layout
 		runCatching {
 			cacheFile.parentFile?.mkdirs()
-			cacheFile.writeText(HomeMediaJson.encodeToString(TvLayout.serializer(), layout))
+			// through a temporary file: a half-written layout would drop Kids Mode's settings at the next start
+			val tmp = File(cacheFile.parentFile, cacheFile.name + ".tmp")
+			tmp.writeText(HomeMediaJson.encodeToString(TvLayout.serializer(), layout))
+			tmp.renameTo(cacheFile)
 		}
 		prefs[HomeMediaPreferences.layoutFetchedAt] = System.currentTimeMillis()
 		return true

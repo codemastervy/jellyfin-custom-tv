@@ -27,7 +27,9 @@ public class ChannelSource
     private readonly ILibraryManager _library;
     private readonly ILogger<ChannelSource> _logger;
     private readonly SemaphoreSlim _refreshLock = new(1, 1);
+    private static readonly TimeSpan RetryAfter = TimeSpan.FromMinutes(5);
     private Dictionary<string, KnownChannel> _channels = new(StringComparer.OrdinalIgnoreCase);
+    private DateTime? _retryAt;
 
     /// <summary>Initializes a new instance of the <see cref="ChannelSource"/> class.</summary>
     /// <param name="config">Configuration manager.</param>
@@ -56,7 +58,8 @@ public class ChannelSource
     /// <returns>Task.</returns>
     public async Task EnsureLoadedAsync(CancellationToken ct)
     {
-        if (LoadedAt == null)
+        // never loaded, or a playlist couldn't be read last time (the server often starts before the network is up)
+        if (LoadedAt == null ? _retryAt is not { } first || DateTime.UtcNow >= first : _retryAt is { } again && DateTime.UtcNow >= again)
         {
             await RefreshAsync(ct).ConfigureAwait(false);
         }
@@ -71,6 +74,7 @@ public class ChannelSource
         try
         {
             var entries = new List<M3uEntry>();
+            var missing = 0;
             var options = _config.GetConfiguration("livetv") as LiveTvOptions;
             foreach (var tuner in options?.TunerHosts ?? Array.Empty<TunerHostInfo>())
             {
@@ -84,6 +88,10 @@ public class ChannelSource
                 {
                     entries.AddRange(M3uReader.Parse(text));
                 }
+                else
+                {
+                    missing++;
+                }
             }
 
             var items = _library.GetItemList(new InternalItemsQuery { IncludeItemTypes = new[] { BaseItemKind.TvChannel } });
@@ -92,21 +100,48 @@ public class ChannelSource
                 .ToList();
             var matched = ChannelMatcher.Match(entries, server);
             var byId = server.ToDictionary(s => s.Id, StringComparer.OrdinalIgnoreCase);
-            _channels = matched.ToDictionary(
+            var fresh = matched.ToDictionary(
                 m => m.Key,
                 m => new KnownChannel(m.Key, byId[m.Key].Number, byId[m.Key].Name, m.Value),
                 StringComparer.OrdinalIgnoreCase);
+            _channels = missing > 0 ? KeepKnown(fresh, _channels, byId.Keys) : fresh;
+            _retryAt = missing > 0 ? DateTime.UtcNow + RetryAfter : null;
             LoadedAt = DateTime.UtcNow;
+            if (missing > 0)
+            {
+                _logger.LogWarning("Home Media TV: {Missing} tuner playlist(s) could not be read; keeping the channels already known and trying again in 5 minutes", missing);
+            }
+
             _logger.LogInformation("Home Media TV: matched {Matched} of {Entries} playlist channels to {Channels} Live TV channels", _channels.Count, entries.Count, server.Count);
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
+            _retryAt = DateTime.UtcNow + RetryAfter;
             _logger.LogWarning(e, "Home Media TV: could not read the tuner playlists");
         }
         finally
         {
             _refreshLock.Release();
         }
+    }
+
+    /// <summary>The new channels plus the ones known before that are still on the server. Used when a playlist couldn't be read.</summary>
+    /// <param name="fresh">Channels just matched.</param>
+    /// <param name="known">Channels known before.</param>
+    /// <param name="onServer">Ids of the server's channels.</param>
+    /// <returns>Channels.</returns>
+    public static Dictionary<string, KnownChannel> KeepKnown(Dictionary<string, KnownChannel> fresh, IReadOnlyDictionary<string, KnownChannel> known, IEnumerable<string> onServer)
+    {
+        var result = new Dictionary<string, KnownChannel>(fresh, StringComparer.OrdinalIgnoreCase);
+        foreach (var id in onServer)
+        {
+            if (known.TryGetValue(id, out var old))
+            {
+                result.TryAdd(id, old);
+            }
+        }
+
+        return result;
     }
 
     private static async Task<string?> ReadPlaylistAsync(string location, CancellationToken ct)

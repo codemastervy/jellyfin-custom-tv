@@ -71,6 +71,9 @@ class HomeMediaPreferences(context: Context) : SharedPreferenceStore(
 		/** Settings sync state: last synced value and time per key (JSON), last applied push. */
 		val syncSnapshot = stringPreference("sync_snapshot", "{}")
 		val syncPushVersion = intPreference("sync_push_version", 0)
+		/** Whose values the snapshot holds, and the last applied push of the other users of this TV (JSON). */
+		val syncOwner = stringPreference("sync_owner", "")
+		val syncPushVersions = stringPreference("sync_push_versions", "{}")
 
 		// Internal state
 		val themeFetchedAt = longPreference("theme_fetched_at", 0)

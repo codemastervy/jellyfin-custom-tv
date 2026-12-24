@@ -91,7 +91,8 @@ public partial class PinStore
     {
         lock (_lock)
         {
-            return _store.Load().Users.ContainsKey(Id(userId));
+            // when pins.json can't be read, assume there is one: a PIN must not vanish with a disk problem
+            return _store.Load().Users.ContainsKey(Id(userId)) || _store.Unreadable;
         }
     }
 
@@ -110,10 +111,19 @@ public partial class PinStore
     public PinCheck Verify(string userId, string? pin, DateTimeOffset now)
     {
         var id = Id(userId);
-        var locked = LockedFor(id, now);
-        if (locked > 0)
+        var t = _throttle.GetOrAdd(id, _ => new Throttle());
+        lock (t)
         {
-            return new PinCheck(false, locked);
+            // one check at a time per user, or many requests sent together would all get past the lockout
+            return VerifyLocked(id, t, pin, now);
+        }
+    }
+
+    private PinCheck VerifyLocked(string id, Throttle t, string? pin, DateTimeOffset now)
+    {
+        if (t.Until > now)
+        {
+            return new PinCheck(false, LockedFor(id, now));
         }
 
         PinHash? stored;
@@ -124,20 +134,17 @@ public partial class PinStore
 
         if (stored != null && ValidPin(pin) && Matches(pin!, stored))
         {
-            _throttle.TryRemove(id, out _);
+            t.Fails = 0;
+            t.Lockouts = 0;
             return new PinCheck(true, 0);
         }
 
-        var t = _throttle.GetOrAdd(id, _ => new Throttle());
-        lock (t)
+        t.Fails++;
+        if (t.Fails >= MaxFails)
         {
-            t.Fails++;
-            if (t.Fails >= MaxFails)
-            {
-                t.Lockouts++;
-                t.Until = now.AddSeconds(Math.Min(3600, 60 * Math.Pow(2, t.Lockouts - 1)));
-                t.Fails = 0;
-            }
+            t.Lockouts++;
+            t.Until = now.AddSeconds(Math.Min(3600, 60 * Math.Pow(2, Math.Min(10, t.Lockouts - 1))));
+            t.Fails = 0;
         }
 
         return new PinCheck(false, LockedFor(id, now));
@@ -170,10 +177,8 @@ public partial class PinStore
         {
             var file = _store.Load();
             file.Users[Id(userId)] = hash;
-            _store.Save(file);
+            return new PinCheck(_store.Save(file), 0);
         }
-
-        return new PinCheck(true, 0);
     }
 
     /// <summary>Remove a user's PIN after checking it.</summary>
@@ -184,12 +189,7 @@ public partial class PinStore
     public PinCheck Remove(string userId, string? current, DateTimeOffset now)
     {
         var check = Verify(userId, current, now);
-        if (check.Ok)
-        {
-            Reset(userId);
-        }
-
-        return check;
+        return check.Ok ? new PinCheck(Reset(userId), 0) : check;
     }
 
     /// <summary>Admin reset: remove a user's PIN without it.</summary>
@@ -207,8 +207,7 @@ public partial class PinStore
                 return false;
             }
 
-            _store.Save(file);
-            return true;
+            return _store.Save(file);
         }
     }
 

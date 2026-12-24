@@ -311,7 +311,14 @@ public class FamilyController : ControllerBase
         .Select(r => new { r.Name, Score = r.RatingScore!.Score })
         .OrderBy(r => r.Score).ThenBy(r => r.Name).ToList());
 
-    /// <summary>Which of these items Kids Mode allows (age limit and kids libraries).</summary>
+    /// <summary>Whether Kids Mode may start something now (viewing hours).</summary>
+    /// <returns>Answer.</returns>
+    [HttpGet("Kids/Time")]
+    public ActionResult KidsTime() => Switches is { KidsMode: true } s
+        ? Json(KidsHours.At(s.KidsFrom, s.KidsUntil, TimeOnly.FromDateTime(DateTime.Now)))
+        : NotFound();
+
+    /// <summary>Which of these items Kids Mode allows (viewing hours, age limit and kids libraries).</summary>
     /// <param name="body">Item ids.</param>
     /// <returns>Allowed ids (N format).</returns>
     [HttpPost("Kids/Filter")]
@@ -322,6 +329,11 @@ public class FamilyController : ControllerBase
         if (!s.KidsMode || user == null)
         {
             return NotFound();
+        }
+
+        if (!KidsHours.At(s.KidsFrom, s.KidsUntil, TimeOnly.FromDateTime(DateTime.Now)).Open)
+        {
+            return Json(Array.Empty<string>()); // outside the viewing hours nothing starts, also from an older TV app
         }
 
         var max = MaxScore(s);

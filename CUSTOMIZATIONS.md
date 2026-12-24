@@ -1,6 +1,6 @@
 # Changes to upstream files
 
-Home Media TV is jellyfin-androidtv **v0.20.1** plus our own code. Almost all of it lives in places upstream never
+Home Media TV is jellyfin-androidtv **v0.20.2** plus our own code. Almost all of it lives in places upstream never
 touches:
 
 - `app/src/main/java/org/homemedia/tv/**` and `app/src/test/kotlin/org/homemedia/**`: the app features
@@ -15,7 +15,7 @@ they do nothing unless the HomeMedia theme is active (`HomeMediaTheme.active != 
 behave exactly as before.
 
 Command to check this list is complete:
-`git diff --name-status v0.20.1..HEAD -- . ':!app/src/main/java/org/homemedia' ':!app/src/test/kotlin/org/homemedia' ':!app/src/androidTest' ':!server-plugin' ':!spec' ':!tools' ':!docs'`
+`git diff --name-status v0.20.2..HEAD -- . ':!app/src/main/java/org/homemedia' ':!app/src/test/kotlin/org/homemedia' ':!app/src/androidTest' ':!server-plugin' ':!spec' ':!tools' ':!docs'`
 
 ## Build and project
 

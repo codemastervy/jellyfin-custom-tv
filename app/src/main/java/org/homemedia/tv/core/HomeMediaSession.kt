@@ -30,6 +30,9 @@ class HomeMediaSession(
 	private var periodic: Job? = null
 	private val readyHooks = CopyOnWriteArrayList<suspend () -> Unit>()
 
+	/** The signed-in user, without dashes; null on the user picker. */
+	val userId: String? get() = sessionRepository.currentSession.value?.userId?.toString()?.replace("-", "")
+
 	fun onSessionReady(hook: suspend () -> Unit) {
 		readyHooks += hook
 	}

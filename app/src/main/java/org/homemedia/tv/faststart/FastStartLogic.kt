@@ -115,6 +115,17 @@ class HeaderScope(streamUrl: String, private val headers: Map<String, String>) {
 	}
 }
 
+/**
+ * Which address to open. The one the stream redirected to skips a round trip, but such links often carry a token that
+ * runs out, so it is only used for a short time; after that the channel's own address is asked again.
+ */
+object StreamAddress {
+	const val REDIRECT_LIFE_MS = 10 * 60 * 1000L
+
+	fun of(info: org.homemedia.tv.plugin.FastStartInfo, now: Long): String =
+		info.finalUrl?.takeIf { now - info.checkedAt in 0..REDIRECT_LIFE_MS } ?: info.url
+}
+
 /** Which channels to keep warm (pre-buffered) on the TV. */
 object WarmPlanner {
 	const val MAX_WARM = 5

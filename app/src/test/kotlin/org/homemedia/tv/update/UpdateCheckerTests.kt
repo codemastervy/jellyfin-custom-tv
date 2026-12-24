@@ -34,4 +34,13 @@ class UpdateCheckerTests : FunSpec({
 		UpdatePolicy.isAllowedApkUrl("http://evil.example/a.apk") shouldBe false
 		UpdatePolicy.isAllowedApkUrl("https://github.com/a/b/c.zip") shouldBe false
 	}
+
+	test("a downloaded APK must be this app, signed with its key") {
+		val installed = ApkIdentity("org.homemedia.tv", setOf("aa"))
+		ApkCheck.problem(installed, ApkIdentity("org.homemedia.tv", setOf("aa"))) shouldBe null
+		ApkCheck.problem(installed, ApkIdentity("org.homemedia.tv", setOf("bb", "aa"))) shouldBe null
+		ApkCheck.problem(installed, null) shouldBe "The download isn't a valid app package"
+		ApkCheck.problem(installed, ApkIdentity("org.homemedia.tv", setOf("bb"))) shouldBe "The update isn't signed with this app's key"
+		ApkCheck.problem(installed, ApkIdentity("org.other", setOf("aa"))) shouldBe "The update is for another version of the app (org.other)"
+	}
 })

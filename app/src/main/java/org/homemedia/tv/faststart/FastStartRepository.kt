@@ -82,19 +82,22 @@ class FastStartRepository(
 		return probe(channelId.toString(), path, headers, now, "app")
 	}
 
-	/** Read the playlist (or detect TS) to learn final URL, container and codecs. */
-	fun probe(channelId: String, url: String, headers: Map<String, String>, now: Long, sourceName: String): FastStartInfo {
+	/**
+	 * Read the playlist (or detect TS) to learn final URL, container and codecs. Null when the stream didn't answer:
+	 * remembering that as "not playable" would switch direct play off for a day after one hiccup.
+	 */
+	fun probe(channelId: String, url: String, headers: Map<String, String>, now: Long, sourceName: String): FastStartInfo? {
 		val scope = HeaderScope(url, headers)
-		val fetched = ScopedHttp.get(scope, url, maxBytes = 64 * 1024)
-		val finalUrl = fetched?.finalUrl ?: url
-		val body = fetched?.body.orEmpty()
+		val fetched = ScopedHttp.get(scope, url, maxBytes = 64 * 1024)?.takeIf { it.status in 200..299 } ?: return null
+		val finalUrl = fetched.finalUrl
+		val body = fetched.body.orEmpty()
 		val playlist = HlsPlaylist.parse(body, finalUrl)
 		return if (playlist.isValid) {
 			val best = playlist.bestVideoVariant()
 			val (v, a) = DirectPlayDecider.splitCodecs(best?.codecs)
 			FastStartInfo(
 				channelId = channelId, url = url, finalUrl = finalUrl, headers = headers, container = "hls",
-				videoCodec = v ?: if (best?.codecs == null && fetched?.status in 200..299) "avc1" else null,
+				videoCodec = v ?: if (best?.codecs == null) "avc1" else null,
 				audioCodec = a, width = best?.width, height = best?.height, bitrate = best?.bandwidth,
 				checkedAt = now, source = sourceName,
 			)

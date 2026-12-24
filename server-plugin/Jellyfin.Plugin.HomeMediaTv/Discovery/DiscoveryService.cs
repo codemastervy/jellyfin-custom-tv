@@ -284,7 +284,8 @@ public class DiscoveryService
         }
 
         var merged = CalendarParser.Merge(movies, episodes, Index());
-        _calendar = (DateTime.UtcNow, merged);
+        // an empty answer may mean Radarr or Sonarr was down: ask again after a minute
+        _calendar = (merged.Count > 0 ? DateTime.UtcNow : DateTime.UtcNow - CalendarLife + TimeSpan.FromMinutes(1), merged);
         return merged;
     }
 

@@ -20,6 +20,10 @@ data class FamilySettings(
 @Serializable
 data class PinStatus(val enabled: Boolean = false, val hasPin: Boolean = false, val lockedForSeconds: Int = 0)
 
+/** GET Kids/Time: whether Kids Mode may start something now. */
+@Serializable
+data class KidsTime(val open: Boolean = true, val opensAt: String = "")
+
 /** POST Pin/Verify reply. */
 @Serializable
 data class PinCheck(val ok: Boolean = false, val lockedForSeconds: Int = 0)

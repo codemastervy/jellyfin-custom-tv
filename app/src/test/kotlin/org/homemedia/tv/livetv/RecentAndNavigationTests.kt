@@ -44,6 +44,23 @@ class RecentAndNavigationTests : FunSpec({
 		store.channels.value.map { it.channelId to it.watchedAt } shouldBe listOf("B1" to 30L, "a" to 10L, "c" to 5L)
 	}
 
+	test("each user of the TV has their own recent channels") {
+		val files = mutableMapOf<String, MemoryStorage>()
+		val archive = { name: String -> files.getOrPut(name) { MemoryStorage() } }
+		val current = MemoryStorage()
+		val store = RecentChannelsStore(current, archive)
+		store.record("a", 1)
+		store.switchUser("User-1") // the first user after an update keeps the list
+		store.ids() shouldBe listOf("a")
+		store.switchUser("user-2")
+		store.ids() shouldBe emptyList()
+		store.record("b", 2)
+		store.switchUser("USER1")
+		store.ids() shouldBe listOf("a")
+		// after a restart the current user's list is there before anybody signs in
+		RecentChannelsStore(current, archive).apply { ids() shouldBe listOf("a"); switchUser("user2"); ids() shouldBe listOf("b") }
+	}
+
 	test("number entry commits after the delay and resets") {
 		val entry = NumberEntry(delayMs = 1500)
 		entry.append(1, now = 0) shouldBe "1"

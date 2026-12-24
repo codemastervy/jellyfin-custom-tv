@@ -99,7 +99,7 @@ public class SeerrClient
     /// <returns>Status or null.</returns>
     public async Task<SeerrStatus?> StatusAsync(string kind, string tmdbId, CancellationToken ct)
     {
-        if (!tmdbId.All(char.IsDigit))
+        if (!tmdbId.All(char.IsAsciiDigit))
         {
             return null;
         }

@@ -29,7 +29,10 @@ val homemediaModule = module {
 	single { HomeMediaSession(get(), get(), get(), get()) }
 	single { ChannelRepository(get()) }
 	single { CountryRepository(androidContext(), get(), get(), get()) }
-	single { RecentChannelsStore(FileRecentStorage(File(androidContext().filesDir, "homemedia/recent.json"))) }
+	single {
+		val dir = File(androidContext().filesDir, "homemedia")
+		RecentChannelsStore(FileRecentStorage(File(dir, "recent.json"))) { name -> FileRecentStorage(File(dir, "recent-$name.json")) }
+	}
 	single { ChannelActions(get(), get(), get(), get(), get(), get()) }
 	single { FastStartRepository(androidContext(), get(), get()) }
 	single { org.homemedia.tv.update.UpdateManager(androidContext(), get(), get(), get()) }

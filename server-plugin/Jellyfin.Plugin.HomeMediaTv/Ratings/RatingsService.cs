@@ -36,6 +36,7 @@ public class RatingsFile
 public class RatingsService
 {
     private const double BackgroundShare = 0.8;
+    private static readonly TimeSpan MdbPause = TimeSpan.FromMinutes(10);
     private readonly IApiHttp _http;
     private readonly TmdbClient _tmdb;
     private readonly Func<ServiceSettings> _settings;
@@ -43,6 +44,7 @@ public class RatingsService
     private readonly Func<DateTimeOffset> _now;
     private readonly object _lock = new();
     private RatingsFile? _file;
+    private DateTimeOffset _mdbPausedUntil = DateTimeOffset.MinValue;
 
     /// <summary>Initializes a new instance of the <see cref="RatingsService"/> class.</summary>
     /// <param name="http">HTTP.</param>
@@ -132,9 +134,9 @@ public class RatingsService
             return cached;
         }
 
-        var r = cached ?? new RatingSet { Year = title.Year };
+        var r = cached?.Copy() ?? new RatingSet { Year = title.Year }; // a copy: others may be reading or saving the cached one
         var changed = false;
-        if (s.HasMdbList && IsStale(r.MdbListAt, r.Year, now) && TakeBudget(background))
+        if (s.HasMdbList && now >= _mdbPausedUntil && IsStale(r.MdbListAt, r.Year, now) && TakeBudget(background))
         {
             var reply = await _http.SendAsync(HttpMethod.Get, MdbListUrl(s.MdbListKey.Trim(), title), null, null, false, ct).ConfigureAwait(false);
             if (reply.Ok && RatingParsers.ApplyMdbList(reply.Body, r))
@@ -146,6 +148,11 @@ public class RatingsService
             {
                 r.MdbListAt = now.ToUnixTimeMilliseconds();
                 changed = true;
+            }
+            else if (!reply.Ok)
+            {
+                // refused key, limit reached or no network: don't spend the day's requests on more of the same
+                _mdbPausedUntil = now + MdbPause;
             }
         }
 

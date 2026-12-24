@@ -64,7 +64,12 @@ object FamilyRuntime {
 		val messages = plugin.get("Messages", ListSerializer(TvMessage.serializer())).orEmpty()
 		for (m in messages) {
 			if (!shown.add(m.id)) continue
-			show(activity, m)
+			try {
+				show(activity, m)
+			} catch (e: kotlinx.coroutines.CancellationException) {
+				shown.remove(m.id) // the screen went away before it was read: show it again next time
+				throw e
+			}
 			plugin.post("Messages/${m.id}/Seen", IdsBody.serializer(), IdsBody())
 		}
 	}

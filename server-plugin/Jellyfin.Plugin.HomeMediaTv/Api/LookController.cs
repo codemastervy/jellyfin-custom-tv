@@ -61,9 +61,14 @@ public class LookController : ControllerBase
             return Content(HomeMediaJson.Serialize(result), MediaTypeNames.Application.Json);
         }
 
+        if (UserId is not { } uid || _users.GetUserById(uid) is not { } user)
+        {
+            return Forbid();
+        }
+
         foreach (var raw in (request?.Ids ?? new()).Take(MaxLabelIds))
         {
-            if (Guid.TryParse(raw, out var id) && LabelsFor(id) is { Count: > 0 } labels)
+            if (Guid.TryParse(raw, out var id) && _library.GetItemById(id) is { } item && item.IsVisible(user) && LabelsFor(id) is { Count: > 0 } labels)
             {
                 result[id.ToString("N")] = labels;
             }

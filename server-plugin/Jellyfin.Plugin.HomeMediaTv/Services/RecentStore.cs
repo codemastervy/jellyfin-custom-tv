@@ -44,7 +44,7 @@ public class RecentStore
         {
             var key = Key(userId);
             var existing = _byUser.TryGetValue(key, out var l) ? l : new List<RecentChannel>();
-            var merged = existing.Concat(channels.Where(c => !string.IsNullOrWhiteSpace(c.ChannelId)))
+            var merged = existing.Concat(channels.Where(c => c != null && !string.IsNullOrWhiteSpace(c.ChannelId) && c.ChannelId.Length <= 64))
                 .GroupBy(c => Key(c.ChannelId))
                 .Select(g => g.OrderByDescending(c => c.WatchedAt).First())
                 .OrderByDescending(c => c.WatchedAt)

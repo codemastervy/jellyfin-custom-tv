@@ -3,7 +3,7 @@
 **Unofficial, not affiliated with the Jellyfin project.**
 
 Home Media TV ("Home Media Server" on the TV) is a family build of
-[Jellyfin for Android TV](https://github.com/jellyfin/jellyfin-androidtv) v0.20.1, plus a small companion plugin for
+[Jellyfin for Android TV](https://github.com/jellyfin/jellyfin-androidtv) v0.20.2, plus a small companion plugin for
 the Jellyfin 12.4 server. It installs next to the official app (`org.homemedia.tv`).
 
 What it adds:
@@ -29,6 +29,7 @@ What it adds:
   [docs/reports/phase-3.md](docs/reports/phase-3.md).
 - **Family (with the plugin):** profile PINs on the user picker, Kids Mode with an age limit, messages from the
   dashboard, and settings that follow each user to their other TVs. See [docs/reports/phase-4.md](docs/reports/phase-4.md).
+  Kids Mode can have viewing hours (Dashboard › TV app › Family and sync); what is already playing may finish.
 - No analytics, tracking or crash reporting.
 
 What's still to come is in [docs/UPCOMING_FEATURES.md](docs/UPCOMING_FEATURES.md).
@@ -58,7 +59,7 @@ From the Android TV emulator against a test server.
 4. Open **Home Media Server**, enter your Jellyfin server's address (for example `http://192.0.2.10:8096`, or its
    Tailscale address when you are away from home) and sign in.
 
-After that the app updates itself: **Settings › Home Media TV › Updates** (also checked daily). The first update
+After that the app updates itself (it checks that a download is this app, signed with the same key): **Settings › Home Media TV › Updates** (also checked daily). The first update
 asks once to allow "install unknown apps" for Home Media TV.
 
 From a computer instead: `adb connect <tv-ip>` then `adb install homemedia-tv-v…-release.apk`.

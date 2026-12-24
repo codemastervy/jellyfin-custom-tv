@@ -23,6 +23,11 @@ public class TmdbClient
     /// <summary>Gets a value indicating whether a key is set.</summary>
     public bool Enabled => _settings().HasTmdb;
 
+    /// <summary>Whether text is a plain TMDB id: 1 to 12 digits 0-9.</summary>
+    /// <param name="id">Id.</param>
+    /// <returns>True when valid.</returns>
+    public static bool ValidId(string? id) => id is { Length: > 0 and <= 12 } && id.All(char.IsAsciiDigit);
+
     /// <summary>Whether a key is a v4 read access token (a JWT) rather than a v3 API key.</summary>
     /// <param name="key">Key.</param>
     /// <returns>True for a bearer token.</returns>
