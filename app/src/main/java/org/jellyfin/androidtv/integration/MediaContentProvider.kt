@@ -89,7 +89,8 @@ class MediaContentProvider : ContentProvider(), KoinComponent {
 	}
 
 	private suspend fun getSuggestions(query: String, limit: Int) = withContext(Dispatchers.IO) {
-		val searchResult = searchItems(query, limit)
+		// HomeMedia: the TV's own search shows no titles while Kids Mode is on
+		val searchResult = if (org.homemedia.tv.family.KidsMode.active()) null else searchItems(query, limit)
 		if (searchResult != null) Timber.d("Query resulted in %d items", searchResult.totalRecordCount)
 
 		val columns = arrayOf(

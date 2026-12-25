@@ -92,6 +92,7 @@ Command to check this list is complete:
 | `ui/playback/PlaybackLauncher.kt` | When Cinema Mode has pre-rolls, `CinemaPrerollFragment` plays them first, then opens the player | Cinema Mode |
 | `ui/startup/StartupActivity.kt` | `openNextActivity` asks `ProfilePin.gate(…)` first; when it's cancelled the session ends and the user picker shows | Profile PINs (Phase 4) |
 | `ui/home/HomeRowsFragment.kt` | In Kids Mode the upstream sections are skipped and `KidsHome.attach(…)` adds the Kids Mode rows instead | Kids Mode (Phase 4) |
+| `integration/MediaContentProvider.kt` | In Kids Mode the TV's own search gets no titles from the app | Kids Mode |
 | `ui/playback/PlaybackLauncher.kt` | In Kids Mode, `KidsMode.intercept(…)` checks the age limit with the server before a video plays | Kids Mode (Phase 4) |
 | `ui/presentation/MyDetailsOverviewRowPresenter.kt` | After the info row is filled, `ClassicRatings.attach(…)` adds the ratings line | Ratings on the Classic details screen |
 | `ui/livetv/LiveTvGuideFragment.java` | After inflating, `Oled.guide(…)` turns the guide's panels black when OLED black is on | OLED black on the guide |
