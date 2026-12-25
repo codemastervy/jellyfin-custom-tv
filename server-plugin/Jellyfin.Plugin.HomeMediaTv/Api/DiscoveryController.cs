@@ -387,10 +387,10 @@ public class DiscoveryController : ControllerBase
         }
 
         var ct = HttpContext.RequestAborted;
-        var seerrUser = await seerr.FindUserAsync(user.Id.ToString("N"), user.Username, ct).ConfigureAwait(false);
+        var seerrUser = await seerr.FindUserAsync(user.Id.ToString("N"), ct).ConfigureAwait(false);
         if (seerrUser == null)
         {
-            return Json(new ArrAddResult(false, false, "Your Jellyfin user isn't linked to a Seerr user."));
+            return Json(new ArrAddResult(false, false, "Your Jellyfin user isn't linked to a Seerr user. In Seerr, import it under Users."));
         }
 
         var ok = await seerr.RequestAsync(body.Kind, body.TmdbId, seerrUser.Value, ct).ConfigureAwait(false);

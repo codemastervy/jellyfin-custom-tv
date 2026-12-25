@@ -125,21 +125,19 @@ public class SeerrClient
 
     /// <summary>Find the Seerr user linked to a Jellyfin user (by Jellyfin user id or user name).</summary>
     /// <param name="jellyfinUserId">Jellyfin user id (N format).</param>
-    /// <param name="jellyfinUserName">Jellyfin user name.</param>
     /// <param name="ct">Cancellation.</param>
     /// <returns>Seerr user id or null.</returns>
-    public async Task<long?> FindUserAsync(string jellyfinUserId, string jellyfinUserName, CancellationToken ct)
+    public async Task<long?> FindUserAsync(string jellyfinUserId, CancellationToken ct)
     {
         var reply = await SendAsync(HttpMethod.Get, "user?take=500&skip=0", null, null, ct).ConfigureAwait(false);
-        return reply.Ok ? MatchUser(reply.Body, jellyfinUserId, jellyfinUserName) : null;
+        return reply.Ok ? MatchUser(reply.Body, jellyfinUserId) : null;
     }
 
-    /// <summary>Pick the Seerr user for a Jellyfin user from a user list reply.</summary>
+    /// <summary>Pick the Seerr user linked to a Jellyfin user from a user list reply. By id only: names can be changed or reused.</summary>
     /// <param name="json">Reply of GET /api/v1/user.</param>
     /// <param name="jellyfinUserId">Jellyfin user id.</param>
-    /// <param name="jellyfinUserName">Jellyfin user name.</param>
     /// <returns>Seerr user id or null.</returns>
-    public static long? MatchUser(string? json, string jellyfinUserId, string jellyfinUserName)
+    public static long? MatchUser(string? json, string jellyfinUserId)
     {
         if (!RatingParsers.TryParse(json, out var doc))
         {
@@ -159,14 +157,6 @@ public class SeerrClient
             {
                 var jfId = RatingParsers.Str(u, "jellyfinUserId")?.Replace("-", string.Empty, StringComparison.Ordinal);
                 if (jfId != null && string.Equals(jfId, jellyfinUserId, StringComparison.OrdinalIgnoreCase))
-                {
-                    return RatingParsers.Int(u, "id");
-                }
-            }
-
-            foreach (var u in results.EnumerateArray())
-            {
-                if (string.Equals(RatingParsers.Str(u, "jellyfinUsername"), jellyfinUserName, StringComparison.OrdinalIgnoreCase))
                 {
                     return RatingParsers.Int(u, "id");
                 }
