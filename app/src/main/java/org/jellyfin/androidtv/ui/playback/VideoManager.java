@@ -402,7 +402,8 @@ public class VideoManager {
             Timber.w("Video path is null cannot continue");
             return;
         }
-        Timber.i("Video path set to: %s", path);
+        // The query can hold the access token
+        Timber.i("Video path set to: %s", path.split("\\?", 2)[0]);
 
         try {
             // Add external subtitles
@@ -419,7 +420,7 @@ public class VideoManager {
                             .setLabel(mediaStream.getDisplayTitle())
                             .setSelectionFlags(getSubtitleSelectionFlags(mediaStream))
                             .build();
-                    Timber.i("Adding subtitle track %s of type %s", subtitleConfiguration.uri, subtitleConfiguration.mimeType);
+                    Timber.i("Adding subtitle track %s of type %s", subtitleConfiguration.uri.getPath(), subtitleConfiguration.mimeType);
                     subtitleConfigurations.add(subtitleConfiguration);
                 }
             }

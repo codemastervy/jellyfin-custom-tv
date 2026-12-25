@@ -290,7 +290,8 @@ class ExoPlayerBackend(
 		)
 
 		// Enjoy!
-		Timber.i("Playing ${item.mediaStream?.url}")
+		// The query can hold the access token
+		Timber.i("Playing ${item.mediaStream?.url?.substringBefore('?')}")
 		exoPlayer.play()
 	}
 

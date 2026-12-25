@@ -25,9 +25,13 @@ object TrailerUtils {
 		return Intent(Intent.ACTION_VIEW, uri)
 	}
 
+	/** Trailer addresses come from the item's metadata, so only web pages may be opened, never links into other apps. */
+	internal fun isWebAddress(src: String) =
+		src.startsWith("https://", ignoreCase = true) || src.startsWith("http://", ignoreCase = true)
+
 	@JvmStatic
 	fun getExternalTrailerIntent(context: Context, item: BaseItemDto): Intent? = item.remoteTrailers.orEmpty()
-		.mapNotNull { it.url?.let(::getExternalTrailerIntent) }
+		.mapNotNull { it.url?.takeIf(::isWebAddress)?.let(::getExternalTrailerIntent) }
 		.firstOrNull {
 			val component = it.resolveActivity(context.packageManager)
 
