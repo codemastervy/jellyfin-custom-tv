@@ -36,6 +36,7 @@ public class RatingsFile
 public class RatingsService
 {
     private const double BackgroundShare = 0.8;
+    private const double PersonShare = 0.5;
     private static readonly TimeSpan MdbPause = TimeSpan.FromMinutes(10);
     private readonly IApiHttp _http;
     private readonly TmdbClient _tmdb;
@@ -43,6 +44,8 @@ public class RatingsService
     private readonly JsonFileStore<RatingsFile> _store;
     private readonly Func<DateTimeOffset> _now;
     private readonly object _lock = new();
+    private readonly Dictionary<string, int> _usedBy = new();
+    private string _usedByDay = string.Empty;
     private RatingsFile? _file;
     private DateTimeOffset _mdbPausedUntil = DateTimeOffset.MinValue;
 
@@ -117,8 +120,9 @@ public class RatingsService
     /// <param name="title">Title.</param>
     /// <param name="background">True for the scheduled fill (uses at most 80 % of the MDBList limit).</param>
     /// <param name="ct">Cancellation.</param>
+    /// <param name="person">Who asked, when they may use only half of the day's requests (so nobody can use them all up); null for no such limit.</param>
     /// <returns>Ratings or null.</returns>
-    public async Task<RatingSet?> GetAsync(TitleRef title, bool background, CancellationToken ct)
+    public async Task<RatingSet?> GetAsync(TitleRef title, bool background, CancellationToken ct, string? person = null)
     {
         if (title.Key is not { } key)
         {
@@ -136,7 +140,7 @@ public class RatingsService
 
         var r = cached?.Copy() ?? new RatingSet { Year = title.Year }; // a copy: others may be reading or saving the cached one
         var changed = false;
-        if (s.HasMdbList && now >= _mdbPausedUntil && IsStale(r.MdbListAt, r.Year, now) && TakeBudget(background))
+        if (s.HasMdbList && now >= _mdbPausedUntil && IsStale(r.MdbListAt, r.Year, now) && TakeBudget(background, person))
         {
             var reply = await _http.SendAsync(HttpMethod.Get, MdbListUrl(s.MdbListKey.Trim(), title), null, null, false, ct).ConfigureAwait(false);
             if (reply.Ok && RatingParsers.ApplyMdbList(reply.Body, r))
@@ -190,7 +194,7 @@ public class RatingsService
         return "https://api.mdblist.com/" + path + "?apikey=" + Uri.EscapeDataString(key);
     }
 
-    private bool TakeBudget(bool background)
+    private bool TakeBudget(bool background, string? person)
     {
         lock (_lock)
         {
@@ -206,6 +210,23 @@ public class RatingsService
             if (f.MdbListUsed >= cap)
             {
                 return false;
+            }
+
+            if (person != null)
+            {
+                if (_usedByDay != Today)
+                {
+                    _usedByDay = Today;
+                    _usedBy.Clear();
+                }
+
+                var used = _usedBy.GetValueOrDefault(person);
+                if (used >= Math.Max(1, (int)(limit * PersonShare)))
+                {
+                    return false;
+                }
+
+                _usedBy[person] = used + 1;
             }
 
             f.MdbListUsed++;

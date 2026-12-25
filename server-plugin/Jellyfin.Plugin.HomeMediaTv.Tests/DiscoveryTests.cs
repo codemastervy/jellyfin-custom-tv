@@ -138,6 +138,31 @@ public class DiscoveryTests
     }
 
     [Fact]
+    public async Task One_person_cannot_use_up_the_daily_limit_for_everyone()
+    {
+        var http = new FakeHttp((_, _) => new ApiReply(200, Fixture("mdblist-movie.json")));
+        var now = new DateTimeOffset(2026, 12, 21, 10, 0, 0, TimeSpan.Zero);
+        var svc = new RatingsService(http, () => new ServiceSettings { MdbListKey = "m", MdbListDailyLimit = 10 }, TempFile(), () => now);
+        var id = 0;
+        async Task<int> Ask(string? person, int times)
+        {
+            var before = http.Calls.Count;
+            for (var i = 0; i < times; i++)
+            {
+                await svc.GetAsync(new TitleRef("movie", (++id).ToString(System.Globalization.CultureInfo.InvariantCulture), null, null), false, CancellationToken.None, person);
+            }
+
+            return http.Calls.Count - before;
+        }
+
+        Assert.Equal(5, await Ask("greedy", 20)); // half
+        Assert.Equal(3, await Ask("other", 3));
+        Assert.Equal(2, await Ask(null, 5)); // an administrator may use the rest
+        now = now.AddDays(1);
+        Assert.Equal(5, await Ask("greedy", 20));
+    }
+
+    [Fact]
     public async Task Nothing_is_fetched_without_keys()
     {
         var http = new FakeHttp((_, _) => new ApiReply(200, "{}"));
