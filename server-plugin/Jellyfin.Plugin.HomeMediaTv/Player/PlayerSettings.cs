@@ -1,4 +1,19 @@
+using System.Text.Json.Serialization;
+using System.Xml.Serialization;
+
 namespace Jellyfin.Plugin.HomeMediaTv.Player;
+
+/// <summary>One default skip action, as it is kept in the settings file.</summary>
+public class SegmentDefault
+{
+    /// <summary>Gets or sets the segment type.</summary>
+    [XmlAttribute]
+    public string Type { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the skip action.</summary>
+    [XmlAttribute]
+    public string Action { get; set; } = string.Empty;
+}
 
 /// <summary>Phase 3 "Player and Live TV" switches (dashboard › TV app › Player). Served inside the layout.</summary>
 public class PlayerSettings
@@ -19,7 +34,17 @@ public class PlayerSettings
     public string SkipButtonStyle { get; set; } = "Pill";
 
     /// <summary>Gets or sets the default skip action per segment type, applied on a TV that has none of its own yet.</summary>
+    [XmlIgnore]
     public Dictionary<string, string> SegmentDefaults { get; set; } = new();
+
+    /// <summary>Gets or sets <see cref="SegmentDefaults"/> for the settings file: Jellyfin saves XML, which has no dictionaries.</summary>
+    [JsonIgnore]
+    [XmlArray("SegmentDefaults")]
+    public SegmentDefault[] SegmentDefaultList
+    {
+        get => SegmentDefaults.Select(kv => new SegmentDefault { Type = kv.Key, Action = kv.Value }).ToArray();
+        set => SegmentDefaults = value.GroupBy(d => d.Type).ToDictionary(g => g.Key, g => g.Last().Action);
+    }
 
     /// <summary>Gets or sets a value indicating whether Cinema Mode (pre-rolls and trailers before a movie) is on.</summary>
     public bool CinemaMode { get; set; }

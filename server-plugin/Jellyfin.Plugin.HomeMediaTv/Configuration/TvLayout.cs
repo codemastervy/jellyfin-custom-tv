@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+using System.Xml.Serialization;
 using Jellyfin.Plugin.HomeMediaTv.Discovery;
 using Jellyfin.Plugin.HomeMediaTv.Look;
 using Jellyfin.Plugin.HomeMediaTv.Player;
@@ -116,10 +118,31 @@ public class TvLayout
     public StartScreen StartScreen { get; set; } = StartScreen.Home;
 
     /// <summary>Gets or sets the home rows in order.</summary>
+    [XmlIgnore]
     public List<HomeRowSetting> HomeRows { get; set; } = DefaultHomeRows();
 
+    /// <summary>Gets or sets <see cref="HomeRows"/> for the settings file. An array, because loading XML adds to a list
+    /// that already has the default rows, which would put them back in the default order at every restart.</summary>
+    [JsonIgnore]
+    [XmlArray("HomeRows")]
+    public HomeRowSetting[] HomeRowArray
+    {
+        get => HomeRows.ToArray();
+        set => HomeRows = value.ToList();
+    }
+
     /// <summary>Gets or sets the country rows in order.</summary>
+    [XmlIgnore]
     public List<CountrySetting> Countries { get; set; } = DefaultCountries();
+
+    /// <summary>Gets or sets <see cref="Countries"/> for the settings file (an array, see <see cref="HomeRowArray"/>).</summary>
+    [JsonIgnore]
+    [XmlArray("Countries")]
+    public CountrySetting[] CountryArray
+    {
+        get => Countries.ToArray();
+        set => Countries = value.ToList();
+    }
 
     /// <summary>Gets or sets the channel cap per row.</summary>
     public int MaxChannelsPerRow { get; set; } = 80;

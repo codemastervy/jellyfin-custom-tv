@@ -1,3 +1,6 @@
+using System.Text.Json;
+using System.Xml.Serialization;
+using Jellyfin.Plugin.HomeMediaTv.Configuration;
 using Jellyfin.Plugin.HomeMediaTv.Player;
 using Xunit;
 
@@ -46,6 +49,47 @@ public class PlayerTests
         Assert.Equal(3, s.CinemaPrerolls);
         Assert.Equal(0, s.CinemaTrailers);
         Assert.Equal(new Dictionary<string, string> { ["Intro"] = "SKIP", ["Recap"] = "SKIP_AFTER_COUNTDOWN" }, s.SegmentDefaults);
+    }
+
+    // Jellyfin keeps plugin settings as XML: a type XmlSerializer can't handle makes every call of the plugin fail.
+    [Fact]
+    public void Settings_survive_being_saved_and_loaded()
+    {
+        var config = new PluginConfiguration();
+        config.Layout.Player.SegmentDefaults = new() { ["Intro"] = "SKIP", ["Recap"] = "SKIP_AFTER_COUNTDOWN" };
+        config.Layout.HomeRows = new() { new() { Id = "nextUp" }, new() { Id = "featured", Enabled = false } };
+        config.Layout.Countries = new() { new() { Name = "Fiji", Visible = false } };
+        config.Layout.Discovery.Charts = new() { "popular-shows" };
+        var xml = new XmlSerializer(typeof(PluginConfiguration));
+        using var file = new StringWriter();
+        xml.Serialize(file, config);
+        var loaded = (PluginConfiguration)xml.Deserialize(new StringReader(file.ToString()))!;
+        Assert.Equal(config.Layout.Player.SegmentDefaults, loaded.Layout.Player.SegmentDefaults);
+        Assert.Equal(JsonSerializer.Serialize(config), JsonSerializer.Serialize(loaded));
+    }
+
+    [Fact]
+    public void Settings_file_from_before_the_player_settings_still_loads()
+    {
+        const string Old = "<PluginConfiguration><Layout><HomeRows><HomeRowSetting><Id>nextUp</Id><Enabled>false</Enabled></HomeRowSetting></HomeRows>"
+            + "<Countries><CountrySetting><Name>Fiji</Name><Visible>true</Visible></CountrySetting></Countries></Layout></PluginConfiguration>";
+        var layout = ((PluginConfiguration)new XmlSerializer(typeof(PluginConfiguration)).Deserialize(new StringReader(Old))!).Layout.Normalize();
+        Assert.Equal("nextUp", layout.HomeRows[0].Id);
+        Assert.False(layout.HomeRows[0].Enabled);
+        Assert.Equal("Fiji", Assert.Single(layout.Countries).Name);
+        Assert.Empty(layout.Player.SegmentDefaults);
+        Assert.NotEmpty(layout.Look.Holidays!);
+        Assert.Equal(5, layout.Discovery.Charts.Count);
+    }
+
+    // The TV app and the dashboard page read an object: {"Intro":"SKIP"}.
+    [Fact]
+    public void Segment_defaults_stay_an_object_in_json()
+    {
+        var json = JsonSerializer.Serialize(new PlayerSettings { SegmentDefaults = new() { ["Intro"] = "SKIP" } });
+        Assert.Contains("\"SegmentDefaults\":{\"Intro\":\"SKIP\"}", json, StringComparison.Ordinal);
+        Assert.DoesNotContain("SegmentDefaultList", json, StringComparison.Ordinal);
+        Assert.Equal("SKIP", JsonSerializer.Deserialize<PlayerSettings>(json)!.SegmentDefaults["Intro"]);
     }
 
     [Fact]
