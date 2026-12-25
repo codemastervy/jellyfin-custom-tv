@@ -380,13 +380,12 @@ public class DiscoveryTests
     public void Seerr_allow_list(string method, string path, bool allowed) => Assert.Equal(allowed, SeerrClient.IsAllowed(new HttpMethod(method), path));
 
     [Fact]
-    public void Seerr_user_match_prefers_the_jellyfin_id()
+    public void Seerr_user_match_goes_by_the_jellyfin_id_only()
     {
         var id = Guid.NewGuid();
         var json = "{\"results\":[{\"id\":3,\"jellyfinUsername\":\"dad\"},{\"id\":9,\"jellyfinUserId\":\"" + id.ToString("D") + "\",\"jellyfinUsername\":\"other\"}]}";
-        Assert.Equal(9, SeerrClient.MatchUser(json, id.ToString("N"), "dad"));
-        Assert.Equal(3, SeerrClient.MatchUser(json, Guid.NewGuid().ToString("N"), "DAD"));
-        Assert.Null(SeerrClient.MatchUser(json, Guid.NewGuid().ToString("N"), "nobody"));
+        Assert.Equal(9, SeerrClient.MatchUser(json, id.ToString("N")));
+        Assert.Null(SeerrClient.MatchUser(json, Guid.NewGuid().ToString("N")));
     }
 
     [Theory]
