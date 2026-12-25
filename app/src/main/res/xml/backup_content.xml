@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
-    <!-- Stored servers & users (without access tokens) -->
+    <!-- Stored servers & users (access tokens are in authentication_tokens.json, which is not backed up) -->
     <include
         domain="file"
         path="authentication_store.json" />
