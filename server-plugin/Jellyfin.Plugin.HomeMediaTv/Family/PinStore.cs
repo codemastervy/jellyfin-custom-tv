@@ -26,6 +26,26 @@ public class PinFile
     public Dictionary<string, PinHash> Users { get; set; } = new();
 }
 
+/// <summary>pins.json.lockouts: wrong tries, kept so that a server restart doesn't end a lockout.</summary>
+public class PinLockouts
+{
+    /// <summary>Gets or sets the state by user id (N format).</summary>
+    public Dictionary<string, PinLockout> Users { get; set; } = new();
+}
+
+/// <summary>Wrong tries of one user.</summary>
+public class PinLockout
+{
+    /// <summary>Gets or sets the wrong tries since the last lockout.</summary>
+    public int Fails { get; set; }
+
+    /// <summary>Gets or sets the number of lockouts since the last right PIN.</summary>
+    public int Lockouts { get; set; }
+
+    /// <summary>Gets or sets when the lockout ends (Unix seconds).</summary>
+    public long Until { get; set; }
+}
+
 /// <summary>Result of a PIN check.</summary>
 /// <param name="Ok">Whether the PIN was right.</param>
 /// <param name="LockedForSeconds">Seconds until another try is allowed (0 = now).</param>
@@ -42,12 +62,26 @@ public partial class PinStore
 
     private const int MaxFails = 5;
     private readonly JsonFileStore<PinFile> _store;
+    private readonly JsonFileStore<PinLockouts> _lockouts;
     private readonly object _lock = new();
     private readonly ConcurrentDictionary<string, Throttle> _throttle = new();
 
     /// <summary>Initializes a new instance of the <see cref="PinStore"/> class.</summary>
     /// <param name="path">pins.json path.</param>
-    public PinStore(string path) => _store = new JsonFileStore<PinFile>(path);
+    public PinStore(string path)
+    {
+        _store = new JsonFileStore<PinFile>(path);
+        _lockouts = new JsonFileStore<PinLockouts>(path + ".lockouts"); // its own file, so pins.json is only written when a PIN changes
+        foreach (var (id, l) in _lockouts.Load().Users)
+        {
+            _throttle[id] = new Throttle
+            {
+                Fails = Math.Clamp(l.Fails, 0, MaxFails - 1),
+                Lockouts = Math.Max(0, l.Lockouts),
+                Until = DateTimeOffset.FromUnixTimeSeconds(Math.Clamp(l.Until, 0, DateTimeOffset.MaxValue.ToUnixTimeSeconds())),
+            };
+        }
+    }
 
     /// <summary>Whether a PIN is well formed (4–8 digits).</summary>
     /// <param name="pin">PIN.</param>
@@ -134,8 +168,13 @@ public partial class PinStore
 
         if (stored != null && ValidPin(pin) && Matches(pin!, stored))
         {
-            t.Fails = 0;
-            t.Lockouts = 0;
+            if (t.Fails > 0 || t.Lockouts > 0)
+            {
+                t.Fails = 0;
+                t.Lockouts = 0;
+                SaveLockout(id, null);
+            }
+
             return new PinCheck(true, 0);
         }
 
@@ -147,7 +186,30 @@ public partial class PinStore
             t.Fails = 0;
         }
 
+        if (stored != null)
+        {
+            SaveLockout(id, t);
+        }
+
         return new PinCheck(false, LockedFor(id, now));
+    }
+
+    private void SaveLockout(string id, Throttle? t)
+    {
+        lock (_lock)
+        {
+            var file = _lockouts.Load();
+            if (t != null)
+            {
+                file.Users[id] = new PinLockout { Fails = t.Fails, Lockouts = t.Lockouts, Until = t.Until.ToUnixTimeSeconds() };
+            }
+            else if (!file.Users.Remove(id))
+            {
+                return;
+            }
+
+            _lockouts.Save(file);
+        }
     }
 
     /// <summary>Set or change a PIN. When the user already has one, the current PIN must match.</summary>
@@ -199,6 +261,7 @@ public partial class PinStore
     {
         var id = Id(userId);
         _throttle.TryRemove(id, out _);
+        SaveLockout(id, null);
         lock (_lock)
         {
             var file = _store.Load();
