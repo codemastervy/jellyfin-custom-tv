@@ -1,3 +1,6 @@
+using System.Text.Json.Serialization;
+using System.Xml.Serialization;
+
 namespace Jellyfin.Plugin.HomeMediaTv.Discovery;
 
 /// <summary>Phase 2 "Discovery" switches (dashboard › TV app › Discovery). Served inside the layout; holds no keys.</summary>
@@ -31,7 +34,18 @@ public class DiscoverySettings
     public bool ChartRows { get; set; } = true;
 
     /// <summary>Gets or sets the chart rows to show, in order.</summary>
+    [XmlIgnore]
     public List<string> Charts { get; set; } = AllCharts.ToList();
+
+    /// <summary>Gets or sets <see cref="Charts"/> for the settings file. An array, because loading XML adds to a list
+    /// that already has every chart, which would bring hidden charts back at every restart.</summary>
+    [JsonIgnore]
+    [XmlArray("Charts")]
+    public string[] ChartArray
+    {
+        get => Charts.ToArray();
+        set => Charts = value.ToList();
+    }
 
     /// <summary>Gets or sets a value indicating whether titles can be added to Radarr/Sonarr (experimental, off by default).</summary>
     public bool ArrAdd { get; set; }

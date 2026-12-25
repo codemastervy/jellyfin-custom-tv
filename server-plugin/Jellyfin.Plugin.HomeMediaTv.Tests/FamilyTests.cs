@@ -164,6 +164,51 @@ public class FamilyTests : IDisposable
     }
 
     [Fact]
+    public void Pin_LockoutSurvivesARestart()
+    {
+        var path = Path.Combine(_dir, "pins.json");
+        var now = DateTimeOffset.UtcNow;
+        var pins = new PinStore(path);
+        pins.Set(Alice, null, "2468", now);
+        pins.Set(Bob, null, "9999", now);
+        for (var i = 0; i < 4; i++)
+        {
+            pins.Verify(Alice, "0000", now);
+        }
+
+        // the wrong tries count on after a restart, and so does the lockout
+        Assert.InRange(new PinStore(path).Verify(Alice, "0000", now).LockedForSeconds, 59, 60);
+        var restarted = new PinStore(path);
+        Assert.InRange(restarted.LockedFor(Alice, now), 59, 60);
+        Assert.False(restarted.Verify(Alice, "2468", now.AddSeconds(30)).Ok);
+        Assert.True(restarted.Verify(Bob, "9999", now).Ok);
+
+        // the right PIN after the wait clears it for good
+        Assert.True(restarted.Verify(Alice, "2468", now.AddSeconds(61)).Ok);
+        Assert.Empty(new JsonFileStore<PinLockouts>(path + ".lockouts").Load().Users);
+        Assert.DoesNotContain("2468", File.ReadAllText(path + ".lockouts"));
+    }
+
+    [Fact]
+    public void Pin_AdminResetEndsTheLockoutAndADamagedFileIsHarmless()
+    {
+        var path = Path.Combine(_dir, "pins.json");
+        var now = DateTimeOffset.UtcNow;
+        var pins = new PinStore(path);
+        pins.Set(Alice, null, "2468", now);
+        for (var i = 0; i < 5; i++)
+        {
+            pins.Verify(Alice, "0000", now);
+        }
+
+        Assert.True(pins.Reset(Alice));
+        Assert.Equal(0, new PinStore(path).LockedFor(Alice, now));
+        pins.Set(Alice, null, "2468", now);
+        File.WriteAllText(path + ".lockouts", "not json");
+        Assert.True(new PinStore(path).Verify(Alice, "2468", now).Ok);
+    }
+
+    [Fact]
     public void Pin_AdminReset()
     {
         var pins = new PinStore(Path.Combine(_dir, "pins.json"));

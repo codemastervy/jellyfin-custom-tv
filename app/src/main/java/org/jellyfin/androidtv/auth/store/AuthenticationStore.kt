@@ -5,6 +5,7 @@ import androidx.core.util.AtomicFile
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -20,6 +21,7 @@ import org.jellyfin.androidtv.auth.model.AuthenticationStoreServer
 import org.jellyfin.androidtv.auth.model.AuthenticationStoreUser
 import org.jellyfin.sdk.model.serializer.UUIDSerializer
 import timber.log.Timber
+import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.util.UUID
@@ -28,11 +30,15 @@ import java.util.UUID
  * Storage for authentication related entities. Stores servers with users inside, including
  * access tokens.
  *
- * The data is stored in a JSON file located in the applications data directory.
+ * The data is stored in two JSON files located in the applications data directory. The servers and
+ * users are part of the device backup (see backup_rules.xml), the access tokens are kept in a file of
+ * their own that is not, so a backup never contains a working login.
  */
 class AuthenticationStore(context: Context) {
 	private val storePath = context.filesDir.resolve("authentication_store.json")
 	private val storeFile = AtomicFile(storePath)
+	private val tokensPath = context.filesDir.resolve("authentication_tokens.json")
+	private val tokensFile = AtomicFile(tokensPath)
 
 	private val json = Json {
 		encodeDefaults = true
@@ -43,7 +49,19 @@ class AuthenticationStore(context: Context) {
 	}
 
 	private val store by lazy {
-		load().toMutableMap()
+		val servers = load()
+		val tokens = loadTokens()
+		val hasInlineTokens = servers.values.any { server -> server.users.values.any { it.accessToken != null } }
+
+		servers
+			.mapValues { (serverId, server) ->
+				server.copy(users = server.users.mapValues { (userId, user) ->
+					user.copy(accessToken = tokens[serverId]?.get(userId) ?: user.accessToken)
+				})
+			}
+			.toMutableMap()
+			// Older versions kept the tokens inside the store file, move them out
+			.also { if (hasInlineTokens) write(it) }
 	}
 
 	@OptIn(ExperimentalSerializationApi::class)
@@ -86,31 +104,55 @@ class AuthenticationStore(context: Context) {
 	}
 
 	@OptIn(ExperimentalSerializationApi::class)
+	private fun loadTokens(): Map<UUID, Map<UUID, String>> = try {
+		tokensFile.openRead().use { json.decodeFromStream<Map<UUID, Map<UUID, String>>>(it) }
+	} catch (_: FileNotFoundException) {
+		emptyMap()
+	} catch (e: IOException) {
+		Timber.e(e, "Unable to read authentication tokens")
+		emptyMap()
+	} catch (e: SerializationException) {
+		Timber.e(e, "Unable to read authentication tokens JSON")
+		emptyMap()
+	}
+
 	private fun write(servers: Map<UUID, AuthenticationStoreServer>): Boolean {
+		val tokens = servers.mapValues { (_, server) ->
+			server.users.mapNotNull { (userId, user) -> user.accessToken?.let { userId to it } }.toMap()
+		}
+		val serversWithoutTokens = servers.mapValues { (_, server) ->
+			server.copy(users = server.users.mapValues { (_, user) -> user.copy(accessToken = null) })
+		}
 		val root = buildJsonObject {
 			put("version", 2)
-			put("servers", json.encodeToJsonElement(servers))
+			put("servers", json.encodeToJsonElement(serversWithoutTokens))
 		}
 
+		// Tokens go first: if that fails the store file, and any token still in it, is left as it was
+		return write(tokensFile, tokensPath, json.encodeToJsonElement(tokens)) && write(storeFile, storePath, root)
+	}
+
+	@OptIn(ExperimentalSerializationApi::class)
+	private fun write(file: AtomicFile, path: File, content: JsonElement): Boolean {
 		val stream = try {
-			storeFile.startWrite()
+			file.startWrite()
 		} catch (e: IOException) {
 			Timber.e(e, "Unable to start writing authentication store")
 			return false
 		}
 
 		return try {
-			json.encodeToStream(root, stream)
+			json.encodeToStream(content, stream)
 
 			stream.fd.sync()
-			storeFile.finishWrite(stream)
+			file.finishWrite(stream)
 
 			// Verify the file write completed
-			if (storePath.resolveSibling("${storePath.name}.new").exists()) throw IOException("Unable to commit authentication store")
+			if (path.resolveSibling("${path.name}.new").exists()) throw IOException("Unable to commit authentication store")
 
 			true
 		} catch (e: IOException) {
-			storeFile.failWrite(stream)
+			file.failWrite(stream)
 			Timber.e(e, "Unable to write authentication store")
 			false
 		}

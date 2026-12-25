@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <cloud-backup>
-        <!-- Stored servers & users (without access tokens) -->
+        <!-- Stored servers & users (access tokens are in authentication_tokens.json, which is not backed up) -->
         <include
             domain="file"
             path="authentication_store.json" />
@@ -23,7 +23,7 @@
             path="AuthenticationPreferences" />
     </cloud-backup>
     <device-transfer>
-        <!-- Stored servers & users (without access tokens) -->
+        <!-- Stored servers & users (access tokens are in authentication_tokens.json, which is not backed up) -->
         <include
             domain="file"
             path="authentication_store.json" />

@@ -1,3 +1,6 @@
+using System.Text.Json.Serialization;
+using System.Xml.Serialization;
+
 namespace Jellyfin.Plugin.HomeMediaTv.Look;
 
 /// <summary>Phase 1 "Look" switches and defaults (dashboard › TV app › Look). Served inside the layout.</summary>
@@ -55,7 +58,18 @@ public class LookSettings
     public bool SetupWizard { get; set; } = true;
 
     /// <summary>Gets or sets the seasonal holidays (null = built-in list).</summary>
+    [XmlIgnore]
     public List<SeasonalHoliday>? Holidays { get; set; }
+
+    /// <summary>Gets or sets <see cref="Holidays"/> for the settings file. An array, because loading XML turns a list
+    /// that isn't set into an empty one, which would drop the built-in holidays.</summary>
+    [JsonIgnore]
+    [XmlArray("Holidays")]
+    public SeasonalHoliday[]? HolidayArray
+    {
+        get => Holidays?.ToArray();
+        set => Holidays = value?.ToList();
+    }
 
     /// <summary>Clamp values into the supported ranges.</summary>
     /// <returns>This.</returns>

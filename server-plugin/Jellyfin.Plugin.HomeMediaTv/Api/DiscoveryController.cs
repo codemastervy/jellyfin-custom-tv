@@ -1,4 +1,5 @@
 using System.Net.Mime;
+using Jellyfin.Data;
 using Jellyfin.Database.Implementations.Entities;
 using Jellyfin.Plugin.HomeMediaTv.Arr;
 using Jellyfin.Plugin.HomeMediaTv.Discovery;
@@ -84,6 +85,10 @@ public class DiscoveryController : ControllerBase
 
     private User? CurrentUser => User.FindFirst("Jellyfin-UserId")?.Value is { } id && Guid.TryParse(id, out var g) ? _users.GetUserById(g) : null;
 
+    /// <summary>The user's id when the ratings service should hold them to a share of its daily requests; null for administrators.</summary>
+    private static string? LimitedPerson(User user) =>
+        user.HasPermission(Jellyfin.Database.Implementations.Enums.PermissionKind.IsAdministrator) ? null : user.Id.ToString("N");
+
     private static DiscoverySettings Switches => DiscoveryService.Switches;
 
     private static ServiceSettings Keys => DiscoveryService.Services;
@@ -128,7 +133,7 @@ public class DiscoveryController : ControllerBase
             return Json(new RatingsInfo(Array.Empty<string>(), null));
         }
 
-        var r = await _discovery.Ratings.GetAsync(title, false, HttpContext.RequestAborted).ConfigureAwait(false);
+        var r = await _discovery.Ratings.GetAsync(title, false, HttpContext.RequestAborted, LimitedPerson(user)).ConfigureAwait(false);
         return Json(new RatingsInfo(r?.Chips() ?? Array.Empty<string>(), r));
     }
 
@@ -253,7 +258,7 @@ public class DiscoveryController : ControllerBase
             return NotFound();
         }
 
-        var ratings = Switches.Ratings ? await _discovery.Ratings.GetAsync(title.Ref, false, ct).ConfigureAwait(false) : null;
+        var ratings = Switches.Ratings ? await _discovery.Ratings.GetAsync(title.Ref, false, ct, LimitedPerson(user)).ConfigureAwait(false) : null;
         var seerr = _discovery.Seerr() is { } s ? await s.StatusAsync(kind, tmdbId, ct).ConfigureAwait(false) : null;
         var canAdd = DiscoveryService.CanAdd(user) && (kind == "movie" ? Keys.HasRadarr : Keys.HasSonarr);
         return Json(new GhostDetails(DiscoveryService.Ghost(title), ratings?.Chips() ?? Array.Empty<string>(), canAdd, seerr));

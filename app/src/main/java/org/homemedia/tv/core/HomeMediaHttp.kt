@@ -6,9 +6,11 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.ResponseBody
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.util.AuthorizationHeaderBuilder
 import timber.log.Timber
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /** Result of an HTTP call: body on 2xx, the status code otherwise (0 = network error). */
@@ -32,7 +34,7 @@ class HomeMediaHttp(val client: OkHttpClient = defaultClient()) {
 			headers.forEach { (k, v) -> builder.header(k, v) }
 			if (json != null) builder.post(json.toRequestBody("application/json".toMediaType()))
 			client.newCall(builder.build()).execute().use { r ->
-				HttpResult(r.code, if (r.isSuccessful) r.body?.string() else null)
+				HttpResult(r.code, if (r.isSuccessful) r.body?.textUpTo(MAX_BYTES) else null)
 			}
 		} catch (e: Exception) {
 			Timber.d(e, "HomeMedia HTTP call failed: %s", url)
@@ -40,7 +42,16 @@ class HomeMediaHttp(val client: OkHttpClient = defaultClient()) {
 		}
 	}
 
+	/** The whole body, or an error when it's bigger than [max]: a TV has little memory to spare. */
+	private fun ResponseBody.textUpTo(max: Long): String {
+		if (contentLength() > max || source().request(max + 1)) throw IOException("Reply is over $max bytes")
+		return string()
+	}
+
 	companion object {
+		/** Far above anything these calls return (the biggest is a theme or the countries list). */
+		const val MAX_BYTES = 8L * 1024 * 1024
+
 		fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
 			.connectTimeout(6, TimeUnit.SECONDS)
 			.readTimeout(10, TimeUnit.SECONDS)
